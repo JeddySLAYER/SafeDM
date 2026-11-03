@@ -22,6 +22,7 @@ import { openUrlExternally } from "../services/notificationBridge";
 import { NOTIFICATION_TYPES, notify } from "../services/notifications";
 import { statusToLevel, vtLabel } from "../utils/risk";
 import { colors, radii } from "../theme/tokens";
+import { getDomainWarning } from "../services/domainLookalike";
 
 function normalizeIncomingUrl(raw) {
   const value = (raw || "").trim();
@@ -41,6 +42,8 @@ export default function LinkGateScreen({ navigation, route }) {
   const [reporting, setReporting] = useState(false);
   const [reportMsg, setReportMsg] = useState("");
   const [ackOpen, setAckOpen] = useState(false);
+  const [openDelay, setOpenDelay] = useState(0);
+  const domainWarning = getDomainWarning(url);
 
   const runAnalysis = useCallback(async () => {
     if (!url) {
@@ -83,6 +86,27 @@ export default function LinkGateScreen({ navigation, route }) {
   useEffect(() => {
     runAnalysis();
   }, [runAnalysis]);
+
+  useEffect(() => {
+    const decision = (result?.decision || "").toUpperCase();
+    const level = statusToLevel(result?.status, result?.severity);
+    const score = result?.risk_score || 0;
+    if ((decision === "BLOCK" || (decision === "WARN" && score >= 70)) && level === "high") {
+      setOpenDelay(7);
+      const timer = setInterval(() => {
+        setOpenDelay((d) => {
+          if (d <= 1) {
+            clearInterval(timer);
+            return 0;
+          }
+          return d - 1;
+        });
+      }, 1000);
+      return () => clearInterval(timer);
+    }
+    setOpenDelay(0);
+    return undefined;
+  }, [result]);
 
   async function openAnyway() {
     const target = result?.url || url;
@@ -221,6 +245,13 @@ export default function LinkGateScreen({ navigation, route }) {
           ) : null}
         </View>
 
+        {domainWarning ? (
+          <View style={styles.domainWarningCard}>
+            <IconGlyph name="warning" color={colors.dangerText} size={18} />
+            <Text style={styles.domainWarningText}>{domainWarning}</Text>
+          </View>
+        ) : null}
+
         <Text style={styles.blockAdvice}>
           Mieux vaut ne pas ouvrir ce lien. Si vous ne l’attendiez pas, ignorez-le.
         </Text>
@@ -229,17 +260,25 @@ export default function LinkGateScreen({ navigation, route }) {
         {reportMsg ? <Text style={styles.ok}>{reportMsg}</Text> : null}
 
         {!ackOpen ? (
-          <Pressable
-            accessible
-            accessibilityRole="button"
-            accessibilityLabel="J’ai compris le risque. Ouvrir quand même."
-            onPress={() => setAckOpen(true)}
-            style={styles.dangerLink}
-          >
-            <Text style={styles.dangerLinkText}>
-              J’ai compris le risque. Ouvrir quand même.
-            </Text>
-          </Pressable>
+          openDelay > 0 ? (
+            <View style={styles.delayCard}>
+              <Text style={styles.delayText}>
+                Pause anti-urgence… {openDelay}s avant de pouvoir ouvrir quand même
+              </Text>
+            </View>
+          ) : (
+            <Pressable
+              accessible
+              accessibilityRole="button"
+              accessibilityLabel="J’ai compris le risque. Ouvrir quand même."
+              onPress={() => setAckOpen(true)}
+              style={styles.dangerLink}
+            >
+              <Text style={styles.dangerLinkText}>
+                J’ai compris le risque. Ouvrir quand même.
+              </Text>
+            </Pressable>
+          )
         ) : (
           <Button
             label="Ouvrir malgré le risque"
@@ -433,6 +472,36 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     marginBottom: 20,
     fontSize: 14,
+  },
+  domainWarningCard: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+    backgroundColor: colors.dangerSoft,
+    borderRadius: radii.lg,
+    padding: 12,
+    marginTop: 12,
+    borderWidth: 1,
+    borderColor: "#FCA5A5",
+  },
+  domainWarningText: {
+    flex: 1,
+    fontSize: 13,
+    color: colors.dangerText,
+    lineHeight: 19,
+    fontWeight: "600",
+  },
+  delayCard: {
+    alignItems: "center",
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radii.md,
+    padding: 12,
+    marginTop: 10,
+  },
+  delayText: {
+    fontSize: 13,
+    color: colors.textSecondary,
+    fontWeight: "600",
   },
   dangerLink: { marginTop: 14, marginBottom: 4, alignItems: "center" },
   dangerLinkText: {

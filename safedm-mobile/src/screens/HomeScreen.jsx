@@ -33,6 +33,7 @@ import {
 import { getHideSensitivePreview } from "../utils/storage";
 import { getDailyTip } from "../content/guideContent";
 import { colors, radii, shadow } from "../theme/tokens";
+import { getWeeklyDigest, shouldShowWeeklyDigest, markWeeklyDigestSeen } from "../services/weeklyDigest";
 
 const MAX = 1000;
 const MIN_ANALYZE = 8;
@@ -64,6 +65,8 @@ export default function HomeScreen({ navigation }) {
   const [hidePreview, setHidePreview] = useState(false);
   const [appsOpen, setAppsOpen] = useState(false);
   const [tip] = useState(() => getDailyTip());
+  const [weeklyDigest, setWeeklyDigest] = useState(null);
+  const [showWeekly, setShowWeekly] = useState(false);
 
   const refreshAlerts = useCallback(async () => {
     const items = await listAlerts();
@@ -74,9 +77,6 @@ export default function HomeScreen({ navigation }) {
     useCallback(() => {
       let active = true;
       (async () => {
-        // L'etat local d'abord : l'accueil s'affiche sans attendre le reseau.
-        // Le serveur ne sert qu'a resynchroniser la liste des applications
-        // surveillees, et son absence ne doit pas retarder le premier ecran.
         const [packages, enabled, hide] = await Promise.all([
           getEnabledPackageNames(),
           isNotificationAccessEnabled(),
@@ -88,6 +88,21 @@ export default function HomeScreen({ navigation }) {
         setAccessChecked(true);
         setHidePreview(hide);
         await refreshAlerts();
+
+        try {
+          const digest = await getWeeklyDigest();
+          if (!active) return;
+          if (digest && digest.total > 0) {
+            setWeeklyDigest(digest);
+            const show = await shouldShowWeeklyDigest();
+            if (active && show) {
+              setShowWeekly(true);
+              await markWeeklyDigestSeen();
+            }
+          }
+        } catch {
+          /* ignore */
+        }
 
         try {
           const prefs = await usersApi.getMonitoring();
@@ -360,6 +375,27 @@ export default function HomeScreen({ navigation }) {
           <Text style={styles.link}>Analyse détaillée avec contexte</Text>
         </Pressable>
       </View>
+
+      {showWeekly && weeklyDigest && weeklyDigest.total > 0 ? (
+        <View style={styles.weeklyCard}>
+          <View style={styles.weeklyHeader}>
+            <View style={styles.weeklyIcon}>
+              <IconGlyph name="shield" color={colors.indigo600} size={18} />
+            </View>
+            <Text style={styles.weeklyTitle}>Bilan hebdomadaire</Text>
+            <Pressable onPress={() => setShowWeekly(false)} hitSlop={10}>
+              <IconGlyph name="close" color={colors.textMuted} size={18} />
+            </Pressable>
+          </View>
+          <Text style={styles.weeklyBody}>
+            Cette semaine : {weeklyDigest.total} message{weeklyDigest.total > 1 ? "s" : ""} à risque
+            {weeklyDigest.high > 0 ? `, dont ${weeklyDigest.high} à risque élevé` : ""}.
+            {weeklyDigest.topScenario && weeklyDigest.topScenario !== "unknown"
+              ? ` Le scénario le plus fréquent était lié à ce type de menace.`
+              : ""}
+          </Text>
+        </View>
+      ) : null}
 
       <Text style={styles.sectionTitle}>Accès rapide</Text>
       <View style={styles.quickRow}>
@@ -723,5 +759,38 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: colors.textPrimary,
     textAlign: "center",
+  },
+  weeklyCard: {
+    backgroundColor: colors.indigo50,
+    borderRadius: radii.xl,
+    padding: 14,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: colors.indigo100,
+  },
+  weeklyHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 6,
+  },
+  weeklyIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: radii.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.white,
+  },
+  weeklyTitle: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: "800",
+    color: colors.textPrimary,
+  },
+  weeklyBody: {
+    fontSize: 13,
+    color: colors.textTertiary,
+    lineHeight: 19,
   },
 });
