@@ -32,7 +32,7 @@ import {
 } from "../services/notificationBridge";
 import { getHideSensitivePreview } from "../utils/storage";
 import { getDailyTip } from "../content/guideContent";
-import { colors, radii } from "../theme/tokens";
+import { colors, radii, shadow } from "../theme/tokens";
 
 const MAX = 1000;
 const MIN_ANALYZE = 8;
@@ -40,8 +40,14 @@ const VISIBLE_APPS = 4;
 
 function QuickCard({ icon, label, onPress }) {
   return (
-    <Pressable style={styles.quickCard} onPress={onPress}>
-      <IconBadge name={icon} size={44} />
+    <Pressable
+      style={({ pressed }) => [styles.quickCard, pressed && styles.quickCardPressed]}
+      onPress={onPress}
+      accessibilityRole="button"
+    >
+      <View style={styles.quickIconWrap}>
+        <IconBadge name={icon} size={42} />
+      </View>
       <Text style={styles.quickLabel}>{label}</Text>
     </Pressable>
   );
@@ -173,43 +179,56 @@ export default function HomeScreen({ navigation }) {
   return (
     <Screen scroll edges={["top", "left", "right"]}>
       <View style={styles.topBar}>
-        <BrandMark size={30} compact />
+        <BrandMark size={32} compact />
         <Pressable
           onPress={() => navigation.navigate("Alerts")}
           hitSlop={10}
+          style={styles.iconBtn}
           accessibilityRole="button"
           accessibilityLabel="Voir les alertes"
         >
-          <IconGlyph name="bell" color={colors.bluePrimary} size={22} />
+          <IconGlyph name="bell" color={colors.indigo600} size={22} />
         </Pressable>
       </View>
 
       <View
         style={[
-          styles.statusCard,
-          accessOn ? styles.statusOn : styles.statusOff,
+          styles.heroCard,
+          accessOn ? styles.heroOn : styles.heroOff,
         ]}
       >
-        <View
-          style={[
-            styles.statusDot,
-            {
-              backgroundColor: accessOn
-                ? colors.bluePrimary
-                : colors.textMuted,
-            },
-          ]}
-        />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.statusTitle}>
-            {accessOn ? "Protection locale active" : "Protection locale inactive"}
-          </Text>
-          <Text style={styles.statusSub}>
-            {enabledApps.length === 0
-              ? "Aucune application choisie"
-              : "Messages lus uniquement sur ce téléphone"}
-          </Text>
-          {enabledApps.length > 0 ? (
+        <View style={styles.heroHeader}>
+          <View style={styles.heroIconWrap}>
+            <IconBadge name="shield" size={48} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.heroTitle}>
+              {accessOn ? "Protection active" : "Protection en configuration"}
+            </Text>
+            <Text style={styles.heroSub}>
+              {enabledApps.length === 0
+                ? "Sélectionnez les apps à surveiller"
+                : "Analyse locale prioritaire, contenu non envoyé par défaut"}
+            </Text>
+          </View>
+          <View
+            style={[
+              styles.statusPill,
+              { backgroundColor: accessOn ? colors.successSoft : colors.slate100 },
+            ]}
+          >
+            <View
+              style={[
+                styles.statusDot,
+                { backgroundColor: accessOn ? colors.success : colors.textMuted },
+              ]}
+            />
+            <Text style={[styles.statusPillText, { color: accessOn ? colors.successText : colors.textTertiary }]}>
+              {accessOn ? "Actif" : "À configurer"}
+            </Text>
+          </View>
+        </View>
+        {enabledApps.length > 0 ? (
             <View style={styles.appRow}>
               {visibleApps.map((pkg) => (
                 <View key={pkg} style={styles.appChip}>
@@ -294,14 +313,18 @@ export default function HomeScreen({ navigation }) {
       ) : null}
 
       <View style={styles.captureCard}>
-        <Text style={styles.captureTitle}>Vérifier un message</Text>
-        <Text style={styles.captureHint}>
-          Collez un SMS, un message WhatsApp, un e-mail ou un lien suspect.
-        </Text>
+        <View style={styles.captureHeader}>
+          <View>
+            <Text style={styles.captureTitle}>Vérifier un message</Text>
+            <Text style={styles.captureHint}>
+              Collez un SMS, WhatsApp, e-mail ou lien suspect
+            </Text>
+          </View>
+        </View>
         <TextInput
           value={draft}
           onChangeText={(v) => setDraft(v.slice(0, MAX))}
-          placeholder="Collez un message ou un lien…"
+          placeholder="Collez un message ou un lien à analyser..."
           placeholderTextColor={colors.textMuted}
           multiline
           textAlignVertical="top"
@@ -309,22 +332,22 @@ export default function HomeScreen({ navigation }) {
         />
         <View style={styles.captureActions}>
           <Pressable onPress={onPaste} style={styles.pasteBtn} hitSlop={6}>
-            <IconGlyph name="clipboard" color={colors.bluePrimary} size={16} />
-            <Text style={styles.pasteLabel}>Coller</Text>
+            <IconGlyph name="clipboard" color={colors.indigo600} size={16} />
+            <Text style={styles.pasteLabel}>Coller depuis le presse-papiers</Text>
           </Pressable>
           <Text style={styles.counter}>
-            {draft.length} / {MAX}
+            {draft.length}/{MAX}
           </Text>
         </View>
         {captureError ? (
           <Text style={styles.captureError}>{captureError}</Text>
         ) : null}
         <Button
-          label="Analyser"
+          label="Analyser maintenant"
           onPress={onQuickAnalyze}
           loading={analyzing}
-          icon={<IconGlyph name="shield" color={colors.white} size={16} />}
-          style={{ marginTop: 12 }}
+          icon={<IconGlyph name="shield" color={colors.white} size={18} />}
+          style={{ marginTop: 14 }}
         />
         <Pressable
           onPress={() =>
@@ -334,7 +357,7 @@ export default function HomeScreen({ navigation }) {
           }
           style={styles.expandLink}
         >
-          <Text style={styles.link}>Ouvrir l’analyse détaillée</Text>
+          <Text style={styles.link}>Analyse détaillée avec contexte</Text>
         </Pressable>
       </View>
 
@@ -359,23 +382,26 @@ export default function HomeScreen({ navigation }) {
 
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitleInline}>Alertes récentes</Text>
-        <Text style={styles.link} onPress={() => navigation.navigate("Alerts")}>
-          Voir tout
-        </Text>
+        <Pressable onPress={() => navigation.navigate("Alerts")}>
+          <Text style={styles.link}>Tout voir</Text>
+        </Pressable>
       </View>
 
       {alerts.length === 0 ? (
         <View style={styles.emptyCard}>
+          <View style={styles.emptyIconWrap}>
+            <IconGlyph name="bell" color={colors.indigo600} size={22} />
+          </View>
+          <Text style={styles.emptyTitle}>Rien à signaler</Text>
           <Text style={styles.emptyText}>
-            Aucune alerte pour le moment. Les notifications suspectes
-            apparaîtront ici.
+            Les notifications suspectes détectées apparaîtront ici avec leur analyse.
           </Text>
         </View>
       ) : (
         alerts.map((alert) => (
           <Pressable
             key={alert.id}
-            style={styles.alertCard}
+            style={({ pressed }) => [styles.alertCard, pressed && styles.alertCardPressed]}
             onPress={() =>
               navigation.navigate("AlertDetail", { alertId: alert.id })
             }
@@ -383,7 +409,7 @@ export default function HomeScreen({ navigation }) {
             <AppLogo
               packageName={alert.packageName}
               fallbackIcon={fallbackIconForSource(alert.source)}
-              size={42}
+              size={44}
             />
             <View style={{ flex: 1 }}>
               <View style={styles.alertTitleRow}>
@@ -392,7 +418,7 @@ export default function HomeScreen({ navigation }) {
               </View>
               <Text style={styles.alertPreview} numberOfLines={1}>
                 {hidePreview
-                  ? "Contenu masqué (Paramètres → confidentialité)"
+                  ? "Contenu masqué dans les paramètres de confidentialité"
                   : alert.preview}
               </Text>
               <Text style={styles.alertWhen}>
@@ -400,6 +426,7 @@ export default function HomeScreen({ navigation }) {
                 {alert.analyzed ? " · Analysé" : ""}
               </Text>
             </View>
+            <IconGlyph name="chevron" color={colors.textMuted} size={18} />
           </Pressable>
         ))
       )}
@@ -505,34 +532,42 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   captureCard: {
-    borderRadius: radii.lg,
-    padding: 16,
-    marginBottom: 22,
+    borderRadius: radii["2xl"],
+    padding: 18,
+    marginBottom: 24,
     backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+    ...shadow.card,
+  },
+  captureHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 14,
   },
   captureTitle: {
-    fontSize: 16,
-    fontWeight: "700",
+    fontSize: 17,
+    fontWeight: "800",
     color: colors.textPrimary,
-    marginBottom: 4,
+    letterSpacing: -0.2,
   },
   captureHint: {
     fontSize: 13,
     lineHeight: 18,
-    color: colors.textSecondary,
-    marginBottom: 12,
+    color: colors.textTertiary,
+    marginTop: 2,
   },
   captureInput: {
-    minHeight: 88,
-    maxHeight: 140,
+    minHeight: 96,
+    maxHeight: 150,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radii.md,
-    padding: 12,
+    borderRadius: radii.xl,
+    padding: 14,
     fontSize: 15,
-    lineHeight: 21,
+    lineHeight: 23,
     color: colors.textPrimary,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.slate50,
   },
   captureActions: {
     flexDirection: "row",
@@ -543,52 +578,78 @@ const styles = StyleSheet.create({
   pasteBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: 8,
   },
   pasteLabel: {
-    color: colors.bluePrimary,
+    color: colors.indigo600,
     fontWeight: "700",
     fontSize: 13,
   },
   counter: { fontSize: 12, color: colors.textMuted },
-  captureError: { color: "#F04438", marginTop: 10, fontSize: 13 },
+  captureError: { color: colors.danger, marginTop: 10, fontSize: 13 },
   expandLink: { alignItems: "center", marginTop: 12 },
   sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 12,
+    marginTop: 4,
   },
   sectionTitleInline: {
-    fontSize: 16,
-    fontWeight: "700",
+    fontSize: 17,
+    fontWeight: "800",
     color: colors.textPrimary,
+    letterSpacing: -0.2,
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: "700",
+    fontSize: 17,
+    fontWeight: "800",
     color: colors.textPrimary,
     marginBottom: 12,
-    marginTop: 16,
+    marginTop: 20,
+    letterSpacing: -0.2,
   },
-  link: { color: colors.bluePrimary, fontWeight: "600", fontSize: 13 },
+  link: { color: colors.indigo600, fontWeight: "700", fontSize: 13 },
   emptyCard: {
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    padding: 16,
+    borderColor: colors.borderSubtle,
+    borderRadius: radii.xl,
+    padding: 18,
     marginBottom: 8,
+    backgroundColor: colors.surface,
+    alignItems: "center",
+    ...shadow.soft,
   },
-  emptyText: { color: colors.textSecondary, lineHeight: 20 },
+  emptyIconWrap: {
+    width: 48,
+    height: 48,
+    borderRadius: radii.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.indigo50,
+    marginBottom: 10,
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: "800",
+    color: colors.textPrimary,
+    marginBottom: 4,
+  },
+  emptyText: { color: colors.textTertiary, lineHeight: 20, textAlign: "center", paddingHorizontal: 8 },
   alertCard: {
     flexDirection: "row",
+    alignItems: "center",
     gap: 12,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
+    borderColor: colors.borderSubtle,
+    borderRadius: radii.xl,
     padding: 14,
     marginBottom: 10,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
+    ...shadow.soft,
+  },
+  alertCardPressed: {
+    backgroundColor: colors.slate50,
   },
   alertTitleRow: {
     flexDirection: "row",
@@ -596,15 +657,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 4,
   },
-  alertSource: { fontWeight: "700", color: colors.textPrimary },
-  alertPreview: { color: colors.textSecondary, fontSize: 13 },
+  alertSource: { fontWeight: "800", color: colors.textPrimary, letterSpacing: -0.1 },
+  alertPreview: { color: colors.textTertiary, fontSize: 13 },
   alertWhen: { color: colors.textMuted, fontSize: 12, marginTop: 4 },
   quickRow: { flexDirection: "row", gap: 10 },
   tipCard: {
-    backgroundColor: colors.blueSoft,
-    borderRadius: radii.lg,
-    padding: 16,
-    marginTop: 20,
+    backgroundColor: colors.indigo50,
+    borderRadius: radii["2xl"],
+    padding: 18,
+    marginTop: 22,
+    borderWidth: 1,
+    borderColor: colors.indigo100,
   },
   tipHead: {
     flexDirection: "row",
@@ -614,35 +677,50 @@ const styles = StyleSheet.create({
   },
   tipEyebrow: {
     fontSize: 11,
-    fontWeight: "700",
-    color: colors.blue600,
+    fontWeight: "800",
+    color: colors.indigo700,
     textTransform: "uppercase",
-    letterSpacing: 0.4,
+    letterSpacing: 0.6,
   },
   tipTitle: {
     fontSize: 16,
-    fontWeight: "700",
+    fontWeight: "800",
     color: colors.textPrimary,
     marginBottom: 4,
+    letterSpacing: -0.2,
   },
   tipBody: {
     fontSize: 13,
-    color: colors.textSecondary,
-    lineHeight: 19,
+    color: colors.textTertiary,
+    lineHeight: 20,
   },
   quickCard: {
     flex: 1,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    padding: 12,
+    borderColor: colors.borderSubtle,
+    borderRadius: radii.xl,
+    paddingVertical: 14,
+    paddingHorizontal: 10,
     alignItems: "center",
-    gap: 8,
-    minHeight: 100,
+    gap: 10,
+    minHeight: 104,
+    backgroundColor: colors.surface,
+    ...shadow.soft,
+  },
+  quickCardPressed: {
+    backgroundColor: colors.slate50,
+  },
+  quickIconWrap: {
+    width: 48,
+    height: 48,
+    borderRadius: radii.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.indigo50,
   },
   quickLabel: {
     fontSize: 12,
-    fontWeight: "600",
+    fontWeight: "700",
     color: colors.textPrimary,
     textAlign: "center",
   },

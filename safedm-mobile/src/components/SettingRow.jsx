@@ -2,7 +2,7 @@ import React from "react";
 import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import AppLogo from "./AppLogo";
 import { IconGlyph } from "./Icons";
-import { colors, radii } from "../theme/tokens";
+import { colors, radii, shadow } from "../theme/tokens";
 
 export default function SettingRow({
   icon,
@@ -15,17 +15,21 @@ export default function SettingRow({
   switchValue,
   onSwitchChange,
   showChevron = false,
+  iconColor = colors.indigo600,
 }) {
   const interactive = Boolean(onPress) && switchValue === undefined;
 
   const content = (
     <>
-      <AppLogo
-        uri={iconUri}
-        packageName={packageName}
-        fallbackIcon={icon || "bell"}
-        size={40}
-      />
+      <View style={styles.iconWrap}>
+        <AppLogo
+          uri={iconUri}
+          packageName={packageName}
+          fallbackIcon={icon || "bell"}
+          size={22}
+          tintColor={iconColor}
+        />
+      </View>
       <View style={styles.textCol}>
         <Text style={styles.title}>{title}</Text>
         {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
@@ -38,12 +42,12 @@ export default function SettingRow({
           accessibilityRole="switch"
           accessibilityLabel={title}
           accessibilityState={{ checked: switchValue }}
-          trackColor={{ false: colors.border, true: colors.blue200 }}
-          thumbColor={switchValue ? colors.bluePrimary : colors.white}
+          trackColor={{ false: colors.slate200, true: colors.indigo300 }}
+          thumbColor={switchValue ? colors.indigo600 : colors.white}
         />
       ) : null}
       {showChevron || interactive ? (
-        <IconGlyph name="chevron" color={colors.textMuted} size={22} />
+        <IconGlyph name="chevron" color={colors.textMuted} size={20} />
       ) : null}
     </>
   );
@@ -51,7 +55,7 @@ export default function SettingRow({
   if (interactive) {
     return (
       <Pressable
-        style={styles.row}
+        style={({ pressed }) => [styles.row, pressed && styles.pressed]}
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title}
@@ -68,14 +72,26 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.white,
-    borderRadius: radii.md,
+    backgroundColor: colors.surface,
+    borderRadius: radii.lg,
     borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: 14,
+    borderColor: colors.borderSubtle,
+    paddingHorizontal: 16,
     paddingVertical: 14,
-    gap: 12,
+    gap: 14,
     marginBottom: 10,
+    ...shadow.soft,
+  },
+  pressed: {
+    backgroundColor: colors.slate50,
+  },
+  iconWrap: {
+    width: 38,
+    height: 38,
+    borderRadius: radii.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.indigo50,
   },
   textCol: {
     flex: 1,
@@ -84,15 +100,17 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "700",
     color: colors.textPrimary,
+    letterSpacing: -0.1,
   },
   subtitle: {
-    fontSize: 12,
-    color: colors.textSecondary,
+    fontSize: 13,
+    color: colors.textTertiary,
     marginTop: 2,
+    lineHeight: 18,
   },
   value: {
     fontSize: 13,
-    color: colors.textSecondary,
-    marginRight: 4,
+    color: colors.textTertiary,
+    marginRight: 2,
   },
 });

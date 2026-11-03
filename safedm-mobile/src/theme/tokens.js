@@ -1,92 +1,159 @@
 /**
- * Design tokens — SafeDM mobile (not API config).
- * Prefer surface backgrounds + section lists over bordered web cards.
+ * Design tokens — SafeDM mobile.
+ * Refondus pour une identité distincte, sobre et professionnelle.
  */
 
 export const colors = {
-  blue50: "#EAF3FE",
-  blueSoft: "#F0F7FF",
-  blue200: "#B8D7FA",
-  bluePrimary: "#2F8AF2",
-  blue600: "#1D6FD1",
-  blue800: "#14549E",
+  // Brand
+  indigo50: "#F4F6FF",
+  indigo100: "#E6E9FF",
+  indigo200: "#C7CFFF",
+  indigo300: "#A5B0FF",
+  indigo400: "#8B96FF",
+  indigo500: "#6B7BFF",
+  indigo600: "#5562E6",
+  indigo700: "#454FCC",
+  indigo800: "#383FA3",
+  indigo900: "#2F347F",
+
+  // Accent / cyan pour signaux techniques
+  cyan50: "#F0FDFF",
+  cyan100: "#CCFBFF",
+  cyan500: "#06B6D4",
+  cyan600: "#0891B2",
+
+  // Slate neutre
+  slate25: "#FCFCFD",
+  slate50: "#F8FAFC",
+  slate100: "#F1F5F9",
+  slate200: "#E2E8F0",
+  slate300: "#CBD5E1",
+  slate400: "#94A3B8",
+  slate500: "#64748B",
+  slate600: "#475569",
+  slate700: "#334155",
+  slate800: "#1E293B",
+  slate900: "#0F172A",
+
+  // Core
   white: "#FFFFFF",
   black: "#000000",
-  canvas: "#F2F4F7",
+  canvas: "#F8FAFC",
   surface: "#FFFFFF",
-  surfaceMuted: "#EEF2F6",
-  border: "#E4E7EC",
-  borderSubtle: "#F2F4F7",
-  textSecondary: "#667085",
-  textMuted: "#98A2B3",
-  textPrimary: "#101828",
-  danger: "#F04438",
-  dangerSoft: "#FEF3F2",
-  dangerText: "#B42318",
-  success: "#12B76A",
-  successSoft: "#ECFDF3",
-  successText: "#027A48",
-  // Pastilles de niveau de risque. Le rouge est réservé aux décisions ;
-  // les pastilles restent neutres pour ne pas hurler dans les listes.
+  surfaceElevated: "#FFFFFF",
+  surfaceMuted: "#F1F5F9",
+  border: "#E2E8F0",
+  borderSubtle: "#F1F5F9",
+  divider: "#E5E7EB",
+
+  // Text
+  textPrimary: "#0F172A",
+  textSecondary: "#475569",
+  textTertiary: "#64748B",
+  textMuted: "#94A3B8",
+  textInverse: "#FFFFFF",
+
+  // States
+  danger: "#DC2626",
+  dangerSoft: "#FEF2F2",
+  dangerBorder: "#FCA5A5",
+  dangerText: "#991B1B",
+  warning: "#F59E0B",
+  warningSoft: "#FFFBEB",
+  warningBorder: "#FCD34D",
+  warningText: "#92400E",
+  success: "#059669",
+  successSoft: "#F0FDF4",
+  successBorder: "#86EFAC",
+  successText: "#065F46",
+  info: "#2563EB",
+  infoSoft: "#EFF6FF",
+
+  // Legacy compat
+  blue50: "#F4F6FF",
+  blueSoft: "#F4F6FF",
+  blue200: "#C7CFFF",
+  bluePrimary: "#6B7BFF",
+  blue600: "#5562E6",
+  blue800: "#383FA3",
+
+  // Pastilles de niveau de risque
   risk: {
-    low: { fg: "#FFFFFF", bg: "#12B76A", label: "Faible" },
-    medium: { fg: "#FFFFFF", bg: "#2F8AF2", label: "Moyen" },
-    high: { fg: "#FFFFFF", bg: "#344054", label: "Élevé" },
-    unknown: { fg: "#667085", bg: "#F2F4F7", label: "Inconnu" },
+    low: { fg: "#065F46", bg: "#F0FDF4" },
+    medium: { fg: "#92400E", bg: "#FFFBEB" },
+    high: { fg: "#991B1B", bg: "#FEF2F2" },
+    unknown: { fg: "#475569", bg: "#F1F5F9" },
   },
 };
 
-/** Pastilles de teinte par niveau. `fg` = couleur de l'icône sur `bg` :
- *  les variantes « Text » (teintes profondes) gardent ≥4,5:1, là où les
- *  teintes vives tomberaient sous le seuil sur un fond pastel. */
+/** Pastilles de teinte par niveau */
 export const levelTint = {
-  low: { bg: "#ECFDF3", fg: "#027A48", icon: "shield" },
-  medium: { bg: "#F0F7FF", fg: "#1D6FD1", icon: "warning" },
-  high: { bg: "#FEF3F2", fg: "#B42318", icon: "warning" },
-  unknown: { bg: "#EEF2F6", fg: "#667085", icon: "clock" },
+  low: { bg: "#F0FDF4", fg: "#065F46", icon: "shield" },
+  medium: { bg: "#FFFBEB", fg: "#92400E", icon: "warning" },
+  high: { bg: "#FEF2F2", fg: "#991B1B", icon: "warning" },
+  unknown: { bg: "#F1F5F9", fg: "#475569", icon: "clock" },
 };
 
 export const radii = {
-  sm: 10,
-  md: 14,
-  lg: 18,
-  xl: 24,
+  xs: 8,
+  sm: 12,
+  md: 16,
+  lg: 20,
+  xl: 28,
+  "2xl": 32,
   pill: 999,
 };
 
 export const spacing = {
   xs: 4,
   sm: 8,
-  md: 16,
-  lg: 24,
-  xl: 32,
-  xxl: 40,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  "2xl": 24,
+  "3xl": 32,
+  "4xl": 40,
+  "5xl": 48,
+};
+
+export const shadow = {
+  soft: {
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.02,
+    shadowRadius: 2,
+    elevation: 1,
+  },
+  card: {
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.04,
+    shadowRadius: 12,
+    elevation: 2,
+  },
+  elevated: {
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.06,
+    shadowRadius: 20,
+    elevation: 4,
+  },
 };
 
 export const typography = {
-  brand: { fontSize: 26, fontWeight: "700", letterSpacing: -0.3 },
-  title: {
-    fontSize: 26,
-    fontWeight: "700",
-    color: colors.textPrimary,
-    letterSpacing: -0.4,
-  },
-  subtitle: {
-    fontSize: 15,
-    fontWeight: "400",
-    color: colors.textSecondary,
-    lineHeight: 22,
-  },
-  section: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: colors.textSecondary,
-    letterSpacing: 0.4,
-    textTransform: "uppercase",
-  },
-  body: { fontSize: 15, fontWeight: "400", color: colors.textPrimary, lineHeight: 22 },
+  display: { fontSize: 32, fontWeight: "800", letterSpacing: -0.8, color: colors.textPrimary },
+  brand: { fontSize: 24, fontWeight: "800", letterSpacing: -0.6, color: colors.textPrimary },
+  h1: { fontSize: 28, fontWeight: "800", letterSpacing: -0.6, color: colors.textPrimary },
+  h2: { fontSize: 22, fontWeight: "800", letterSpacing: -0.4, color: colors.textPrimary },
+  h3: { fontSize: 18, fontWeight: "700", letterSpacing: -0.2, color: colors.textPrimary },
+  title: { fontSize: 18, fontWeight: "700", color: colors.textPrimary, letterSpacing: -0.2 },
+  subtitle: { fontSize: 15, fontWeight: "400", color: colors.textSecondary, lineHeight: 24 },
+  section: { fontSize: 13, fontWeight: "700", color: colors.textTertiary, letterSpacing: 0.6, textTransform: "uppercase" },
+  body: { fontSize: 15, fontWeight: "400", color: colors.textPrimary, lineHeight: 24 },
+  bodySm: { fontSize: 14, fontWeight: "400", color: colors.textSecondary, lineHeight: 22 },
   label: { fontSize: 15, fontWeight: "600", color: colors.textPrimary },
-  caption: { fontSize: 13, fontWeight: "400", color: colors.textSecondary, lineHeight: 18 },
+  caption: { fontSize: 13, fontWeight: "400", color: colors.textTertiary, lineHeight: 20 },
+  micro: { fontSize: 12, fontWeight: "500", color: colors.textTertiary },
 };
 
 /** Packages surveillés par le NotificationListener (Android). */
