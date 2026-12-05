@@ -1,12 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="community_bar">Arnaques signalées</string>
-    <string name="community_title">Cette semaine au Togo.</string>
-    <string name="community_body">Les tendances signalées par les utilisateurs de SafeDM.</string>
-    <string name="community_sample">Données d’exemple.</string>
+    <string name="community_title">Cette semaine.</string>
+    <string name="community_body">Les arnaques que les utilisateurs de SafeDM ont signalées ces 7 derniers jours, comparées à la semaine d’avant.</string>
+    <string name="community_empty">Pas encore assez de signalements cette semaine pour dégager une tendance. Une famille d’arnaques n’apparaît qu’à partir de 5 signalements.</string>
     <plurals name="community_reports">
         <item quantity="one">%d signalement</item>
         <item quantity="other">%d signalements</item>
     </plurals>
+    <string name="community_cat_money">Faux messages Mobile Money</string>
+    <string name="community_cat_contest">Faux concours et cadeaux</string>
+    <string name="community_cat_job">Fausses offres d’emploi</string>
+    <string name="community_cat_other">Autres arnaques</string>
+    <string name="community_offline_title">Pas de connexion</string>
+    <string name="community_failed_title">Tendances indisponibles</string>
+    <string name="community_offline_body">Les tendances viennent du serveur SafeDM. Réessayez une fois connecté.</string>
+    <string name="community_retry">Réessayer</string>
     <string name="community_privacy">Seules des tendances sont affichées. Aucun message ni numéro n’est jamais montré.</string>
 </resources>

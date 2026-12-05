@@ -413,6 +413,67 @@ Les données restent factices derrière les interfaces du domaine : alertes, ana
 - **Résultat :** une alerte propose la leçon du piège correspondant.
 - **Réglages :** la vraie version de l'app et le numéro des règles de détection actives remplacent les constantes.
 
+**Réalisé (canal Actualités) :**
+- **Backend :**
+  - table `bulletins` (migration `0011`) ;
+  - flux public `GET /bulletins`, sans compte ni identifiant, 50 au plus, seulement les bulletins publiés et non expirés ;
+  - admin `/admin/bulletins` (brouillon, publier, retirer ; un bulletin publié ne se supprime pas, il se retire) ;
+  - `scripts/draft_bulletins.py` propose des brouillons à partir de CISA KEV, en ne gardant que ce qui touche un téléphone (Android, Chrome, WhatsApp, Samsung, Qualcomm…). Rien n'est publié sans relecture.
+- **Dashboard :** page « Actualités » pour rédiger, relire, publier et retirer.
+- **App :**
+  - module `feature:news` (liste, détail, lien profond `safedm://news/{id}`) ;
+  - Room v4 garde les actualités hors ligne ; le serveur fait foi (un bulletin retiré disparaît, l'état « lu » est conservé) ;
+  - `NewsSyncWorker` synchronise toutes les 6 h, sans Firebase ;
+  - deux canaux de notification, « Actualités » et « Actualités urgentes ». Les bulletins « à savoir » ne notifient jamais. Au plus 3 notifications par synchronisation, seulement pour les bulletins de moins de 48 h ;
+  - interrupteur dans Réglages ; section sur l'Accueil quand il y a une actualité.
+
+**Réalisé (étape 6, écoute des notifications) :**
+- **`SafeDmNotificationListener`** lit chaque notification (dernier message MessagingStyle, sinon texte long ou court) et la place dans une file bornée. Seule la lecture se fait sur le fil du système.
+- **Sources :** seules les applications cochées sont lues : WhatsApp, Telegram, Gmail, SMS (application SMS par défaut et applications SMS connues, dont Tecno, Infinix et itel), plus les autres applications choisies.
+- **Messages ignorés :** ceux de SafeDM, les notifications en cours, les résumés de groupe (« 5593 messages from 79 chats »), les appels, les contenus masqués par Android 15, les réponses envoyées par la personne, les messages trop courts, et les doublons republiés pendant 10 min.
+- **Analyse :** locale, par `IncomingMessageAnalyzer`.
+  - Message sûr : rien n'est gardé, seul le compteur avance.
+  - Sinon : alerte dans l'historique chiffré.
+- **Notification `AlertNotifier` :**
+  - « Arnaques probables » (critique, prioritaire) et « Messages suspects » (moyen et élevé). Incertain : historique seulement.
+  - Jamais le texte du message ; version publique sur l'écran verrouillé.
+  - Lien profond vers le détail.
+- **Indicateur sur l'Accueil :** « N messages vérifiés aujourd'hui », sinon l'heure du dernier, sinon « En attente d'un premier message ». C'est un compteur, sans texte ni expéditeur.
+- **Reconnexion :** `requestRebind` si Android coupe l'écoute.
+- **Tirer pour actualiser** sur l'Accueil (accès et actualités) et sur Actualités.
+
+**Réalisé (fin de l'étape 6) :**
+- Actions de l'alerte : « Voir pourquoi » et « Pas une arnaque ». Cette dernière retire l'alerte sans ouvrir l'app.
+- Résumé « N messages suspects » dès 2 alertes affichées.
+- Canal « État de la protection » : prévient une fois si l'accès aux notifications est retiré (vérification toutes les 6 h) ; l'avertissement disparaît quand l'écoute revient.
+- Après un redémarrage ou une mise à jour de SafeDM, l'écoute est demandée de nouveau et l'état est vérifié.
+
+**Réalisé (stabilisation) :**
+- **Communauté :** les vraies tendances remplacent les chiffres d'exemple.
+  - Le serveur garde la catégorie des signalements (migration `0012`) et publie `GET /threats/trends`, public : des totaux par famille sur 7 jours, comparés à la semaine d'avant.
+  - Une famille n'apparaît qu'à partir de 5 signalements.
+  - L'app gère les états vide et hors ligne, et le geste tirer pour actualiser.
+- **Fichiers :** le bouton « Analyser un fichier » est masqué tant que l'analyse n'existe pas.
+- **Accueil, carte du Défi :** affiche l'état réel (fait aujourd'hui, série) et un texte exact.
+- **Session :** au démarrage, le jeton chiffré fait foi pour le nom de compte.
+- **Textes :** les derniers libellés en dur sont dans les ressources (accessibilité).
+- **Tests :**
+  - lecture des notifications avec Robolectric (WhatsApp, groupe, SMS, réponse, résumé) ;
+  - filtres ;
+  - tendances (backend).
+
+**Réalisé (étape 10, en cours) :**
+- **Performance :** test garde-fou sur la JVM (médiane 0,3 ms, p95 6 ms ; échec au-delà de 20 / 100 ms). Reste à mesurer sur un téléphone d'entrée de gamme.
+- **Accessibilité :** captures des écrans Accueil, Résultat, Actualités et Communauté à 130 % de police.
+  - Elles ont révélé des libellés de bouton coupés (« Pas une » au lieu de « Pas une arnaque »).
+  - Correction : les boutons passent sur 2 lignes au lieu de couper.
+- **Grand écran (≥ 600 dp) :** rail de navigation latéral et contenu centré, d'au plus 720 dp de large.
+- **Restent :**
+  - passage TalkBack sur un téléphone ;
+  - mesure de la batterie sur 24 h (`adb shell dumpsys batterystats`) ;
+  - diffusion : test interne, puis 5 %, puis 100 % ;
+  - remplacement de l'app RN : même `applicationId` et clé de signature, migration des préférences déjà prête.
+
 **Feuille de route décidée (2026-12-05) :**
 1. **Mises à jour signées (« SafeDM Intelligence Updates », étape 9 élargie).** Un seul paquet signé (ECDSA P-256, clé publique embarquée, clé privée hors du dépôt) contient :
    - listes de domaines malveillants (URLhaus, PhishTank et signalements vérifiés) ;

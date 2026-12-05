@@ -318,3 +318,27 @@ export function reviewMlRun(id, status, note = null) {
     body: { status, note },
   });
 }
+
+export function getBulletins(options) {
+  return apiRequest("/admin/bulletins", options);
+}
+
+export function createBulletin(payload) {
+  return apiRequest("/admin/bulletins", { method: "POST", body: payload });
+}
+
+export function updateBulletin(id, payload) {
+  return apiRequest(`/admin/bulletins/${id}`, { method: "PUT", body: payload });
+}
+
+export function publishBulletin(id) {
+  return apiRequest(`/admin/bulletins/${id}/publish`, { method: "POST" });
+}
+
+export function unpublishBulletin(id) {
+  return apiRequest(`/admin/bulletins/${id}/unpublish`, { method: "POST" });
+}
+
+export function deleteBulletin(id) {
+  return apiRequest(`/admin/bulletins/${id}`, { method: "DELETE" });
+}

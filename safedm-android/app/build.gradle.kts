@@ -69,6 +69,7 @@ dependencies {
     implementation(projects.feature.report)
     implementation(projects.feature.guide)
     implementation(projects.feature.community)
+    implementation(projects.feature.news)
     implementation(projects.feature.settings)
 
     implementation(libs.androidx.core.ktx)

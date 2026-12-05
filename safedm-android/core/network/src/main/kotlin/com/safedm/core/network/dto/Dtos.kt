@@ -63,3 +63,30 @@ data class IntelManifestDto(
     val signature: String,
     @SerialName("min_app_version") val minAppVersion: Int = 1,
 )
+
+@Serializable
+data class BulletinDto(
+    val id: Int,
+    val title: String,
+    val body: String,
+    val level: String,
+    val category: String? = null,
+    val action: String? = null,
+    @SerialName("source_name") val sourceName: String? = null,
+    @SerialName("source_url") val sourceUrl: String? = null,
+    @SerialName("published_at") val publishedAt: String,
+    @SerialName("expires_at") val expiresAt: String? = null,
+)
+
+@Serializable
+data class CommunityTrendDto(
+    val category: String,
+    val reports: Int,
+    @SerialName("change_percent") val changePercent: Int? = null,
+)
+
+@Serializable
+data class CommunityTrendsDto(
+    @SerialName("window_days") val windowDays: Int = 7,
+    val trends: List<CommunityTrendDto> = emptyList(),
+)

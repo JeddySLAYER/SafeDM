@@ -8,12 +8,20 @@ import com.safedm.core.data.repository.DefaultAuthRepository
 import com.safedm.core.data.repository.DefaultLegalRepository
 import com.safedm.core.data.repository.DefaultReportRepository
 import com.safedm.core.data.repository.RoomAlertRepository
+import com.safedm.core.data.repository.RoomNewsRepository
+import com.safedm.core.data.repository.NetworkCommunityRepository
+import com.safedm.core.data.repository.DataStoreMonitoringActivityRepository
+import com.safedm.core.data.engine.EngineIncomingAnalyzer
 import com.safedm.core.domain.AlertRepository
 import com.safedm.core.domain.AuthRepository
 import com.safedm.core.domain.ContentChecker
 import com.safedm.core.domain.GuideProgressRepository
 import com.safedm.core.domain.LegalRepository
 import com.safedm.core.domain.LinkInspector
+import com.safedm.core.domain.IncomingMessageAnalyzer
+import com.safedm.core.domain.MonitoringActivityRepository
+import com.safedm.core.domain.NewsRepository
+import com.safedm.core.domain.CommunityRepository
 import com.safedm.core.domain.ReportRepository
 import com.safedm.core.domain.UserPreferencesRepository
 import dagger.Binds
@@ -40,4 +48,12 @@ internal interface DataModule {
     @Binds fun legal(impl: DefaultLegalRepository): LegalRepository
 
     @Binds fun guide(impl: DataStoreGuideProgressRepository): GuideProgressRepository
+
+    @Binds fun news(impl: RoomNewsRepository): NewsRepository
+
+    @Binds fun community(impl: NetworkCommunityRepository): CommunityRepository
+
+    @Binds fun incoming(impl: EngineIncomingAnalyzer): IncomingMessageAnalyzer
+
+    @Binds fun monitoringActivity(impl: DataStoreMonitoringActivityRepository): MonitoringActivityRepository
 }

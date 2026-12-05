@@ -8,4 +8,7 @@
     <string name="ds_choice_correct">Bonne réponse</string>
     <string name="ds_choice_wrong">Mauvaise réponse</string>
     <string name="ds_logo">SafeDM</string>
+    <string name="ds_close">Fermer</string>
+    <string name="ds_back">Retour</string>
+    <string name="ds_loading">Chargement</string>
 </resources>

@@ -34,7 +34,7 @@ fun ProgressHeader(
     total: Int,
     modifier: Modifier = Modifier,
     onClose: (() -> Unit)? = null,
-    closeLabel: String = "Fermer",
+    closeLabel: String = stringResource(R.string.ds_close),
     isQuiz: Boolean = false,
 ) {
     val c = SafeDmTheme.colors

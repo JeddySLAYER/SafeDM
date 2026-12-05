@@ -15,8 +15,7 @@ import {
   Smartphone,
   BrainCircuit,
   Terminal,
-  Users,
-} from "lucide-react";
+  Users, Megaphone } from "lucide-react";
 import SafeDMLogo from "./SafeDMLogo";
 import { useAuth } from "../context/useAuth";
 import { useEffect, useState } from "react";
@@ -52,6 +51,7 @@ const NAV_GROUPS = [
     title: "Contenu",
     links: [
       { to: "/guide", label: "Guide", icon: BookOpen },
+      { to: "/bulletins", label: "Actualités", icon: Megaphone },
       { to: "/policies", label: "Politiques", icon: FileText },
     ],
   },

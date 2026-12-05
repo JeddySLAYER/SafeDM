@@ -18,6 +18,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.safedm.core.designsystem.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.semantics
@@ -71,12 +75,13 @@ fun SafeDmButton(
     } else {
         null
     }
+    val loadingLabel = stringResource(R.string.ds_loading)
     Button(
         onClick = { if (!loading) onClick() },
         modifier = modifier
             .then(if (fullWidth) Modifier.fillMaxWidth() else Modifier)
             .heightIn(min = if (small) SizeTokens.buttonHeightSmall else SizeTokens.buttonHeight)
-            .semantics { if (loading) stateDescription = "Chargement" },
+            .semantics { if (loading) stateDescription = loadingLabel },
         enabled = enabled,
         shape = ShapeTokens.pill,
         colors = colors,
@@ -99,7 +104,14 @@ fun SafeDmButton(
                     Spacer(Modifier.width(SpacingTokens.sm))
                 }
             }
-            Text(text, style = if (small) SafeDmTheme.type.labelSmall else SafeDmTheme.type.label, maxLines = 1)
+            // Deux lignes au plus : à grande taille de police, le libellé passe à la ligne au lieu d'être coupé.
+            Text(
+                text,
+                style = if (small) SafeDmTheme.type.labelSmall else SafeDmTheme.type.label,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }

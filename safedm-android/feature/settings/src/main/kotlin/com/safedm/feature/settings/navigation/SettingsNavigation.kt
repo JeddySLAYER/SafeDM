@@ -23,6 +23,7 @@ data class SettingsNavigation(
     val onOpenBattery: () -> Unit,
     val onOpenPermissions: () -> Unit,
     val onOpenLegal: (slug: String) -> Unit,
+    val onOpenNews: () -> Unit = {},
 )
 
 fun NavGraphBuilder.settingsScreens(navigation: SettingsNavigation, onBack: () -> Unit) {

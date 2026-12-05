@@ -14,6 +14,8 @@ data class UserPreferences(
     val monitoredSources: Set<MessageSource> = DefaultMonitoredSources,
     /** Autres applications choisies (noms de paquets), en protection de base. */
     val otherApps: Set<String> = emptySet(),
+    /** Notifier les actualités « arnaque en cours » et « agir maintenant ». */
+    val newsNotifications: Boolean = true,
 ) {
     val signedIn: Boolean get() = accountName != null
 }
@@ -27,4 +29,5 @@ interface UserPreferencesRepository {
     suspend fun setHideAlertText(enabled: Boolean)
     suspend fun setMonitoredSources(sources: Set<MessageSource>)
     suspend fun setOtherApps(packages: Set<String>)
+    suspend fun setNewsNotifications(enabled: Boolean)
 }

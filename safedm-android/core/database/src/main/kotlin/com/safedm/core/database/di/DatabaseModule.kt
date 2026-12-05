@@ -3,6 +3,7 @@ package com.safedm.core.database.di
 import android.content.Context
 import androidx.room.Room
 import com.safedm.core.database.AlertDao
+import com.safedm.core.database.BulletinDao
 import com.safedm.core.database.SafeDmDatabase
 import com.safedm.core.security.SecretStore
 import dagger.Module
@@ -29,7 +30,7 @@ object DatabaseModule {
         fun open() = Room.databaseBuilder(context, SafeDmDatabase::class.java, SafeDmDatabase.NAME)
             // Copie : SQLCipher peut effacer le tableau après usage.
             .openHelperFactory(SupportOpenHelperFactory(passphrase.copyOf()))
-            .addMigrations(SafeDmDatabase.MIGRATION_1_2, SafeDmDatabase.MIGRATION_2_3)
+            .addMigrations(SafeDmDatabase.MIGRATION_1_2, SafeDmDatabase.MIGRATION_2_3, SafeDmDatabase.MIGRATION_3_4)
             .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
             .build()
         val db = open()
@@ -45,4 +46,7 @@ object DatabaseModule {
 
     @Provides
     fun alertDao(db: SafeDmDatabase): AlertDao = db.alertDao()
+
+    @Provides
+    fun bulletinDao(db: SafeDmDatabase): BulletinDao = db.bulletinDao()
 }

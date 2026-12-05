@@ -22,7 +22,7 @@
     </queries>
 
     <application>
-        <!-- Lecture des notifications des applications surveillées. Le traitement arrive à l'étape 6. -->
+        <!-- Lecture des notifications des applications surveillées : analyse locale, puis alerte si besoin. -->
         <service
             android:name=".SafeDmNotificationListener"
             android:exported="true"

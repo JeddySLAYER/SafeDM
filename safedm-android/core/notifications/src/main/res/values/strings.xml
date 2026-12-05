@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_news">Actualités</string>
+    <string name="channel_news_description">Arnaques en cours repérées par l’équipe SafeDM</string>
+    <string name="channel_news_urgent">Actualités urgentes</string>
+    <string name="channel_news_urgent_description">À faire tout de suite : mise à jour contre une faille déjà exploitée</string>
+    <string name="channel_alerts_critical">Arnaques probables</string>
+    <string name="channel_alerts_critical_description">Message très probablement frauduleux : à lire avant de répondre</string>
+    <string name="channel_alerts_warning">Messages suspects</string>
+    <string name="channel_alerts_warning_description">Message qui présente des signes d’arnaque</string>
+    <string name="alert_title">SafeDM : message suspect</string>
+    <string name="alert_title_from">SafeDM : message suspect sur %1$s</string>
+    <string name="alert_public_text">Ouvrez SafeDM pour voir pourquoi.</string>
+    <string name="alert_action_why">Voir pourquoi</string>
+    <string name="alert_action_not_scam">Pas une arnaque</string>
+    <plurals name="alert_summary">
+        <item quantity="one">%d message suspect</item>
+        <item quantity="other">%d messages suspects</item>
+    </plurals>
+    <string name="channel_protection">État de la protection</string>
+    <string name="channel_protection_description">Quand SafeDM ne peut plus lire vos messages</string>
+    <string name="protection_off_title">SafeDM ne vous protège plus</string>
+    <string name="protection_off_text">L’accès aux notifications a été retiré. Ouvrez SafeDM pour le réactiver.</string>
+</resources>

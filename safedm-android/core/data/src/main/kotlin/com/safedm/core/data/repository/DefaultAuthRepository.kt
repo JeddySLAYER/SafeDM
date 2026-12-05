@@ -11,6 +11,7 @@ import com.safedm.core.network.dto.FirebaseLoginRequestDto
 import com.safedm.core.network.dto.FirebasePasswordSignInDto
 import com.safedm.core.network.dto.LoginRequestDto
 import com.safedm.core.security.SecretStore
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -45,6 +46,13 @@ internal class DefaultAuthRepository @Inject constructor(
     override suspend fun signOut() {
         secrets.put(SecretStore.ACCESS_TOKEN, null)
         prefs.setAccountName(null)
+    }
+
+    override suspend fun reconcileSession() {
+        val token = runCatching { secrets.get(SecretStore.ACCESS_TOKEN) }.getOrNull()
+        val name = prefs.preferences.first().accountName
+        if (name != null && token == null) prefs.setAccountName(null)
+        if (name == null && token != null) secrets.put(SecretStore.ACCESS_TOKEN, null)
     }
 
     private suspend fun complete(result: Call<AuthResponseDto>, displayName: String? = null): AuthResult = when (result) {

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- « Pas une arnaque » depuis une notification d'alerte. Non exporté : seul SafeDM peut l'appeler. -->
+        <receiver
+            android:name=".NotScamReceiver"
+            android:exported="false" />
+    </application>
+</manifest>

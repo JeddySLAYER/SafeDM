@@ -35,9 +35,13 @@ private object Keys {
     val Sources = stringSetPreferencesKey("monitored_sources")
     val OtherApps = stringSetPreferencesKey("other_apps")
     val RnMigrated = booleanPreferencesKey("rn_migrated")
+    val NewsNotifications = booleanPreferencesKey("news_notifications")
     val DoneLessons = stringSetPreferencesKey("guide_done_lessons")
     val ChallengeDay = longPreferencesKey("guide_last_challenge_day")
     val Streak = intPreferencesKey("guide_streak")
+    val CheckedDay = longPreferencesKey("monitor_checked_day")
+    val CheckedCount = intPreferencesKey("monitor_checked_count")
+    val LastChecked = longPreferencesKey("monitor_last_checked")
 }
 
 /** Progression du Guide telle qu'enregistrée ; la série est recalculée par rapport à aujourd'hui. */
@@ -56,6 +60,7 @@ class PreferencesDataSource @Inject constructor(@ApplicationContext private val 
             monitoredSources = p[Keys.Sources]?.mapNotNull { name -> MessageSource.entries.firstOrNull { it.name == name } }?.toSet()
                 ?: DefaultMonitoredSources,
             otherApps = p[Keys.OtherApps] ?: emptySet(),
+            newsNotifications = p[Keys.NewsNotifications] ?: true,
         )
     }
 
@@ -67,6 +72,7 @@ class PreferencesDataSource @Inject constructor(@ApplicationContext private val 
     suspend fun setMonitoredSources(sources: Set<MessageSource>) = edit { it[Keys.Sources] = sources.map { s -> s.name }.toSet() }
 
     suspend fun setOtherApps(packages: Set<String>) = edit { it[Keys.OtherApps] = packages }
+    suspend fun setNewsNotifications(enabled: Boolean) = edit { it[Keys.NewsNotifications] = enabled }
 
     val guide: Flow<StoredGuideProgress> = context.store.data.map { p ->
         StoredGuideProgress(p[Keys.DoneLessons] ?: emptySet(), p[Keys.ChallengeDay], p[Keys.Streak] ?: 0)
@@ -80,6 +86,17 @@ class PreferencesDataSource @Inject constructor(@ApplicationContext private val 
         if (last == today) return@edit
         p[Keys.Streak] = if (last == today - 1) (p[Keys.Streak] ?: 0) + 1 else 1
         p[Keys.ChallengeDay] = today
+    }
+
+    /** (jour local du compteur, messages vérifiés ce jour-là, dernier message vérifié). */
+    val monitoring: Flow<Triple<Long?, Int, Long?>> = context.store.data.map { p ->
+        Triple(p[Keys.CheckedDay], p[Keys.CheckedCount] ?: 0, p[Keys.LastChecked])
+    }
+
+    suspend fun recordChecked(day: Long, at: Long) = edit { p ->
+        p[Keys.CheckedCount] = if (p[Keys.CheckedDay] == day) (p[Keys.CheckedCount] ?: 0) + 1 else 1
+        p[Keys.CheckedDay] = day
+        p[Keys.LastChecked] = at
     }
 
     private suspend fun edit(block: (MutablePreferences) -> Unit) {

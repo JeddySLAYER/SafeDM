@@ -14,6 +14,8 @@ import com.safedm.feature.alerts.navigation.alertsScreen
 import com.safedm.feature.community.navigation.CommunityRoute
 import com.safedm.feature.community.navigation.communityScreen
 import com.safedm.feature.guide.navigation.guideScreens
+import com.safedm.feature.news.navigation.navigateToNews
+import com.safedm.feature.news.navigation.newsScreens
 import com.safedm.feature.guide.navigation.navigateToPractice
 import com.safedm.feature.home.navigation.HomeNavigation
 import com.safedm.feature.home.navigation.homeScreen
@@ -55,8 +57,8 @@ fun SafeDmNavHost(
     val back: () -> Unit = { navController.popBackStack() }
     // Jamais un simple ACTION_VIEW : si SafeDM ouvre les liens du téléphone, le lien reviendrait ici.
     val openExternal: (String) -> Unit = { url -> ExternalBrowser.open(context, url) }
-    // Choix de fichier : analyse de fichiers et d'APK ajoutée avec la feature (étape 7).
-    val pickFile: () -> Unit = {}
+    // Analyse de fichiers et d'APK : pas encore construite, les boutons restent masqués.
+    val pickFile: (() -> Unit)? = null
 
     NavHost(
         navController = navController,
@@ -84,6 +86,7 @@ fun SafeDmNavHost(
                 onOpenAlert = { navController.navigateToResult(it) },
                 onSeeAllAlerts = { appState.navigateTo(TopLevelDestination.ALERTS) },
                 onStartChallenge = { navController.navigateToPractice() },
+                onOpenNews = { navController.navigateToNews() },
             ),
         )
         verifyScreens(
@@ -112,12 +115,14 @@ fun SafeDmNavHost(
         reportScreens(navController, onGoHome = { appState.navigateTo(TopLevelDestination.HOME) })
         guideScreens(navController)
         communityScreen(onBack = back)
+        newsScreens(navController, onOpenSource = openExternal)
         settingsScreens(
             SettingsNavigation(
                 onSignIn = { navController.navigateToLogin() },
                 onOpenSources = { navController.navigateToSources(fromSettings = true) },
                 onReport = { navController.navigateToReport(null) },
                 onOpenCommunity = { navController.navigate(CommunityRoute) },
+                onOpenNews = { navController.navigateToNews() },
                 onOpenStatus = { navController.navigate(StatusRoute) },
                 onOpenBattery = { navController.navigateToBattery(fromSettings = true) },
                 onOpenPermissions = { navController.navigateToPermissions(fromSettings = true) },

@@ -24,6 +24,17 @@ class SafeDmAppState(val navController: NavHostController) {
         @Composable get() = currentDestination?.let { d -> TopLevelDestination.entries.firstOrNull { d.hasRoute(it.routeClass) } }
 
     /**
+     * Grand écran : le rail reste affiché dans les écrans de détail des onglets, mais pas pendant
+     * l'onboarding (aucun onglet dans la pile : l'Accueil n'existe pas encore).
+     */
+    val insideTabs: Boolean
+        @Composable get() {
+            // Relu à chaque changement d'écran. L'Accueil est la racine des onglets : présent dès la fin de l'onboarding.
+            val entry by navController.currentBackStackEntryAsState()
+            return remember(entry) { entry != null && runCatching { navController.getBackStackEntry<HomeRoute>() }.isSuccess }
+        }
+
+    /**
      * Un onglet garde sa pile : on revient où on était (saveState / restoreState).
      * Ancré sur l'Accueil, racine des onglets (la destination de départ peut être Bienvenue).
      */

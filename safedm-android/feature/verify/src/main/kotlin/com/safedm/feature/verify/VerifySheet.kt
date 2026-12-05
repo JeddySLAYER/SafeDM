@@ -56,7 +56,7 @@ internal fun VerifySheetRoute(
     onDismiss: () -> Unit,
     onCheck: (String) -> Unit,
     onScanQr: () -> Unit,
-    onPickFile: () -> Unit,
+    onPickFile: (() -> Unit)?,
 ) {
     var text by rememberSaveable { mutableStateOf(prefill) }
     val clipboard = LocalClipboard.current
@@ -85,7 +85,7 @@ internal fun VerifySheet(
     onDismiss: () -> Unit,
     onCheck: () -> Unit,
     onScanQr: () -> Unit,
-    onPickFile: () -> Unit,
+    onPickFile: (() -> Unit)?,
 ) {
     val c = SafeDmTheme.colors
     val links = remember(text) { countLinks(text) }
@@ -140,7 +140,7 @@ internal fun VerifySheet(
             SafeDmButton(stringResource(R.string.verify_action), onCheck, enabled = text.isNotBlank())
             Row(horizontalArrangement = Arrangement.spacedBy(SpacingTokens.sm)) {
                 SafeDmButton(stringResource(R.string.verify_scan_qr), onScanQr, Modifier.weight(1f), variant = ButtonVariant.Tonal, leadingIcon = SafeDmIcons.QrCode, small = true)
-                SafeDmButton(stringResource(R.string.verify_file), onPickFile, Modifier.weight(1f), variant = ButtonVariant.Tonal, leadingIcon = SafeDmIcons.File, small = true)
+                onPickFile?.let { SafeDmButton(stringResource(R.string.verify_file), it, Modifier.weight(1f), variant = ButtonVariant.Tonal, leadingIcon = SafeDmIcons.File, small = true) }
             }
             InfoNote(stringResource(R.string.verify_local_note), icon = SafeDmIcons.Lock, plain = true)
         }

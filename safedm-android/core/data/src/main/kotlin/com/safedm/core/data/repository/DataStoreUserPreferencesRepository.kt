@@ -15,4 +15,6 @@ internal class DataStoreUserPreferencesRepository @Inject constructor(private va
     override suspend fun setHideAlertText(enabled: Boolean) = source.setHideAlertText(enabled)
     override suspend fun setMonitoredSources(sources: Set<MessageSource>) = source.setMonitoredSources(sources)
     override suspend fun setOtherApps(packages: Set<String>) = source.setOtherApps(packages)
+
+    override suspend fun setNewsNotifications(enabled: Boolean) = source.setNewsNotifications(enabled)
 }

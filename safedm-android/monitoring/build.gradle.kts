@@ -12,3 +12,12 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.process)
 }
+
+android {
+    testOptions.unitTests.isIncludeAndroidResources = true
+}
+
+dependencies {
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.ext.junit)
+}

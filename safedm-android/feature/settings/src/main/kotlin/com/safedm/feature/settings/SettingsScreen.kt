@@ -98,6 +98,12 @@ internal fun SettingsScreen(
                 icon = SafeDmIcons.Cloud,
                 trailing = SettingTrailing.Toggle(prefs.onlineCheck) { onAction(SettingsAction.OnlineCheck(it)) },
             )
+            SettingRow(
+                stringResource(R.string.settings_news),
+                subtitle = stringResource(R.string.settings_news_sub),
+                icon = SafeDmIcons.Bell,
+                trailing = SettingTrailing.Toggle(prefs.newsNotifications) { onAction(SettingsAction.NewsNotifications(it)) },
+            )
             SettingRow(stringResource(R.string.settings_battery), subtitle = stringResource(if (state.status.batteryUnrestricted) R.string.settings_battery_ok else R.string.settings_battery_sub), icon = SafeDmIcons.Battery, onClick = nav.onOpenBattery)
 
             SectionHeader(stringResource(R.string.settings_privacy), Modifier.padding(top = SpacingTokens.lg))
@@ -111,6 +117,7 @@ internal fun SettingsScreen(
 
             SectionHeader(stringResource(R.string.settings_help), Modifier.padding(top = SpacingTokens.lg))
             SettingRow(stringResource(R.string.settings_report), icon = SafeDmIcons.Flag, showRule = false, onClick = nav.onReport)
+            SettingRow(stringResource(R.string.settings_news_open), icon = SafeDmIcons.Bell, onClick = nav.onOpenNews)
             SettingRow(stringResource(R.string.settings_community), icon = SafeDmIcons.Community, onClick = nav.onOpenCommunity)
             SettingRow(stringResource(R.string.settings_status), subtitle = statusSummary(state.status.issueCount), icon = SafeDmIcons.Activity, onClick = nav.onOpenStatus)
             SettingRow(stringResource(R.string.settings_privacy_policy), icon = SafeDmIcons.Lock, onClick = { nav.onOpenLegal("privacy") })

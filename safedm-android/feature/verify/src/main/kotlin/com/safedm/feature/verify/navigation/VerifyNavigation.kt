@@ -33,7 +33,7 @@ fun NavController.navigateToQrScan() = navigate(QrScanRoute)
 fun NavGraphBuilder.verifyScreens(
     navController: NavController,
     onResult: (alertId: String) -> Unit,
-    onPickFile: () -> Unit,
+    onPickFile: (() -> Unit)?,
     onReportProblem: () -> Unit,
 ) {
     dialog<VerifySheetRoute>(dialogProperties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) { entry ->

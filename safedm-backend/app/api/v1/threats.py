@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -7,9 +7,17 @@ from app.models import User
 from app.models.enums import ThreatStatus
 from app.schemas.report import ThreatListResponse, ThreatResponse
 from app.services.threat_service import ThreatService
+from app.services.trends_service import community_trends
 from app.services.audit_service import record_access
 
 router = APIRouter(prefix="/threats", tags=["threats"])
+
+
+@router.get("/trends")
+def community_trends_public(response: Response, db: Session = Depends(get_db)):
+    """Public et sans compte : seulement des totaux par famille d'arnaque (5 signalements minimum)."""
+    response.headers["Cache-Control"] = "public, max-age=900"
+    return community_trends(db)
 
 
 @router.get("/community", response_model=ThreatListResponse)

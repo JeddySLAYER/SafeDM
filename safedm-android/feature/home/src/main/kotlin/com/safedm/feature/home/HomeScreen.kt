@@ -1,5 +1,8 @@
 package com.safedm.feature.home
 
+import com.safedm.core.ui.relativeTime
+import com.safedm.core.domain.MonitoringActivity
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import com.safedm.core.ui.bottomBarInset
 import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.semantics
@@ -47,6 +50,8 @@ import com.safedm.core.designsystem.component.MistCard
 import com.safedm.core.designsystem.component.SafeDmButton
 import com.safedm.core.designsystem.component.SafeDmLogo
 import com.safedm.core.designsystem.component.SectionHeader
+import com.safedm.core.model.BulletinLevel
+import com.safedm.core.designsystem.component.RuleRow
 import com.safedm.core.designsystem.component.floatingShadow
 import com.safedm.core.designsystem.icon.SafeDmIcons
 import com.safedm.core.designsystem.theme.SafeDmTheme
@@ -62,7 +67,8 @@ import com.safedm.feature.home.navigation.HomeNavigation
 @Composable
 internal fun HomeRoute(navigation: HomeNavigation, viewModel: HomeViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HomeScreen(state, navigation)
+    val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
+    HomeScreen(state, navigation, refreshing, viewModel::refresh)
 }
 
 /**
@@ -70,12 +76,12 @@ internal fun HomeRoute(navigation: HomeNavigation, viewModel: HomeViewModel = hi
  * les dernières alertes, puis le défi du jour.
  */
 @Composable
-internal fun HomeScreen(state: HomeUiState, nav: HomeNavigation) {
+internal fun HomeScreen(state: HomeUiState, nav: HomeNavigation, refreshing: Boolean = false, onRefresh: () -> Unit = {}) {
     val c = SafeDmTheme.colors
+    PullToRefreshBox(refreshing, onRefresh, Modifier.fillMaxSize().background(c.background)) {
     Column(
         Modifier
             .fillMaxSize()
-            .background(c.background)
             .bottomBarInset()
             .verticalScroll(rememberScrollState()),
     ) {
@@ -108,6 +114,7 @@ internal fun HomeScreen(state: HomeUiState, nav: HomeNavigation) {
                             tone = Tone.Safe,
                             onClick = nav.onOpenStatus,
                         )
+                        Capsule(activityLabel(state.activity), SafeDmIcons.Activity, tone = Tone.Neutral, onClick = nav.onOpenStatus)
                         if (state.level == ProtectionLevel.BATTERY_RISK) {
                             Capsule(stringResource(R.string.home_battery_risk), SafeDmIcons.Battery, tone = Tone.Caution, onClick = nav.onOpenStatus)
                         }
@@ -140,13 +147,38 @@ internal fun HomeScreen(state: HomeUiState, nav: HomeNavigation) {
                     showRule = i > 0,
                 )
             }
+            state.latestNews?.let { news ->
+                Spacer(Modifier.height(SpacingTokens.xl))
+                SectionHeader(stringResource(R.string.home_news), actionLabel = stringResource(R.string.home_see_all), onAction = nav.onOpenNews)
+                RuleRow(
+                    title = news.title,
+                    text = news.action ?: news.body,
+                    icon = if (news.level == BulletinLevel.INFO) SafeDmIcons.Info else SafeDmIcons.Warning,
+                    tone = when (news.level) {
+                        BulletinLevel.INFO -> Tone.Brand
+                        BulletinLevel.WARNING -> Tone.High
+                        BulletinLevel.URGENT -> Tone.Critical
+                    },
+                    showRule = false,
+                    onClick = nav.onOpenNews,
+                )
+            }
             Spacer(Modifier.height(SpacingTokens.xxl))
             MistCard {
-                Text(stringResource(R.string.home_challenge_meta), style = SafeDmTheme.type.caption, color = c.textSecondary)
+                Text(
+                    when {
+                        state.challengeDoneToday && state.streakDays > 1 ->
+                            pluralStringResource(R.plurals.home_challenge_streak, state.streakDays, state.streakDays)
+                        state.challengeDoneToday -> stringResource(R.string.home_challenge_done)
+                        else -> stringResource(R.string.home_challenge_meta)
+                    },
+                    style = SafeDmTheme.type.caption,
+                    color = c.textSecondary,
+                )
                 DisplayTitle(stringResource(R.string.home_challenge_title), style = SafeDmTheme.type.title)
                 Text(stringResource(R.string.home_challenge_body), style = SafeDmTheme.type.body, color = c.textBody)
                 SafeDmButton(
-                    stringResource(R.string.home_challenge_start),
+                    stringResource(if (state.challengeDoneToday) R.string.home_challenge_again else R.string.home_challenge_start),
                     nav.onStartChallenge,
                     variant = ButtonVariant.Ink,
                     leadingIcon = SafeDmIcons.Play,
@@ -155,6 +187,18 @@ internal fun HomeScreen(state: HomeUiState, nav: HomeNavigation) {
                 )
             }
         }
+    }
+    }
+}
+
+/** « 14 messages vérifiés aujourd'hui », sinon l'heure du dernier, sinon l'attente du premier. */
+@Composable
+private fun activityLabel(a: MonitoringActivity): String {
+    val last = a.lastCheckedAtEpochMillis
+    return when {
+        a.checkedToday > 0 -> pluralStringResource(R.plurals.home_checked_today, a.checkedToday, a.checkedToday)
+        last != null -> stringResource(R.string.home_checked_last, relativeTime(last))
+        else -> stringResource(R.string.home_checked_none)
     }
 }
 
@@ -219,7 +263,8 @@ private fun VerifyBox(nav: HomeNavigation, modifier: Modifier = Modifier) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(SpacingTokens.sm)) {
             SafeDmButton(stringResource(R.string.home_scan_qr), nav.onScanQr, Modifier.weight(1f), variant = ButtonVariant.Tonal, leadingIcon = SafeDmIcons.QrCode, small = true)
-            SafeDmButton(stringResource(R.string.home_file), nav.onPickFile, Modifier.weight(1f), variant = ButtonVariant.Tonal, leadingIcon = SafeDmIcons.File, small = true)
+            // Pas de bouton tant que l'analyse de fichiers n'existe pas (aucun élément d'interface sans effet).
+            nav.onPickFile?.let { SafeDmButton(stringResource(R.string.home_file), it, Modifier.weight(1f), variant = ButtonVariant.Tonal, leadingIcon = SafeDmIcons.File, small = true) }
         }
     }
 }

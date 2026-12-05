@@ -8,6 +8,8 @@ import com.safedm.core.network.dto.LegalDocumentDto
 import com.safedm.core.network.dto.LoginRequestDto
 import com.safedm.core.network.dto.ReportCreatedDto
 import com.safedm.core.network.dto.ReportResponseDto
+import com.safedm.core.network.dto.BulletinDto
+import com.safedm.core.network.dto.CommunityTrendsDto
 import com.safedm.core.network.dto.IntelManifestDto
 import okhttp3.ResponseBody
 import retrofit2.http.Body
@@ -47,4 +49,12 @@ interface SafeDmApi {
     /** Octets exacts du paquet : la signature porte sur eux, ils ne doivent pas être relus avant vérification. */
     @GET("intel/bundles/{version}")
     suspend fun intelBundle(@Path("version") version: Int): ResponseBody
+
+    /** Actualités publiées et en cours (50 au plus). Public : aucun jeton n'est utile. */
+    @GET("bulletins")
+    suspend fun bulletins(): List<BulletinDto>
+
+    /** Tendances agrégées des signalements, par famille d'arnaque. Public. */
+    @GET("threats/trends")
+    suspend fun communityTrends(): CommunityTrendsDto
 }

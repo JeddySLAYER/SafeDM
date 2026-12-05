@@ -22,7 +22,20 @@
     <string name="home_see_all">Tout voir</string>
     <string name="home_no_alerts">Aucune alerte récente. SafeDM veille.</string>
     <string name="home_challenge_title">Arnaque ou pas ?</string>
-    <string name="home_challenge_meta">1 minute · le défi du jour</string>
-    <string name="home_challenge_body">Entraînez-vous sur un vrai cas reçu au Togo. Repérer les pièges s’apprend en pratiquant.</string>
+    <string name="home_challenge_meta">5 questions · le défi du jour</string>
+    <string name="home_challenge_done">Défi du jour fait</string>
+    <plurals name="home_challenge_streak">
+        <item quantity="one">Défi du jour fait · %d jour d’affilée</item>
+        <item quantity="other">Défi du jour fait · %d jours d’affilée</item>
+    </plurals>
+    <string name="home_challenge_again">Rejouer</string>
+    <string name="home_challenge_body">Des pièges inspirés de messages qui circulent, et de ceux que vous avez reçus. Les repérer s’apprend en pratiquant.</string>
     <string name="home_challenge_start">Commencer</string>
+    <string name="home_news">Actualités</string>
+    <plurals name="home_checked_today">
+        <item quantity="one">%d message vérifié aujourd’hui</item>
+        <item quantity="other">%d messages vérifiés aujourd’hui</item>
+    </plurals>
+    <string name="home_checked_last">Dernier message vérifié : %1$s</string>
+    <string name="home_checked_none">En attente d’un premier message</string>
 </resources>

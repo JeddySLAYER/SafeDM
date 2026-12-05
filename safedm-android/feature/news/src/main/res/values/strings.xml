@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="news_bar">Actualités</string>
+    <string name="news_title">Ce qui circule en ce moment</string>
+    <string name="news_intro">Arnaques en cours et mises à jour importantes, relues par l’équipe SafeDM avant d’être publiées.</string>
+    <string name="news_level_info">À savoir</string>
+    <string name="news_level_warning">Arnaque en cours</string>
+    <string name="news_level_urgent">Agir maintenant</string>
+    <string name="news_unread">Nouveau</string>
+    <string name="news_action">Ce qu’il faut faire</string>
+    <string name="news_source">Source</string>
+    <string name="news_privacy">SafeDM récupère les actualités sans compte ni identifiant : personne ne sait ce que vous lisez.</string>
+    <string name="news_offline_note">Hors ligne : voici les dernières actualités reçues.</string>
+    <string name="news_empty_title">Rien à signaler pour l’instant</string>
+    <string name="news_empty_body">Quand l’équipe SafeDM repère une arnaque qui circule, elle apparaît ici.</string>
+    <string name="news_empty_offline_title">Pas de connexion</string>
+    <string name="news_empty_offline_body">Les actualités n’ont pas encore pu être récupérées. Elles restent ensuite lisibles hors ligne.</string>
+    <string name="news_retry">Réessayer</string>
+    <string name="news_missing_title">Actualité indisponible</string>
+    <string name="news_missing_body">Elle n’est pas encore arrivée sur ce téléphone, ou l’équipe SafeDM l’a retirée.</string>
+</resources>

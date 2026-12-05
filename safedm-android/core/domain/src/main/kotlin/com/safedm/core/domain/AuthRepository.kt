@@ -22,4 +22,10 @@ interface AuthRepository {
     suspend fun signIn(identifier: String, password: String): AuthResult
     suspend fun register(username: String, password: String): AuthResult
     suspend fun signOut()
+
+    /**
+     * Le jeton (chiffré) fait foi : un nom de compte sans jeton lisible (clé Keystore perdue,
+     * données effacées à moitié) n'affiche plus « connecté ». Appelé au démarrage.
+     */
+    suspend fun reconcileSession()
 }

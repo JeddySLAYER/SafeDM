@@ -19,6 +19,7 @@ class FingerprintReportRequest(BaseModel):
     severity: ThreatSeverity = ThreatSeverity.MEDIUM
     observed_at: Optional[datetime] = None
     application_package: Optional[str] = Field(default=None, max_length=255)
+    category: Optional[str] = Field(default=None, pattern=r"^[A-Z_]{2,32}$")
 
 
 class FingerprintEnvelopeRequest(BaseModel):

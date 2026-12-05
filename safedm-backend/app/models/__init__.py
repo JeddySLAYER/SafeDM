@@ -1,5 +1,6 @@
 """SQLAlchemy models for SafeDM."""
 
+from app.models.bulletin import Bulletin
 from app.models.community_report import CommunityReport
 from app.models.access_audit_log import AccessAuditLog
 from app.models.admin_operations import AggregationRun, ModelDeviceReceipt, PatchDeployment, TenantPolicy
@@ -26,6 +27,7 @@ from app.models.user import User
 from app.models.virustotal_scan import VirusTotalScan
 
 __all__ = [
+    "Bulletin",
     "User",
     "Device",
     "SupportedApplication",

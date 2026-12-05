@@ -63,5 +63,6 @@ include(
     ":feature:report",
     ":feature:guide",
     ":feature:community",
+    ":feature:news",
     ":feature:settings",
 )

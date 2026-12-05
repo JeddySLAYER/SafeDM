@@ -14,6 +14,9 @@
     <string name="settings_online">Vérification en ligne</string>
     <string name="settings_online_sub">Facultatif · désactivée par défaut</string>
     <string name="settings_privacy">Confidentialité</string>
+    <string name="settings_news">Notifier les actualités</string>
+    <string name="settings_news_sub">Arnaques en cours et mises à jour urgentes, au plus quelques fois par mois</string>
+    <string name="settings_news_open">Actualités</string>
     <string name="settings_hide_text">Masquer le texte des alertes</string>
     <string name="settings_clear">Effacer l’historique</string>
     <string name="settings_clear_confirm_title">Effacer l’historique ?</string>

@@ -11,6 +11,9 @@
         </intent>
     </queries>
 
+    <!-- Relier de nouveau l'écoute des notifications après un redémarrage. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:name=".SafeDmApplication"
         android:allowBackup="false"
@@ -37,6 +40,12 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="safedm" android:host="alert" />
+            </intent-filter>
+            <!-- Ouvrir une actualité depuis sa notification : safedm://news/{id} -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="safedm" android:host="news" />
             </intent-filter>
             <!-- « Partager » un message ou un lien vers SafeDM : il est vérifié aussitôt. -->
             <intent-filter>
@@ -81,5 +90,13 @@
             tools:node="merge">
             <meta-data android:name="androidx.work.WorkManagerInitializer" android:value="androidx.startup" tools:node="remove" />
         </provider>
+        <receiver
+            android:name=".system.RestartReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

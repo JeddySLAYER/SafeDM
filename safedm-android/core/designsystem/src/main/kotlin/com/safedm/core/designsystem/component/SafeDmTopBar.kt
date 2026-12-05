@@ -16,6 +16,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.safedm.core.designsystem.R
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -36,7 +38,7 @@ fun SafeDmTopBar(
     title: String,
     modifier: Modifier = Modifier,
     navigation: TopBarNavigation = TopBarNavigation.Back,
-    navigationLabel: String = if (navigation == TopBarNavigation.Close) "Fermer" else "Retour",
+    navigationLabel: String = stringResource(if (navigation == TopBarNavigation.Close) R.string.ds_close else R.string.ds_back),
     onNavigate: () -> Unit = {},
     containerColor: Color = Color.Transparent,
     contentColor: Color = LocalFieldContentColor.current ?: SafeDmTheme.colors.textPrimary,

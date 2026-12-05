@@ -17,10 +17,12 @@ data class HomeNavigation(
     val onFixAccess: () -> Unit,
     val onVerify: () -> Unit,
     val onScanQr: () -> Unit,
-    val onPickFile: () -> Unit,
+    /** null : analyse de fichiers pas encore disponible, le bouton est masqué. */
+    val onPickFile: (() -> Unit)?,
     val onOpenAlert: (String) -> Unit,
     val onSeeAllAlerts: () -> Unit,
     val onStartChallenge: () -> Unit,
+    val onOpenNews: () -> Unit = {},
 )
 
 fun NavGraphBuilder.homeScreen(navigation: HomeNavigation) {

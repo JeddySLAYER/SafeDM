@@ -31,6 +31,7 @@ data class SettingsUiState(
 sealed interface SettingsAction {
     data class OnlineCheck(val on: Boolean) : SettingsAction
     data class HideText(val on: Boolean) : SettingsAction
+    data class NewsNotifications(val on: Boolean) : SettingsAction
     data object ClearHistory : SettingsAction
     data object SignOut : SettingsAction
 }
@@ -55,6 +56,7 @@ class SettingsViewModel @Inject constructor(
             when (action) {
                 is SettingsAction.OnlineCheck -> prefs.setOnlineCheck(action.on)
                 is SettingsAction.HideText -> prefs.setHideAlertText(action.on)
+                is SettingsAction.NewsNotifications -> prefs.setNewsNotifications(action.on)
                 SettingsAction.ClearHistory -> alerts.clear()
                 SettingsAction.SignOut -> auth.signOut()
             }
