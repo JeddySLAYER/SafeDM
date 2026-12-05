@@ -33,6 +33,8 @@ internal data class IntelBundle(
         val prompt: String,
         val choices: List<ChoiceJson>,
         val explanation: String? = null,
+        val message: String? = null,
+        val sender: String? = null,
     )
 
     @Serializable
@@ -97,7 +99,7 @@ internal object IntelValidation {
             PhraseRule(type, regex, p.weight)
         }
         b.quiz.forEach { q ->
-            if (q.prompt.isBlank() || q.choices.size < 2 || q.choices.count { it.correct } != 1) throw IntelRejected("question ${q.id} invalide")
+            if (q.id.isBlank() || q.prompt.isBlank() || q.choices.size !in 2..4 || q.choices.count { it.correct } != 1) throw IntelRejected("question ${q.id} invalide")
         }
         return IntelPack(b.version, blocked, brands, phrases)
     }

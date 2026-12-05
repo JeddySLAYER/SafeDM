@@ -20,8 +20,9 @@ fun NavGraphBuilder.resultScreen(
     onBack: () -> Unit,
     onReport: (alertId: String) -> Unit,
     onOpenLink: (url: String) -> Unit,
+    onLearn: (lessonId: String) -> Unit,
 ) {
     composable<ResultRoute>(deepLinks = listOf(navDeepLink<ResultRoute>(basePath = ALERT_DEEP_LINK_BASE))) {
-        ResultScreenRoute(onBack = onBack, onReport = onReport, onOpenLink = onOpenLink)
+        ResultScreenRoute(onBack = onBack, onReport = onReport, onOpenLink = onOpenLink, onLearn = onLearn)
     }
 }

@@ -18,6 +18,7 @@ import com.safedm.feature.guide.navigation.navigateToPractice
 import com.safedm.feature.home.navigation.HomeNavigation
 import com.safedm.feature.home.navigation.homeScreen
 import com.safedm.app.link.ExternalBrowser
+import com.safedm.feature.guide.navigation.LessonRoute
 import com.safedm.feature.linkguard.navigation.LinkGateRoute
 import com.safedm.feature.linkguard.navigation.linkGateScreen
 import com.safedm.feature.onboarding.navigation.navigateToBattery
@@ -95,6 +96,7 @@ fun SafeDmNavHost(
             onBack = back,
             onReport = { navController.navigateToReport(it) },
             onOpenLink = { navController.navigate(LinkGateRoute(it)) },
+            onLearn = { navController.navigate(LessonRoute(it)) },
         )
         linkGateScreen(
             onClose = back,

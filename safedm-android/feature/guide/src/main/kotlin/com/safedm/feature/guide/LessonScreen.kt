@@ -10,6 +10,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,9 +29,18 @@ import com.safedm.core.designsystem.token.SpacingTokens
 import com.safedm.core.ui.icon
 
 @Composable
-internal fun LessonRoute(lessonId: String, onBack: () -> Unit, onPractice: () -> Unit) {
-    val lesson = GuideContent.lessons.firstOrNull { it.id == lessonId } ?: GuideContent.lessons.first()
-    LessonScreen(lesson, onBack, onPractice)
+internal fun LessonRoute(lessonId: String, onBack: () -> Unit, onPractice: () -> Unit, viewModel: GuideViewModel = hiltViewModel()) {
+    val lesson = GuideContent.lesson(lessonId)
+    if (lesson == null) {
+        // Leçon inconnue (lien d'une ancienne version) : on revient plutôt que d'afficher une autre leçon.
+        LaunchedEffect(lessonId) { onBack() }
+        return
+    }
+    // Lue jusqu'à l'entraînement : comptée comme faite.
+    LessonScreen(lesson, onBack, onPractice = {
+        viewModel.lessonDone(lesson.id)
+        onPractice()
+    })
 }
 
 /** Une leçon courte : le piège, un exemple réel, les signes, puis l'entraînement. */

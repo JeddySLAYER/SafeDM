@@ -17,6 +17,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -47,9 +50,9 @@ internal val LessonIcon.vector: ImageVector
     }
 
 @Composable
-internal fun GuideRoute(onPlay: () -> Unit, onOpenLesson: (String) -> Unit) {
-    // Série et leçons faites : persistées (DataStore) à l'étape 8. Valeurs d'exemple ici.
-    GuideScreen(streakDays = 4, doneLessons = setOf("mobile-money"), onPlay = onPlay, onOpenLesson = onOpenLesson)
+internal fun GuideRoute(onPlay: () -> Unit, onOpenLesson: (String) -> Unit, viewModel: GuideViewModel = hiltViewModel()) {
+    val progress by viewModel.progress.collectAsStateWithLifecycle()
+    GuideScreen(streakDays = progress.streakDays, doneLessons = progress.doneLessons, onPlay = onPlay, onOpenLesson = onOpenLesson)
 }
 
 /** Guide : l'entraînement d'abord (la pratique bat les conseils), puis les pièges courants. */

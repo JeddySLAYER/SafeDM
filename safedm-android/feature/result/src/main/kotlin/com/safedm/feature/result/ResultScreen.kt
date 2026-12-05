@@ -54,6 +54,7 @@ import com.safedm.core.model.Severity
 import com.safedm.core.ui.VerdictHeader
 import com.safedm.core.ui.icon
 import com.safedm.core.ui.labelRes
+import com.safedm.core.ui.lessonId
 import com.safedm.core.ui.sourceMeta
 import com.safedm.core.ui.tone
 
@@ -62,6 +63,7 @@ internal fun ResultRoute(
     onBack: () -> Unit,
     onReport: (String) -> Unit,
     onOpenLink: (String) -> Unit,
+    onLearn: (String) -> Unit = {},
     viewModel: ResultViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -72,6 +74,7 @@ internal fun ResultRoute(
         onNotScam = { viewModel.markNotScam(onBack) },
         onReport = onReport,
         onOpenLink = onOpenLink,
+        onLearn = onLearn,
     )
 }
 
@@ -83,6 +86,7 @@ internal fun ResultScreen(
     onNotScam: () -> Unit,
     onReport: (String) -> Unit,
     onOpenLink: (String) -> Unit,
+    onLearn: (String) -> Unit = {},
 ) {
     val c = SafeDmTheme.colors
     when (state) {
@@ -98,7 +102,7 @@ internal fun ResultScreen(
         is ResultUiState.Content -> if (state.alert.severity == Severity.SAFE) {
             SafeResult(state.alert, onBack, onReport)
         } else {
-            ThreatResult(state.alert, onBack, onDelete, onNotScam, onReport, onOpenLink)
+            ThreatResult(state.alert, onBack, onDelete, onNotScam, onReport, onOpenLink, onLearn)
         }
     }
 }
@@ -112,6 +116,7 @@ private fun ThreatResult(
     onNotScam: () -> Unit,
     onReport: (String) -> Unit,
     onOpenLink: (String) -> Unit,
+    onLearn: (String) -> Unit,
 ) {
     val c = SafeDmTheme.colors
     Column(Modifier.fillMaxSize().background(c.background)) {
@@ -175,6 +180,16 @@ private fun ThreatResult(
                         RuleRow(advice, icon = SafeDmIcons.Check, tone = Tone.Safe, discSize = DiscSize.Small, showRule = i > 0)
                     }
                 }
+            }
+            alert.category.lessonId?.let { lessonId ->
+                // Le bon moment pour apprendre : juste après avoir vu le piège en vrai.
+                RuleRow(
+                    stringResource(R.string.result_learn),
+                    text = stringResource(R.string.result_learn_sub),
+                    icon = SafeDmIcons.Book,
+                    modifier = Modifier.padding(horizontal = SpacingTokens.screen),
+                    onClick = { onLearn(lessonId) },
+                )
             }
             Text(
                 stringResource(R.string.result_footer, alert.riskScore),

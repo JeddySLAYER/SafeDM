@@ -17,8 +17,6 @@
     <string name="lesson_practice">M’entraîner sur ce piège</string>
 
     <string name="practice_quit">Quitter le défi</string>
-    <string name="practice_choice_scam">Arnaque</string>
-    <string name="practice_choice_normal">Message normal</string>
     <string name="practice_choice_unsure">Je ne sais pas</string>
     <string name="practice_right">Bien vu !</string>
     <string name="practice_wrong">Pas tout à fait.</string>

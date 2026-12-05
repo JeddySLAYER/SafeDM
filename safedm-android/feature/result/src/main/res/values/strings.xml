@@ -12,6 +12,8 @@
     <string name="fact_operator">Service cité</string>
     <string name="fact_link">Lien</string>
     <string name="fact_deadline">Délai imposé</string>
+    <string name="result_learn">Apprendre à reconnaître ce piège</string>
+    <string name="result_learn_sub">2 à 5 minutes, avec des exemples réels</string>
     <string name="result_what_to_do">Ce qu’il faut faire</string>
     <string name="result_footer">Vérifié sur votre téléphone · score de risque %d/100</string>
     <string name="result_not_scam">Pas une arnaque</string>

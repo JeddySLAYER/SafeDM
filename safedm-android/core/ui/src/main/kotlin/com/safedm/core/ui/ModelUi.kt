@@ -58,6 +58,16 @@ val ThreatCategory.labelRes: Int
         ThreatCategory.NONE -> R.string.category_none
     }
 
+/** Leçon du Guide qui apprend à reconnaître ce piège (identifiant de leçon), ou null. */
+val ThreatCategory.lessonId: String?
+    get() = when (this) {
+        ThreatCategory.MOBILE_MONEY -> "mobile-money"
+        ThreatCategory.FAKE_CONTEST -> "contest"
+        ThreatCategory.IMPERSONATION -> "new-number"
+        ThreatCategory.PHISHING_LINK, ThreatCategory.SHORT_LINK -> "fake-link"
+        else -> null
+    }
+
 val ReasonKind.icon: ImageVector
     get() = when (this) {
         ReasonKind.SECRET_CODE, ReasonKind.MONEY_REQUEST -> SafeDmIcons.Money

@@ -7,6 +7,8 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -33,7 +35,13 @@ private object Keys {
     val Sources = stringSetPreferencesKey("monitored_sources")
     val OtherApps = stringSetPreferencesKey("other_apps")
     val RnMigrated = booleanPreferencesKey("rn_migrated")
+    val DoneLessons = stringSetPreferencesKey("guide_done_lessons")
+    val ChallengeDay = longPreferencesKey("guide_last_challenge_day")
+    val Streak = intPreferencesKey("guide_streak")
 }
+
+/** Progression du Guide telle qu'enregistrée ; la série est recalculée par rapport à aujourd'hui. */
+data class StoredGuideProgress(val doneLessons: Set<String>, val lastChallengeEpochDay: Long?, val streak: Int)
 
 /** Préférences persistées. Le jeton, lui, est chiffré à part (core:security). */
 @Singleton
@@ -59,6 +67,20 @@ class PreferencesDataSource @Inject constructor(@ApplicationContext private val 
     suspend fun setMonitoredSources(sources: Set<MessageSource>) = edit { it[Keys.Sources] = sources.map { s -> s.name }.toSet() }
 
     suspend fun setOtherApps(packages: Set<String>) = edit { it[Keys.OtherApps] = packages }
+
+    val guide: Flow<StoredGuideProgress> = context.store.data.map { p ->
+        StoredGuideProgress(p[Keys.DoneLessons] ?: emptySet(), p[Keys.ChallengeDay], p[Keys.Streak] ?: 0)
+    }
+
+    suspend fun addDoneLesson(id: String) = edit { it[Keys.DoneLessons] = (it[Keys.DoneLessons] ?: emptySet()) + id }
+
+    /** Défi terminé [today] : la série continue si le dernier date d'hier, sinon elle repart à 1. */
+    suspend fun recordChallenge(today: Long) = edit { p ->
+        val last = p[Keys.ChallengeDay]
+        if (last == today) return@edit
+        p[Keys.Streak] = if (last == today - 1) (p[Keys.Streak] ?: 0) + 1 else 1
+        p[Keys.ChallengeDay] = today
+    }
 
     private suspend fun edit(block: (MutablePreferences) -> Unit) {
         context.store.edit(block)

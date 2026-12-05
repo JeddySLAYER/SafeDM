@@ -37,6 +37,8 @@ import com.safedm.core.designsystem.token.SpacingTokens
 import com.safedm.core.designsystem.token.Tone
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.draw.clip
+import com.safedm.core.domain.QuizChoice
+import com.safedm.core.domain.QuizQuestion
 
 @Composable
 internal fun PracticeRoute(onQuit: () -> Unit, viewModel: PracticeViewModel = hiltViewModel()) {
@@ -45,9 +47,10 @@ internal fun PracticeRoute(onQuit: () -> Unit, viewModel: PracticeViewModel = hi
 }
 
 @Composable
-internal fun PracticeScreen(state: PracticeUiState, onChoose: (Answer) -> Unit, onNext: () -> Unit, onQuit: () -> Unit) {
+internal fun PracticeScreen(state: PracticeUiState, onChoose: (Pick) -> Unit, onNext: () -> Unit, onQuit: () -> Unit) {
     val c = SafeDmTheme.colors
     Column(Modifier.fillMaxSize().background(c.background)) {
+        if (state.questions.isEmpty()) return@Column
         ProgressHeader(
             current = if (state.finished) state.total else state.index + 1,
             total = state.total,
@@ -68,7 +71,7 @@ internal fun PracticeScreen(state: PracticeUiState, onChoose: (Answer) -> Unit, 
             BottomActionBar { SafeDmButton(stringResource(R.string.practice_finish), onQuit, variant = ButtonVariant.Ink) }
             return@Column
         }
-        val q = state.question
+        val q = state.question ?: return@Column
         Column(
             Modifier
                 .weight(1f)
@@ -77,26 +80,27 @@ internal fun PracticeScreen(state: PracticeUiState, onChoose: (Answer) -> Unit, 
             verticalArrangement = Arrangement.spacedBy(SpacingTokens.lg),
         ) {
             DisplayTitle(q.prompt, style = SafeDmTheme.type.headline)
-            ChatBubble(q.message, sender = q.sender)
+            q.message?.let { ChatBubble(it, sender = q.sender) }
             Column(verticalArrangement = Arrangement.spacedBy(SpacingTokens.sm)) {
-                listOf(
-                    Answer.SCAM to R.string.practice_choice_scam,
-                    Answer.NORMAL to R.string.practice_choice_normal,
-                    Answer.UNSURE to R.string.practice_choice_unsure,
-                ).forEach { (answer, label) ->
+                q.choices.forEachIndexed { i, choice ->
                     val choiceState = when {
-                        state.chosen == null -> ChoiceState.Idle
-                        answer == q.answer -> ChoiceState.Correct
-                        answer == state.chosen -> if (answer == Answer.UNSURE) ChoiceState.Dimmed else ChoiceState.Wrong
+                        state.pick == null -> ChoiceState.Idle
+                        i == state.correctIndex -> ChoiceState.Correct
+                        state.pick == Pick.Choice(i) -> ChoiceState.Wrong
                         else -> ChoiceState.Dimmed
                     }
-                    ChoiceButton(stringResource(label), choiceState, { onChoose(answer) })
+                    ChoiceButton(choice.text, choiceState, { onChoose(Pick.Choice(i)) })
                 }
+                ChoiceButton(
+                    stringResource(R.string.practice_choice_unsure),
+                    if (state.pick == null) ChoiceState.Idle else ChoiceState.Dimmed,
+                    { onChoose(Pick.Unsure) },
+                )
             }
-            state.chosen?.let { chosen ->
-                val tone = when (chosen) {
-                    q.answer -> Tone.Safe
-                    Answer.UNSURE -> Tone.Brand
+            state.pick?.let { pick ->
+                val tone = when {
+                    state.answeredRight -> Tone.Safe
+                    pick == Pick.Unsure -> Tone.Brand
                     else -> Tone.Critical
                 }
                 HeroField(
@@ -110,9 +114,9 @@ internal fun PracticeScreen(state: PracticeUiState, onChoose: (Answer) -> Unit, 
                 ) {
                     DisplayTitle(
                         stringResource(
-                            when (chosen) {
-                                q.answer -> R.string.practice_right
-                                Answer.UNSURE -> R.string.practice_unsure
+                            when {
+                                state.answeredRight -> R.string.practice_right
+                                pick == Pick.Unsure -> R.string.practice_unsure
                                 else -> R.string.practice_wrong
                             },
                         ),
@@ -122,7 +126,7 @@ internal fun PracticeScreen(state: PracticeUiState, onChoose: (Answer) -> Unit, 
                 }
             }
         }
-        if (state.chosen != null) {
+        if (state.pick != null) {
             BottomActionBar {
                 SafeDmButton(
                     stringResource(if (state.index + 1 >= state.total) R.string.practice_finish else R.string.practice_next),
@@ -136,4 +140,15 @@ internal fun PracticeScreen(state: PracticeUiState, onChoose: (Answer) -> Unit, 
 
 @Preview(widthDp = 390, heightDp = 844)
 @Composable
-private fun PracticePreview() = SafeDmTheme { PracticeScreen(PracticeUiState(chosen = Answer.NORMAL, score = 1), {}, {}, {}) }
+private fun PracticePreview() = SafeDmTheme {
+    val q = QuizQuestion(
+        id = "preview",
+        category = null,
+        prompt = "Ce SMS est-il une arnaque ?",
+        choices = listOf(QuizChoice("C’est une arnaque", false), QuizChoice("C’est normal", true)),
+        explanation = "Il ne demande rien, ne contient aucun lien et donne une référence de transaction.",
+        message = "Vous avez reçu 25 000 FCFA. Nouveau solde : 31 450 FCFA. Réf. 8F2K91.",
+        sender = "T-Money",
+    )
+    PracticeScreen(PracticeUiState(listOf(q, q), pick = Pick.Choice(1), score = 1), {}, {}, {})
+}

@@ -4,7 +4,10 @@ import android.content.Context
 import androidx.core.content.pm.PackageInfoCompat
 import com.safedm.core.domain.DetectionRules
 import com.safedm.core.domain.DetectionUpdates
+import com.safedm.core.domain.QuizChoice
+import com.safedm.core.domain.QuizQuestion
 import com.safedm.core.domain.UpdateCheck
+import com.safedm.core.model.ThreatCategory
 import com.safedm.core.network.NetworkConfig
 import com.safedm.core.network.api.SafeDmApi
 import com.safedm.engine.api.IntelPack
@@ -40,6 +43,10 @@ internal class IntelRepository @Inject constructor(
     private val mutex = Mutex()
 
     @Volatile private var pack: IntelPack = IntelPack.Empty
+
+    /** Questions du Défi apportées par le paquet actif. */
+    @Volatile var quiz: List<QuizQuestion> = emptyList()
+        private set
     private val state = MutableStateFlow(DetectionRules())
     override val rules: StateFlow<DetectionRules> = state.asStateFlow()
 
@@ -83,6 +90,17 @@ internal class IntelRepository @Inject constructor(
 
     private fun activate(loaded: LoadedIntel) {
         pack = loaded.pack
+        quiz = loaded.bundle.quiz.map { q ->
+            QuizQuestion(
+                id = q.id,
+                category = ThreatCategory.entries.firstOrNull { it.name == q.category },
+                prompt = q.prompt,
+                choices = q.choices.map { QuizChoice(it.text, it.correct) },
+                explanation = q.explanation.orEmpty(),
+                message = q.message,
+                sender = q.sender,
+            )
+        }
         state.value = DetectionRules(loaded.pack.version, loaded.installedAt, loaded.pack.blockedDomains.size, loaded.rolledBack)
     }
 }

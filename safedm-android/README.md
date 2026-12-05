@@ -40,6 +40,7 @@ Rien n'est obligatoire : sans configuration, l'app parle au serveur de productio
 | `safedm.apiBaseUrl` | `SAFEDM_API_BASE_URL` | URL de l'API, par ex. `http://10.0.2.2:8000/api/v1/` pour un backend local sur l'émulateur (HTTP accepté en debug uniquement) |
 | `safedm.fingerprintPublicKey` | `SAFEDM_FINGERPRINT_PUBLIC_KEY` | Clé publique RSA du serveur (SPKI en base64). Elle active l'enveloppe chiffrée des signalements |
 | `safedm.firebaseApiKey` | `SAFEDM_FIREBASE_API_KEY` | Active la connexion par e-mail (Firebase) |
+| `safedm.intelPublicKey` | `SAFEDM_INTEL_PUBLIC_KEY` | Clé publique des mises à jour de détection (affichée par `scripts/publish_intel_bundle.py --new-key`). Vide : aucune mise à jour installée |
 
 Ne mettez jamais de clé privée ni de clé d'API serveur dans l'app.
 

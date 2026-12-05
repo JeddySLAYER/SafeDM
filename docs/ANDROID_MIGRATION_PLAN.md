@@ -388,6 +388,31 @@ Les données restent factices derrière les interfaces du domaine : alertes, ana
   - Le résultat les affiche dans « Ce que contient le message ». Elles sont conservées dans Room (v3, migration 2→3).
   - Elles ne changent pas le verdict.
 
+**Réalisé (mises à jour signées et Défi) :**
+- **Backend :**
+  - `app/services/intel_bundle.py` signe chaque paquet octet par octet (ECDSA P-256 / SHA-256) et refuse un contenu dangereux : domaine majeur bloqué, règle trop large ou motif illisible, quiz incohérent.
+  - Points publics sans compte : `GET /intel/latest` (index) et `GET /intel/bundles/{v}` (fichier immuable).
+  - `scripts/publish_intel_bundle.py` génère la clé (`--new-key`, hors du dépôt), puis publie la version suivante. Les versions ne reculent jamais.
+  - Contenu de départ : `artifacts/intel/source.json`.
+- **App (`update`) :**
+  - Contrôles avant installation : taille, SHA-256, signature, version (> déjà vue, égale au manifeste), version minimale de l'app, plus les mêmes contrôles de contenu que le serveur.
+  - Bascule atomique, conservation du paquet précédent et retour automatique si l'actif est abîmé.
+  - `DetectionUpdateWorker` vérifie deux fois par jour, avec réseau.
+  - Sans `safedm.intelPublicKey` dans le build, rien n'est installé.
+  - Tests : signatures produites par le code Python, octet modifié, autre clé, retour en arrière, manifeste menteur.
+- **Moteur :**
+  - les domaines bloqués donnent `KNOWN_BAD_LINK` ;
+  - les marques et domaines officiels s'ajoutent aux marques embarquées ;
+  - des règles de phrases sont ajoutées, avec un poids de 1 à 40.
+- **Défi :**
+  - 5 questions par jour (stables dans la journée), dont 2 sur les pièges réellement reçus cette semaine ;
+  - questions embarquées complétées par celles du paquet ;
+  - choix multiples plus « Je ne sais pas ».
+- **Progression :** la série et les leçons lues sont persistées (DataStore). Elles remplacent les valeurs d'exemple.
+- **Leçons :** les leçons « concours », « changement de numéro » et « faux lien » sont rédigées. « J'ai été arnaqué·e » a sa propre page ; avant, elle ouvrait la leçon Mobile Money.
+- **Résultat :** une alerte propose la leçon du piège correspondant.
+- **Réglages :** la vraie version de l'app et le numéro des règles de détection actives remplacent les constantes.
+
 **Feuille de route décidée (2026-12-05) :**
 1. **Mises à jour signées (« SafeDM Intelligence Updates », étape 9 élargie).** Un seul paquet signé (ECDSA P-256, clé publique embarquée, clé privée hors du dépôt) contient :
    - listes de domaines malveillants (URLhaus, PhishTank et signalements vérifiés) ;
