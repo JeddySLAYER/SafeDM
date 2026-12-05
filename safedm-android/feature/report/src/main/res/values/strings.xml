@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_bar">Signaler</string>
+    <string name="report_title">Aidez les autres à éviter ce piège.</string>
+    <string name="report_type_question">De quel type d’arnaque s’agit-il ?</string>
+    <string name="report_type_money">Mobile Money ou banque</string>
+    <string name="report_type_contest">Faux concours ou cadeau</string>
+    <string name="report_type_job">Fausse offre d’emploi</string>
+    <string name="report_type_unknown">Je ne sais pas</string>
+    <string name="report_sent_title">Ce qui sera envoyé</string>
+    <string name="report_sent_type">Le type d’arnaque et l’application (WhatsApp, SMS…)</string>
+    <string name="report_sent_fingerprint">Une empreinte du message, impossible à relire</string>
+    <string name="report_sent_never">Jamais le texte complet, ni le numéro de l’expéditeur</string>
+    <string name="report_account_note">Un compte est nécessaire pour signaler. Il ne sert qu’à cela.</string>
+    <string name="report_send_signed_in">Envoyer le signalement</string>
+    <string name="report_send_sign_in">Se connecter et envoyer</string>
+    <string name="report_text_label">Message à signaler</string>
+    <string name="report_text_placeholder">Collez ici le message reçu</string>
+    <string name="report_text_empty">Collez le message : seule son empreinte sera envoyée.</string>
+    <string name="report_error_offline">Pas de connexion internet. Réessayez quand vous serez connecté.</string>
+    <string name="report_error_failed">L’envoi n’a pas abouti. Réessayez dans un moment.</string>
+
+    <string name="login_close">Fermer</string>
+    <string name="login_title">Connectez-vous pour signaler.</string>
+    <string name="login_body">Votre compte sert seulement à envoyer des signalements. La protection marche sans compte.</string>
+    <string name="login_identifier">Identifiant</string>
+    <string name="login_identifier_or_email">Identifiant ou adresse e-mail</string>
+    <string name="login_identifier_invalid">Entrez votre identifiant (3 caractères minimum).</string>
+    <string name="login_password">Mot de passe</string>
+    <string name="login_submit">Se connecter</string>
+    <string name="login_create">Créer un compte</string>
+    <string name="register_title">Créez votre compte.</string>
+    <string name="register_submit">Créer le compte</string>
+    <string name="register_have_account">J’ai déjà un compte</string>
+    <string name="register_identifier_rule">3 à 64 lettres sans accent, chiffres ou « _ ».</string>
+    <string name="register_password_rule">8 caractères minimum.</string>
+    <string name="auth_error_credentials">Identifiant ou mot de passe incorrect.</string>
+    <string name="auth_error_taken">Cet identifiant est déjà pris. Choisissez-en un autre.</string>
+    <string name="auth_error_rate">Trop d’essais. Patientez une minute avant de réessayer.</string>
+    <string name="auth_error_offline">Pas de connexion internet. La protection, elle, continue sans compte.</string>
+    <string name="auth_error_server">Le service ne répond pas. Réessayez dans un moment.</string>
+
+    <string name="done_title">Merci, c’est envoyé.</string>
+    <string name="done_body">Si d’autres personnes reçoivent le même piège, SafeDM les préviendra plus vite.</string>
+    <string name="done_fingerprint">Empreinte seulement</string>
+    <string name="done_no_text">Aucun texte envoyé</string>
+    <string name="done_home">Retour à l’accueil</string>
+    <string name="done_cancel">Annuler ce signalement</string>
+    <string name="done_withdrawn_title">Signalement annulé.</string>
+    <string name="done_withdrawn_body">Il ne compte plus dans les tendances de la communauté.</string>
+    <string name="done_withdraw_failed">L’annulation n’a pas abouti. Vérifiez votre connexion et réessayez.</string>
+</resources>

@@ -16,6 +16,7 @@ import ThreatDetailPage from "./pages/ThreatDetailPage";
 import ThreatsPage from "./pages/ThreatsPage";
 import UserDetailPage from "./pages/UserDetailPage";
 import UsersPage from "./pages/UsersPage";
+import SecurityRulesPage from "./pages/SecurityRulesPage";
 import "./App.css";
 
 function Protected({ children }) {
@@ -51,6 +52,7 @@ export default function App() {
               <Route path="policies" element={<PoliciesPage />} />
               <Route path="operations" element={<OperationsPage />} />
               <Route path="training" element={<TrainingPage />} />
+              <Route path="security-rules" element={<SecurityRulesPage />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

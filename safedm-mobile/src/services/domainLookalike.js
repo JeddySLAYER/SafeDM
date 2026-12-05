@@ -28,7 +28,7 @@ function getDomain(url) {
     const u = new URL(url.startsWith("http") ? url : `https://${url}`);
     return u.hostname.toLowerCase();
   } catch {
-    const match = url.match(/(?:https?:\/\/)?([^\/\s]+)/i);
+    const match = url.match(/(?:https?:\/\/)?([^/\s]+)/i);
     return match ? match[1].toLowerCase() : url.toLowerCase();
   }
 }
@@ -53,12 +53,17 @@ function levenshtein(a, b) {
 }
 
 function isLookalike(domain, brand) {
-  const cleanDomain = domain.split(".")[0];
+  const rawDomain = domain.split(".")[0].split("-")[0];
+  const cleanDomain = rawDomain
+    .split(".")[0]
+    .split("-")[0]
+    .replace(/[01345]/g, (char) => ({ 0: "o", 1: "i", 3: "e", 4: "a", 5: "s" })[char]);
   for (const official of brand.domains) {
     const cleanOfficial = official.split(".")[0];
-    if (cleanDomain === cleanOfficial) return false;
+    if (rawDomain === cleanOfficial) return false;
     if (cleanDomain.length >= 4 && cleanOfficial.length >= 4) {
       const dist = levenshtein(cleanDomain, cleanOfficial);
+      if (dist === 0 && rawDomain !== cleanDomain) return true;
       if (dist === 1 || dist === 2) return true;
     }
   }

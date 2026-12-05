@@ -11,6 +11,7 @@ import {
   LogOut,
   Settings2,
   ShieldAlert,
+  ShieldCheck,
   Smartphone,
   BrainCircuit,
   Terminal,
@@ -30,6 +31,7 @@ const NAV_GROUPS = [
       { to: "/threats", label: "Menaces", icon: ShieldAlert },
       { to: "/reports", label: "Signalements", icon: Flag },
       { to: "/link-gate", label: "Porte de liens", icon: Link2 },
+      { to: "/security-rules", label: "Règles de sécurité", icon: ShieldCheck },
     ],
   },
   {

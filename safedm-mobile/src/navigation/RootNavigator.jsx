@@ -24,6 +24,7 @@ import {
 } from "../services/notifications";
 import useIncomingShare from "../hooks/useIncomingShare";
 import AppStack from "./AppTabs";
+import { colors } from "../theme/tokens";
 // import AuthStack from "./AuthStack"; // Compte non requis pour le mode hors ligne
 
 export const navigationRef = createNavigationContainerRef();
@@ -186,7 +187,7 @@ function ModelUpdateBridge() {
 
   if (!status) return null;
   return (
-    <View style={{ backgroundColor: "#1769d4", paddingVertical: 8, paddingHorizontal: 16 }}>
+    <View style={{ backgroundColor: colors.blueSignal, paddingVertical: 8, paddingHorizontal: 16 }}>
       <Text style={{ color: "#fff", fontWeight: "700" }}>{status}</Text>
     </View>
   );

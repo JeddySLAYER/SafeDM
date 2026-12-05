@@ -10,6 +10,8 @@ const path = require("path");
 
 const PACKAGE_IMPORT = "import com.safedmmobile.notifications.SafeDMNotificationsPackage";
 const PACKAGE_ADD = "packages.add(SafeDMNotificationsPackage())";
+const DNS_PACKAGE_IMPORT = "import com.safedmmobile.dns.SafeDMDnsProtectionPackage";
+const DNS_PACKAGE_ADD = "packages.add(SafeDMDnsProtectionPackage())";
 const MAIN_ACTIVITY_IMPORT =
   "import com.safedmmobile.notifications.SafeDMNotificationsModule\nimport android.content.Intent";
 const NOTIFIER_IMPORT =
@@ -181,6 +183,33 @@ function addNotificationListenerService(androidManifest) {
   const app = AndroidConfig.Manifest.getMainApplicationOrThrow(androidManifest);
   if (!app.service) app.service = [];
 
+  const dnsServiceName = ".dns.SafeDMDnsProtectionService";
+  const existingDnsService = app.service.find(
+    (service) => service.$?.["android:name"] === dnsServiceName,
+  );
+  if (!existingDnsService) {
+    app.service.push({
+      $: {
+        "android:name": dnsServiceName,
+        "android:label": "@string/app_name",
+        "android:permission": "android.permission.BIND_VPN_SERVICE",
+        "android:exported": "false",
+        "android:foregroundServiceType": "specialUse",
+      },
+      "intent-filter": [
+        {
+          action: [
+            {
+              $: {
+                "android:name": "android.net.VpnService",
+              },
+            },
+          ],
+        },
+      ],
+    });
+  }
+
   const existing = app.service.find(
     (s) =>
       s.$?.["android:name"] ===
@@ -286,6 +315,18 @@ function patchMainApplication(contents) {
       );
     }
   }
+  if (!next.includes(DNS_PACKAGE_IMPORT)) {
+    next = next.replace(
+      "import com.safedmmobile.notifications.SafeDMNotificationsPackage",
+      `import com.safedmmobile.notifications.SafeDMNotificationsPackage\n${DNS_PACKAGE_IMPORT}`,
+    );
+  }
+  if (!next.includes(DNS_PACKAGE_ADD)) {
+    next = next.replace(
+      PACKAGE_ADD,
+      `${PACKAGE_ADD}\n              ${DNS_PACKAGE_ADD}`,
+    );
+  }
   return next;
 }
 
@@ -364,6 +405,8 @@ function withSafeDMNotifications(config) {
       cfg.modResults,
       "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
     );
+    ensurePermission(cfg.modResults, "android.permission.FOREGROUND_SERVICE");
+    ensurePermission(cfg.modResults, "android.permission.FOREGROUND_SERVICE_SPECIAL_USE");
     cfg.modResults = addNotificationListenerService(cfg.modResults);
     return cfg;
   });

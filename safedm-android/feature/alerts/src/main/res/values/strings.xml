@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alerts_title">Alertes</string>
+    <string name="alerts_filter_all">Toutes</string>
+    <string name="alerts_today">Aujourd’hui</string>
+    <string name="alerts_yesterday">Hier</string>
+    <string name="alerts_earlier">Plus tôt</string>
+    <plurals name="alerts_similar">
+        <item quantity="one">+%d message similaire</item>
+        <item quantity="other">+%d messages similaires</item>
+    </plurals>
+    <string name="alerts_retention">Les alertes restent 7 jours sur votre téléphone.</string>
+    <string name="alerts_manage">Gérer l’historique</string>
+    <string name="alerts_empty_title">Aucune arnaque repérée cette semaine.</string>
+    <string name="alerts_empty_body">Quand SafeDM repère un message suspect sur WhatsApp, Messages ou Telegram, il apparaît ici avec ce qu’il faut faire.</string>
+    <string name="alerts_empty_verify">Vérifier un message moi-même</string>
+    <string name="alerts_empty_sources">Voir les applications surveillées</string>
+    <string name="alerts_filter_empty">Aucune alerte de ce niveau.</string>
+</resources>

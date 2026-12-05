@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_title">Les arnaques arrivent par message.</string>
+    <string name="welcome_body">SafeDM les repère avant vous, et vous dit quoi faire.</string>
+    <string name="welcome_fact_local">Vos messages restent sur le téléphone</string>
+    <string name="welcome_fact_offline">Fonctionne sans internet</string>
+    <string name="welcome_fact_account">Pas besoin de compte</string>
+    <string name="welcome_start">Commencer</string>
+    <!-- %1$s = lien « conditions », %2$s = lien « politique de confidentialité » -->
+    <string name="welcome_legal">En continuant, vous acceptez les %1$s et la %2$s.</string>
+    <string name="welcome_legal_terms">conditions</string>
+    <string name="welcome_legal_privacy">politique de confidentialité</string>
+
+    <string name="onboarding_later">Plus tard</string>
+    <string name="onboarding_continue">Continuer</string>
+    <string name="sources_title">Quelles applications protéger ?</string>
+    <string name="sources_body">SafeDM lit les notifications des applications cochées pour repérer les arnaques. Rien n’est envoyé hors de votre téléphone.</string>
+    <string name="sources_whatsapp_sub">Messages et groupes</string>
+    <string name="sources_whatsapp_business_sub">Messages clients</string>
+    <string name="sources_sms">Messages (SMS)</string>
+    <string name="sources_sms_sub">SMS et messages de l’opérateur</string>
+    <string name="sources_telegram_sub">Messages et canaux</string>
+    <string name="sources_gmail_warning">Android cache souvent le contenu : protection partielle</string>
+    <string name="sources_editable">Modifiable à tout moment dans Réglages.</string>
+    <string name="sources_allow">Autoriser l’accès aux notifications</string>
+    <string name="sources_allow_hint">Android ouvre ses réglages : activez SafeDM, puis revenez.</string>
+    <string name="sources_done">Terminé</string>
+    <string name="sources_none_installed">Aucune application de messagerie surveillable n’est installée. SafeDM reste utile pour vérifier un message ou un lien vous-même.</string>
+    <string name="sources_access_ok">Accès autorisé</string>
+    <string name="sources_access_ok_sub">SafeDM peut repérer les arnaques dès qu’un message arrive.</string>
+    <string name="sources_restricted_title">SafeDM est grisé dans la liste ?</string>
+    <string name="sources_restricted_body">Android bloque ce réglage pour les applis installées hors du Play Store. Ouvrez les infos de l’appli, touchez ⋮ puis « Autoriser les paramètres restreints », et réessayez.</string>
+    <string name="sources_restricted_action">Ouvrir les infos de l’appli</string>
+    <string name="sources_settings_title">Applications surveillées</string>
+
+    <string name="battery_title">Gardez SafeDM éveillé.</string>
+    <string name="battery_body">Pour économiser la batterie, Android peut mettre SafeDM en pause. Vous risquez alors de rater une alerte.</string>
+    <string name="battery_how_title">Un seul réglage</string>
+    <string name="battery_how_text">Dans les infos de l’appli, touchez « Batterie », puis « Sans restriction ».</string>
+    <string name="battery_impact_title">Impact très faible</string>
+    <string name="battery_impact_text">L’analyse ne se lance que lorsqu’un message arrive.</string>
+    <string name="battery_brands_title">Tecno, Infinix, itel, Samsung…</string>
+    <string name="battery_brands_text">Certaines marques demandent une étape de plus : nous vous guidons.</string>
+    <string name="battery_open">Ouvrir le réglage de batterie</string>
+    <string name="battery_done_title">SafeDM reste éveillé.</string>
+    <string name="battery_done_body">Android ne mettra plus SafeDM en pause : vous ne raterez pas d’alerte.</string>
+    <string name="battery_finish">Terminer</string>
+    <string name="how_title">SafeDM vous prévient au bon moment.</string>
+    <string name="how_body">Quand un message suspect arrive, vous recevez une alerte comme celle-ci, avant de répondre ou de payer.</string>
+    <string name="how_example_app">SafeDM · WhatsApp · maintenant</string>
+    <string name="how_example_badge">Élevé</string>
+    <string name="how_example_title">Arnaque Mobile Money probable</string>
+    <string name="how_example_quote">« Envoyez votre code Flooz pour recevoir vos 50 000 F… »</string>
+    <string name="how_example_advice">Ne donnez jamais votre code secret.</string>
+    <string name="how_example_a11y">Exemple d’alerte SafeDM : arnaque Mobile Money probable sur WhatsApp. Ne donnez jamais votre code secret.</string>
+    <string name="how_step_arrives">Un message arrive</string>
+    <string name="how_step_arrives_text">Sur WhatsApp, par SMS ou dans une autre application que vous choisissez.</string>
+    <string name="how_step_checks">SafeDM le vérifie sur le téléphone</string>
+    <string name="how_step_checks_text">En moins d’une seconde, même sans internet. Le texte n’est jamais envoyé.</string>
+    <string name="how_step_warns">Vous savez quoi faire</string>
+    <string name="how_step_warns_text">L’alerte explique le piège et le bon réflexe. Si tout va bien, SafeDM reste silencieux.</string>
+
+    <string name="sources_recommended">Recommandées</string>
+    <string name="sources_others">Autres applications</string>
+    <string name="sources_others_body">Protection de base : SafeDM vérifie le texte des notifications et les liens qu’elles contiennent.</string>
+    <string name="sources_search">Rechercher une application</string>
+    <string name="sources_search_hint">Messenger, Facebook, banque…</string>
+    <string name="sources_search_empty">Aucune application ne correspond.</string>
+    <string name="sources_basic">Protection de base</string>
+    <plurals name="sources_continue">
+        <item quantity="one">Continuer avec %d application</item>
+        <item quantity="other">Continuer avec %d applications</item>
+    </plurals>
+
+    <string name="permissions_title">Deux autorisations, et c’est tout.</string>
+    <string name="permissions_body">Android vous les demande pour que SafeDM puisse vous protéger. Vous pouvez les retirer à tout moment.</string>
+    <string name="permissions_access_title">Lire les notifications</string>
+    <string name="permissions_access_text">Seulement celles des applications cochées, et seulement sur le téléphone.</string>
+    <string name="permissions_access_action">Autoriser l’accès aux notifications</string>
+    <string name="permissions_alerts_title">Afficher les alertes SafeDM</string>
+    <string name="permissions_alerts_text">Sans cela, SafeDM repère l’arnaque mais ne peut pas vous prévenir.</string>
+    <string name="permissions_alerts_action">Autoriser les alertes</string>
+    <string name="permissions_granted">Autorisé</string>
+</resources>
+

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="link_close">Fermer</string>
+    <string name="link_title">Ce lien n’est pas sûr.</string>
+    <string name="link_title_ok">Rien de suspect sur ce lien.</string>
+    <string name="link_open">Ouvrir le lien</string>
+    <string name="link_where">Où il mène vraiment</string>
+    <plurals name="link_hidden_behind">
+        <item quantity="one">Caché derrière %1$s, %2$d redirection</item>
+        <item quantity="other">Caché derrière %1$s, %2$d redirections</item>
+    </plurals>
+    <string name="link_why">Pourquoi</string>
+    <string name="link_open_anyway">J’ai compris le risque, ouvrir quand même</string>
+    <string name="link_dont_open">Ne pas ouvrir</string>
+    <string name="link_report">Signaler ce lien</string>
+</resources>

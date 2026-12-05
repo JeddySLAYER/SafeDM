@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ds_step_of">Étape %1$d sur %2$d</string>
+    <string name="ds_question_of">Question %1$d sur %2$d</string>
+    <string name="ds_step_done">terminé</string>
+    <string name="ds_step_running">en cours</string>
+    <string name="ds_step_todo">à venir</string>
+    <string name="ds_choice_correct">Bonne réponse</string>
+    <string name="ds_choice_wrong">Mauvaise réponse</string>
+    <string name="ds_logo">SafeDM</string>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="severity_safe">Sûr</string>
+    <string name="severity_uncertain">Incertain</string>
+    <string name="severity_medium">Moyen</string>
+    <string name="severity_high">Élevé</string>
+    <string name="severity_critical">Critique</string>
+
+    <string name="source_whatsapp">WhatsApp</string>
+    <string name="source_whatsapp_business">WhatsApp Business</string>
+    <string name="source_sms">Messages</string>
+    <string name="source_telegram">Telegram</string>
+    <string name="source_gmail">Gmail</string>
+    <string name="source_manual">Vérification</string>
+
+    <string name="category_mobile_money">Arnaque Mobile Money</string>
+    <string name="category_fake_contest">Faux concours</string>
+    <string name="category_job_offer">Offre d’emploi douteuse</string>
+    <string name="category_impersonation">Usurpation d’identité</string>
+    <string name="category_short_link">Lien raccourci</string>
+    <string name="category_phishing_link">Faux lien</string>
+    <string name="category_unknown">Message à vérifier</string>
+    <string name="category_none">Message</string>
+
+    <string name="time_just_now">à l’instant</string>
+    <plurals name="time_minutes_ago">
+        <item quantity="one">il y a %d min</item>
+        <item quantity="other">il y a %d min</item>
+    </plurals>
+    <string name="meta_source_time">%1$s · %2$s</string>
+    <string name="source_other">Autre application</string>
+    <string name="category_investment">Faux investissement</string>
+</resources>

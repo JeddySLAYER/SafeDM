@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_account">Se connecter (facultatif)</string>
+    <string name="home_account_signed_in">Votre compte</string>
+    <string name="home_title">Vous êtes protégé.</string>
+    <string name="home_body">SafeDM vérifie vos messages sur votre téléphone, même sans internet.</string>
+    <string name="home_title_paused">Protection en pause.</string>
+    <string name="home_body_paused">Il manque une autorisation Android : aucune alerte ne peut arriver.</string>
+    <string name="home_fix_access">Autoriser l’accès</string>
+    <string name="home_battery_risk">Batterie : à régler</string>
+    <plurals name="home_sources_count">
+        <item quantity="one">%d application surveillée</item>
+        <item quantity="other">%d applications surveillées</item>
+    </plurals>
+    <string name="home_gmail_partial">Gmail : partiel</string>
+    <string name="home_check_title">Un message vous semble louche ?</string>
+    <string name="home_check_placeholder">Message ou lien</string>
+    <string name="home_check_action">Vérifier</string>
+    <string name="home_scan_qr">Scanner un QR</string>
+    <string name="home_file">Un fichier</string>
+    <string name="home_latest">Dernières alertes</string>
+    <string name="home_see_all">Tout voir</string>
+    <string name="home_no_alerts">Aucune alerte récente. SafeDM veille.</string>
+    <string name="home_challenge_title">Arnaque ou pas ?</string>
+    <string name="home_challenge_meta">1 minute · le défi du jour</string>
+    <string name="home_challenge_body">Entraînez-vous sur un vrai cas reçu au Togo. Repérer les pièges s’apprend en pratiquant.</string>
+    <string name="home_challenge_start">Commencer</string>
+</resources>

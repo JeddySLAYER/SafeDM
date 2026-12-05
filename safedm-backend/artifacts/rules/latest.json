@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "version": "rules-1.0.0",
+  "public_key_hex": "demo",
+  "rules": {
+    "enabled": true
+  },
+  "blocklists": {
+    "dns": []
+  },
+  "official_apps": [],
+  "known_file_hashes": [],
+  "feature_flags": {
+    "security_center": true,
+    "url_analysis": true,
+    "qr_scanner": true,
+    "file_analysis": true,
+    "dns_protection": false
+  },
+  "rollout": {
+    "stage": "canary",
+    "percentage": 0
+  },
+  "updated_at": "2026-11-03T00:00:00Z"
+}

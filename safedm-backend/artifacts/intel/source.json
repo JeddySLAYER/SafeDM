@@ -1,0 +1,78 @@
+{
+  "blocked_domains": [],
+  "brands": [
+    {"name": "CNSS Togo", "domains": ["cnss.tg"], "keywords": ["cnss"]},
+    {"name": "Office Togolais des Recettes", "domains": ["otr.tg"], "keywords": ["otr"]},
+    {"name": "Gouvernement togolais", "domains": ["gouv.tg", "republiquetogolaise.com"], "keywords": ["gouvtg", "republiquetogolaise"]}
+  ],
+  "phrases": [
+    {"type": "PRIZE", "pattern": "promo(tion)? anniversaire", "weight": 15},
+    {"type": "ADVANCE_FEE", "pattern": "frais de (mise a jour|reactivation) (du|de votre) compte", "weight": 30},
+    {"type": "AUTHORITY_CLAIM", "pattern": "agent (de la )?(cnss|otr)", "weight": 10}
+  ],
+  "quiz": [
+    {
+      "id": "otp-agent",
+      "category": "MOBILE_MONEY",
+      "prompt": "Un « agent Flooz » vous appelle et demande le code reçu par SMS pour « annuler une erreur de transfert ». Que faites-vous ?",
+      "choices": [
+        {"text": "Je donne le code, c'est un agent", "correct": false},
+        {"text": "Je raccroche : aucun agent ne demande jamais ce code", "correct": true},
+        {"text": "Je donne seulement les 3 premiers chiffres", "correct": false}
+      ],
+      "explanation": "Le code reçu par SMS sert à valider une opération sur VOTRE compte. Le donner, c'est autoriser l'escroc à le vider."
+    },
+    {
+      "id": "new-number",
+      "category": "IMPERSONATION",
+      "prompt": "« Tonton c'est moi, j'ai changé de numéro, envoie-moi 15 000 F c'est urgent. » Le bon réflexe ?",
+      "choices": [
+        {"text": "J'envoie vite, c'est la famille", "correct": false},
+        {"text": "J'appelle la personne sur son ancien numéro", "correct": true},
+        {"text": "Je demande une photo comme preuve", "correct": false}
+      ],
+      "explanation": "Une photo se vole facilement. Seul un appel sur le numéro que vous connaissez déjà confirme qui écrit."
+    },
+    {
+      "id": "fake-contest",
+      "category": "FAKE_CONTEST",
+      "prompt": "Vous avez « gagné 500 000 F » à un tirage, il faut payer 5 000 F de frais de dossier. C'est…",
+      "choices": [
+        {"text": "Normal, il y a toujours des frais", "correct": false},
+        {"text": "Une arnaque : un vrai gain ne se paie pas", "correct": true}
+      ],
+      "explanation": "Les frais d'avance sont le cœur de l'arnaque : le « gain » n'existe pas."
+    },
+    {
+      "id": "lookalike-link",
+      "category": "PHISHING_LINK",
+      "prompt": "Lequel de ces liens appartient vraiment à Moov Africa ?",
+      "choices": [
+        {"text": "moov-africa.tg", "correct": true},
+        {"text": "moov-africa-tg.com", "correct": false},
+        {"text": "flooz-moov.verif.com", "correct": false}
+      ],
+      "explanation": "Ce qui compte, c'est la fin de l'adresse, juste avant le premier « / ». Le reste peut contenir n'importe quel nom."
+    },
+    {
+      "id": "job-fee",
+      "category": "JOB_OFFER",
+      "prompt": "Une offre : « Gagnez 20 000 F par jour en likant des vidéos, inscription 3 000 F ». Que faites-vous ?",
+      "choices": [
+        {"text": "Je paie, 3 000 F ce n'est pas grand-chose", "correct": false},
+        {"text": "Je refuse : un emploi ne se paie jamais pour commencer", "correct": true}
+      ],
+      "explanation": "Les premiers « gains » servent d'appât, puis on vous demande toujours plus."
+    },
+    {
+      "id": "ussd",
+      "category": "MOBILE_MONEY",
+      "prompt": "On vous demande de taper *155*1*1*91234567*50000# « pour recevoir un bonus ». Ce code…",
+      "choices": [
+        {"text": "Active le bonus", "correct": false},
+        {"text": "Envoie 50 000 F au 91 23 45 67", "correct": true}
+      ],
+      "explanation": "Un code qui contient un numéro et un montant est un transfert. Ne composez jamais un code reçu par message."
+    }
+  ]
+}

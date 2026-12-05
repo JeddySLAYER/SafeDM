@@ -23,6 +23,7 @@ import { NOTIFICATION_TYPES, notify } from "../services/notifications";
 import { statusToLevel, vtLabel } from "../utils/risk";
 import { colors, radii } from "../theme/tokens";
 import { getDomainWarning } from "../services/domainLookalike";
+import { addAlertFromManualAnalysis } from "../services/alertsStore";
 
 function normalizeIncomingUrl(raw) {
   const value = (raw || "").trim();
@@ -34,6 +35,7 @@ function normalizeIncomingUrl(raw) {
 
 export default function LinkGateScreen({ navigation, route }) {
   const initialUrl = normalizeIncomingUrl(route?.params?.url);
+  const autoOpen = route?.params?.autoOpen !== false;
   const [url] = useState(initialUrl);
   const { requiresAuth, prefer, capture } = useAuthGate();
   const [loading, setLoading] = useState(true);
@@ -56,7 +58,12 @@ export default function LinkGateScreen({ navigation, route }) {
     try {
       const data = await analyzeUrl(url);
       setResult(data);
-      if (data.decision === "ALLOW") {
+      await addAlertFromManualAnalysis({
+        content: data.url || url,
+        result: data,
+        sourceLabel: "URL",
+      });
+      if (data.decision === "ALLOW" && autoOpen) {
         // Navigateur EXTERNE uniquement (évite boucle si SafeDM = défaut)
         await openUrlExternally(data.url || url);
       } else if (data.decision === "BLOCK") {
@@ -81,7 +88,7 @@ export default function LinkGateScreen({ navigation, route }) {
     } finally {
       setLoading(false);
     }
-  }, [url, capture]);
+  }, [url, capture, autoOpen]);
 
   useEffect(() => {
     runAnalysis();

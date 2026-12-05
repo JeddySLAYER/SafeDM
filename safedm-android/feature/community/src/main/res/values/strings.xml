@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="community_bar">Arnaques signalées</string>
+    <string name="community_title">Cette semaine au Togo.</string>
+    <string name="community_body">Les tendances signalées par les utilisateurs de SafeDM.</string>
+    <string name="community_sample">Données d’exemple.</string>
+    <plurals name="community_reports">
+        <item quantity="one">%d signalement</item>
+        <item quantity="other">%d signalements</item>
+    </plurals>
+    <string name="community_privacy">Seules des tendances sont affichées. Aucun message ni numéro n’est jamais montré.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SafeDM</string>
+    <string name="link_check_label">SafeDM</string>
+    <string name="process_text_label">Vérifier avec SafeDM</string>
+    <string name="tab_home">Accueil</string>
+    <string name="tab_alerts">Alertes</string>
+    <string name="tab_guide">Guide</string>
+    <string name="tab_settings">Réglages</string>
+</resources>

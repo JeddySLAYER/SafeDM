@@ -213,9 +213,6 @@ export default function HomeScreen({ navigation }) {
         ]}
       >
         <View style={styles.heroHeader}>
-          <View style={styles.heroIconWrap}>
-            <IconBadge name="shield" size={48} />
-          </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.heroTitle}>
               {accessOn ? "Protection active" : "Protection en configuration"}
@@ -224,22 +221,6 @@ export default function HomeScreen({ navigation }) {
               {enabledApps.length === 0
                 ? "Sélectionnez les apps à surveiller"
                 : "Analyse locale prioritaire, contenu non envoyé par défaut"}
-            </Text>
-          </View>
-          <View
-            style={[
-              styles.statusPill,
-              { backgroundColor: accessOn ? colors.successSoft : colors.slate100 },
-            ]}
-          >
-            <View
-              style={[
-                styles.statusDot,
-                { backgroundColor: accessOn ? colors.success : colors.textMuted },
-              ]}
-            />
-            <Text style={[styles.statusPillText, { color: accessOn ? colors.successText : colors.textTertiary }]}>
-              {accessOn ? "Actif" : "À configurer"}
             </Text>
           </View>
         </View>
@@ -260,9 +241,10 @@ export default function HomeScreen({ navigation }) {
               ) : null}
             </View>
           ) : null}
+          <Text style={styles.protectionMeta}>
+            {accessOn ? "Surveillance active sur cet appareil" : "Surveillance à configurer"}
+          </Text>
         </View>
-      </View>
-
       <Modal
         visible={appsOpen}
         transparent
@@ -375,6 +357,21 @@ export default function HomeScreen({ navigation }) {
           <Text style={styles.link}>Analyse détaillée avec contexte</Text>
         </Pressable>
       </View>
+
+      <Pressable
+        style={styles.securityEntry}
+        onPress={() => navigation.navigate("SecurityCenter")}
+        accessibilityRole="button"
+      >
+        <View style={styles.securityEntryIcon}>
+          <IconBadge name="shield" size={40} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.securityEntryTitle}>Centre de sécurité</Text>
+          <Text style={styles.securityEntryBody}>Scanner, analyser un lien, un fichier ou un APK</Text>
+        </View>
+        <IconGlyph name="chevron" color={colors.indigo600} size={20} />
+      </Pressable>
 
       {showWeekly && weeklyDigest && weeklyDigest.total > 0 ? (
         <View style={styles.weeklyCard}>
@@ -491,6 +488,43 @@ export default function HomeScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  heroCard: {
+    borderRadius: radii["2xl"],
+    padding: 18,
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+  },
+  heroOn: {
+    backgroundColor: colors.blueSoft,
+    borderColor: colors.blue200,
+  },
+  heroOff: {
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+  },
+  heroHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  heroTitle: {
+    color: colors.textPrimary,
+    fontSize: 18,
+    fontWeight: "800",
+    letterSpacing: -0.2,
+  },
+  heroSub: {
+    color: colors.textSecondary,
+    fontSize: 13,
+    lineHeight: 19,
+    marginTop: 4,
+  },
+  protectionMeta: {
+    color: colors.blue800,
+    fontSize: 12,
+    fontWeight: "700",
+    marginTop: 12,
+  },
   topBar: {
     flexDirection: "row",
     alignItems: "center",
@@ -623,6 +657,37 @@ const styles = StyleSheet.create({
   },
   counter: { fontSize: 12, color: colors.textMuted },
   captureError: { color: colors.danger, marginTop: 10, fontSize: 13 },
+  securityEntry: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+    borderRadius: radii.xl,
+    padding: 14,
+    marginBottom: 22,
+    ...shadow.soft,
+  },
+  securityEntryIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: radii.xl,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.indigo50,
+  },
+  securityEntryTitle: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: colors.textPrimary,
+  },
+  securityEntryBody: {
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.textTertiary,
+    marginTop: 3,
+  },
   expandLink: { alignItems: "center", marginTop: 12 },
   sectionHeader: {
     flexDirection: "row",

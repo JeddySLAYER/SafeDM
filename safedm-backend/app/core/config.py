@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     app_env: str = "development"
     debug: bool = True
     api_v1_prefix: str = "/api/v1"
+    # V2 starts as a compatibility surface; individual domains can diverge
+    # without forcing a breaking migration for existing mobile clients.
+    api_v2_prefix: str = "/api/v2"
 
     # Pas de defaut : un secret JWT doit venir de l'environnement. Un defaut
     # code en dur finirait en production et signerait des jetons avec une cle
@@ -54,6 +57,10 @@ class Settings(BaseSettings):
     model_patch_url: str = ""
     model_patch_artifact_sha256: str = ""
     model_patch_signing_key_pem_b64: str = ""
+    # Mises à jour de détection (paquet « intel ») : clé privée ECDSA P-256, PEM en base64.
+    # Jamais dans le dépôt ; seule la clé publique est embarquée dans l'app.
+    intel_signing_key_pem_b64: str = ""
+    intel_dir: str = "artifacts/intel"
     ml_patch_signing_private_key_pem_b64: str = ""
 
     # Firebase Auth (optionnel). Vide = login username/password uniquement.

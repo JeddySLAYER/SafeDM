@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Couleurs XML réservées au lanceur et à la fenêtre de démarrage. L'UI utilise SafeDmTheme. -->
+<resources>
+    <color name="iconBackground">#FFFFFF</color>
+    <color name="windowBackground">#FFFFFF</color>
+</resources>

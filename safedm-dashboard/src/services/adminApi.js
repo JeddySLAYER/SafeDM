@@ -21,6 +21,30 @@ export function getStats(options) {
   return apiRequest("/admin/stats", options);
 }
 
+export function getSecurityRules(options) {
+  return apiRequest("/admin/security/rules", options);
+}
+
+export function addSecurityOfficialApp(payload) {
+  return apiRequest("/admin/security/rules/apps", { method: "POST", body: payload });
+}
+
+export function removeSecurityOfficialApp(packageName) {
+  return apiRequest(`/admin/security/rules/apps/${encodeURIComponent(packageName)}`, { method: "DELETE" });
+}
+
+export function addSecurityFileHash(payload) {
+  return apiRequest("/admin/security/rules/hashes", { method: "POST", body: payload });
+}
+
+export function removeSecurityFileHash(sha256) {
+  return apiRequest(`/admin/security/rules/hashes/${encodeURIComponent(sha256)}`, { method: "DELETE" });
+}
+
+export function publishSecurityRules(payload) {
+  return apiRequest("/admin/security/rules/publish", { method: "POST", body: payload });
+}
+
 export function getOperationsOverview(options) {
   return apiRequest("/admin/operations/overview", options);
 }

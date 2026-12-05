@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Réglages</string>
+    <string name="settings_sign_in">Se connecter</string>
+    <string name="settings_sign_in_sub">Facultatif : pour signaler et garder vos réglages</string>
+    <string name="settings_signed_in_sub">Vos signalements sont envoyés avec ce compte</string>
+    <string name="settings_sign_out">Se déconnecter</string>
+    <string name="settings_protection">Protection</string>
+    <string name="settings_sources">Applications surveillées</string>
+    <string name="settings_sources_none">Aucune application surveillée</string>
+    <string name="settings_link_check">Vérifier les liens avant ouverture</string>
+    <string name="settings_link_check_on">Chaque lien touché est vérifié par SafeDM</string>
+    <string name="settings_link_check_off">SafeDM devient l’application qui ouvre les liens</string>
+    <string name="settings_online">Vérification en ligne</string>
+    <string name="settings_online_sub">Facultatif · désactivée par défaut</string>
+    <string name="settings_privacy">Confidentialité</string>
+    <string name="settings_hide_text">Masquer le texte des alertes</string>
+    <string name="settings_clear">Effacer l’historique</string>
+    <string name="settings_clear_confirm_title">Effacer l’historique ?</string>
+    <string name="settings_clear_confirm_body">Toutes les alertes enregistrées sur ce téléphone seront supprimées. La protection continue.</string>
+    <string name="settings_clear_confirm">Tout effacer</string>
+    <string name="settings_cancel">Annuler</string>
+    <string name="settings_help">Aide</string>
+    <string name="settings_privacy_policy">Politique de confidentialité</string>
+    <string name="settings_terms">Conditions d’utilisation</string>
+    <string name="legal_unavailable">Impossible de charger ce document sans connexion internet.</string>
+    <string name="legal_retry">Réessayer</string>
+    <string name="legal_version">Version %1$d</string>
+    <string name="settings_report">Signaler un message</string>
+    <string name="settings_community">Arnaques signalées par la communauté</string>
+    <string name="settings_status">État de la protection</string>
+    <string name="settings_status_ok">Tout fonctionne</string>
+    <plurals name="settings_status_issues">
+        <item quantity="one">%d réglage à corriger</item>
+        <item quantity="other">%d réglages à corriger</item>
+    </plurals>
+    <string name="settings_battery">Batterie et arrière-plan</string>
+    <string name="settings_battery_sub">À régler pour ne rater aucune alerte</string>
+    <string name="settings_battery_ok">Réglé : SafeDM reste éveillé</string>
+    <string name="settings_version_rules">SafeDM %1$s · règles de détection n° %2$d</string>
+    <string name="settings_version_builtin">SafeDM %1$s · règles de détection intégrées</string>
+
+    <string name="status_bar">État de la protection</string>
+    <string name="status_title_ok">Tout fonctionne.</string>
+    <string name="status_body_ok">SafeDM lit les notifications de vos applications et Android ne le met pas en pause.</string>
+    <string name="status_title_paused">Protection en pause.</string>
+    <string name="status_body_paused">Il manque une autorisation Android : SafeDM ne peut pas lire vos messages ou ne peut pas vous alerter.</string>
+    <string name="status_title_partial">Presque tout fonctionne.</string>
+    <string name="status_body_partial">Un réglage peut retarder vos alertes.</string>
+    <string name="status_battery">Batterie</string>
+    <string name="status_battery_sub">Android peut mettre SafeDM en pause</string>
+    <string name="status_battery_ok">Sans restriction</string>
+    <string name="status_fix">Corriger</string>
+    <string name="status_access">Accès aux notifications</string>
+    <string name="status_access_ok">Autorisé</string>
+    <string name="status_access_missing">Désactivé : aucune alerte possible</string>
+    <string name="status_sources_ok">Protégées</string>
+    <string name="status_sources_off">Non protégées pour l’instant</string>
+    <string name="status_gmail">Gmail</string>
+    <string name="status_gmail_sub">Android cache souvent le contenu des e-mails : seuls les liens visibles sont vérifiés</string>
+    <string name="status_alerts">Alertes SafeDM</string>
+    <string name="status_alerts_ok">SafeDM peut vous prévenir.</string>
+    <string name="status_alerts_missing">Les alertes sont bloquées : SafeDM ne peut pas vous prévenir.</string>
+    <plurals name="settings_sources_others">
+        <item quantity="one">%d autre</item>
+        <item quantity="other">%d autres</item>
+    </plurals>
+</resources>

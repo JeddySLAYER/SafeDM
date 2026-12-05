@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_title">Guide</string>
+    <string name="guide_challenge_title">Arnaque ou pas ?</string>
+    <string name="guide_challenge_body">Un vrai message, 3 choix, 1 minute. On apprend mieux en s’entraînant qu’en lisant des conseils.</string>
+    <string name="guide_challenge_play">Jouer le défi du jour</string>
+    <plurals name="guide_streak">
+        <item quantity="one">Série : %d jour</item>
+        <item quantity="other">Série : %d jours d’affilée</item>
+    </plurals>
+    <string name="guide_traps">Les pièges les plus courants</string>
+    <string name="guide_done">Fait</string>
+    <string name="guide_scammed_title">J’ai été arnaqué, que faire ?</string>
+    <string name="guide_scammed_text">Les étapes dans l’ordre, tout de suite</string>
+    <string name="lesson_read_time">%d min de lecture</string>
+    <string name="lesson_signs">Les 3 signes</string>
+    <string name="lesson_practice">M’entraîner sur ce piège</string>
+
+    <string name="practice_quit">Quitter le défi</string>
+    <string name="practice_choice_scam">Arnaque</string>
+    <string name="practice_choice_normal">Message normal</string>
+    <string name="practice_choice_unsure">Je ne sais pas</string>
+    <string name="practice_right">Bien vu !</string>
+    <string name="practice_wrong">Pas tout à fait.</string>
+    <string name="practice_unsure">Bon réflexe de douter.</string>
+    <string name="practice_next">Question suivante</string>
+    <string name="practice_finish">Terminer</string>
+    <string name="practice_score_title">%1$d sur %2$d.</string>
+    <string name="practice_score_body">Revenez demain pour un nouveau défi et prolonger votre série.</string>
+</resources>

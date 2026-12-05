@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Android 13+ : afficher les alertes de SafeDM. Demandée pendant l'onboarding. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Visibilité des paquets (Android 11+) : savoir quelles applications surveillables sont installées. -->
+    <queries>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+        <package android:name="org.telegram.messenger" />
+        <package android:name="org.telegram.messenger.web" />
+        <package android:name="org.thunderdog.challegram" />
+        <package android:name="com.google.android.gm" />
+        <!-- « Autres applications » : toutes celles qui ont une icône dans le lanceur. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="smsto" />
+        </intent>
+    </queries>
+
+    <application>
+        <!-- Lecture des notifications des applications surveillées. Le traitement arrive à l'étape 6. -->
+        <service
+            android:name=".SafeDmNotificationListener"
+            android:exported="true"
+            android:label="@string/monitoring_listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
