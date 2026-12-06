@@ -10,6 +10,7 @@ from app.core.deps import get_current_admin
 from app.models import User
 from app.schemas.bulletin import BulletinAdmin, BulletinPublic, BulletinWrite
 from app.services.bulletin_service import BulletinService
+from app.services.fcm_service import FcmService
 
 router = APIRouter(tags=["bulletins"])
 
@@ -43,9 +44,17 @@ def admin_update(bulletin_id: int, payload: BulletinWrite, current_admin: User =
 
 
 @router.post("/admin/bulletins/{bulletin_id}/publish", response_model=BulletinAdmin)
-def admin_publish(bulletin_id: int, current_admin: User = Depends(get_current_admin), db: Session = Depends(get_db)):
+def admin_publish(
+    bulletin_id: int,
+    push: bool = Query(default=False, description="Prévenir les téléphones tout de suite (push) au lieu d'attendre leur relevé de 6 h"),
+    current_admin: User = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
     _ = current_admin
-    return BulletinService(db).publish(bulletin_id)
+    bulletin = BulletinService(db).publish(bulletin_id)
+    # Une panne de push ne doit jamais empêcher la publication : le statut est rendu à l'admin.
+    bulletin.push_status = FcmService().notify_news(bulletin.id, urgent=bulletin.level == "urgent").value if push else None
+    return bulletin
 
 
 @router.post("/admin/bulletins/{bulletin_id}/unpublish", response_model=BulletinAdmin)

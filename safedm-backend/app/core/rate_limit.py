@@ -15,6 +15,8 @@ _LIMITS: dict[str, tuple[int, int]] = {
     "/auth/login/form": (20, 60),
     "/auth/firebase": (20, 60),
     "/analysis": (60, 60),
+    "/links": (20, 60),
+    "/files": (30, 60),
 }
 
 _hits: dict[str, deque[float]] = defaultdict(deque)

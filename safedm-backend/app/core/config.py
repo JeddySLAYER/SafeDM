@@ -51,6 +51,18 @@ class Settings(BaseSettings):
     virustotal_api_key: str = ""
     virustotal_base_url: str = "https://www.virustotal.com/api/v3"
     virustotal_timeout_seconds: int = 30
+    # Vérification de lien (couches « réputation » et « page »). Les sources sans clé sont ignorées.
+    safe_browsing_api_key: str = ""
+    urlhaus_auth_key: str = ""
+    openphish_feed_url: str = "https://openphish.com/feed.txt"
+    link_check_cache_seconds: int = 900
+    link_check_page_inspection: bool = True
+
+    # Notifications push (Firebase Cloud Messaging, API HTTP v1). Vide = push désactivé : les actualités
+    # restent relevées par l'app toutes les 6 h. Le compte de service est un JSON encodé en base64,
+    # jamais dans le dépôt. Les messages ne contiennent aucun texte : l'app va chercher l'actualité elle-même.
+    fcm_service_account_json_b64: str = ""
+    fcm_news_topic: str = "news"
     fingerprint_private_key_pem_b64: str = ""
     model_patch_manifest_path: str = "artifacts/weekly/latest.json"
     weekly_aggregation_manifest_path: str = "artifacts/weekly/aggregation/latest.json"

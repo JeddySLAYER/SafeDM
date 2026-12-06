@@ -28,6 +28,8 @@ class BulletinAdmin(BulletinWrite):
     published_at: datetime | None = None
     created_at: datetime
     source_url: str | None = None
+    # Résultat de l'envoi push demandé à la publication : sent, not_configured ou failed.
+    push_status: str | None = None
 
 
 class BulletinPublic(BaseModel):

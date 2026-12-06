@@ -1,6 +1,7 @@
 import json
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -12,6 +13,7 @@ from app.schemas.admin import (
     AdminReportsDatasetRequest,
 )
 from app.schemas.ml_ops import (
+    MlDatasetAppendRequest,
     MlDatasetCreateRequest,
     MlReviewQueueDatasetRequest,
 )
@@ -103,6 +105,51 @@ def admin_create_dataset(
     )
     db.commit()
     return result
+
+
+@router.post("/ml/datasets/{dataset_id}/append")
+def admin_append_dataset(
+    dataset_id: int,
+    payload: MlDatasetAppendRequest,
+    current_admin: User = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
+    result = MlOpsService(db).append_cases(dataset_id, payload.items)
+    record_access(
+        db,
+        user_id=current_admin.id,
+        action="ml_dataset_append",
+        resource=str(dataset_id),
+        purpose="Admin ML dataset chunked ingest",
+    )
+    db.commit()
+    return result
+
+
+@router.get("/ml/datasets/{dataset_id}/export.jsonl")
+def admin_export_dataset_jsonl(
+    dataset_id: int,
+    current_admin: User = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
+    """Une ligne JSON par exemple : lisible en flux par les scripts d'entraînement (train_text_model.py)."""
+    dataset = db.get(MlDataset, dataset_id)
+    if dataset is None:
+        raise HTTPException(status_code=404, detail="Dataset introuvable")
+    record_access(
+        db,
+        user_id=current_admin.id,
+        action="ml_dataset_export",
+        resource=str(dataset_id),
+        purpose="Export dataset for offline training",
+    )
+    db.commit()
+    lines = (json.dumps(c, ensure_ascii=False) for c in json.loads(dataset.content_json))
+    return StreamingResponse(
+        (line + "\n" for line in lines),
+        media_type="application/x-ndjson",
+        headers={"Content-Disposition": f'attachment; filename="dataset-{dataset_id}.jsonl"'},
+    )
 
 
 @router.post("/ml/datasets/from-reports", status_code=status.HTTP_201_CREATED)

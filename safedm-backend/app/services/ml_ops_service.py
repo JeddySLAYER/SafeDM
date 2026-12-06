@@ -37,7 +37,7 @@ from ml.models.training import train_and_export  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
-MAX_SAMPLES = 50_000
+MAX_SAMPLES = 200_000
 
 
 def _parse_cases(raw: str | list | dict) -> list[dict[str, Any]]:
@@ -307,6 +307,33 @@ class MlOpsService:
         self.db.add(row)
         self.db.flush()
         return self._dataset_public(row)
+
+    def append_cases(self, dataset_id: int, content: list) -> dict[str, Any]:
+        """Ajoute un lot à un jeu existant (import par morceaux). Les doublons exacts sont ignorés."""
+        row = self.db.get(MlDataset, dataset_id)
+        if row is None:
+            raise HTTPException(status_code=404, detail="Dataset introuvable")
+        existing = json.loads(row.content_json)
+        incoming = _parse_cases(content)
+
+        def key(case: dict[str, Any]) -> str:
+            return " ".join(str(case["message"]).lower().split())
+
+        seen = {key(c) for c in existing}
+        fresh: list[dict[str, Any]] = []
+        for case in incoming:
+            k = key(case)
+            if k not in seen:
+                seen.add(k)
+                fresh.append(case)
+        if len(existing) + len(fresh) > MAX_SAMPLES:
+            raise HTTPException(status_code=400, detail=f"Max {MAX_SAMPLES} samples")
+        merged = existing + fresh
+        benign, malicious = _label_counts(merged)
+        row.content_json = json.dumps(merged, ensure_ascii=False)
+        row.sample_count, row.benign_count, row.malicious_count = len(merged), benign, malicious
+        self.db.flush()
+        return {**self._dataset_public(row), "added": len(fresh), "duplicates": len(incoming) - len(fresh)}
 
     def create_dataset_from_reports(
         self,

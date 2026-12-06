@@ -8,6 +8,11 @@ class MlDatasetCreateRequest(BaseModel):
     content: str | list | dict
 
 
+class MlDatasetAppendRequest(BaseModel):
+    # Un lot (quelques centaines de lignes) : l'import de gros fichiers se fait par morceaux.
+    items: list = Field(min_length=1, max_length=2000)
+
+
 class MlReviewQueueDatasetRequest(BaseModel):
     name: str = Field(min_length=1, max_length=255)
 
