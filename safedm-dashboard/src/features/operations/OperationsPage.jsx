@@ -24,6 +24,7 @@ import {
   rollbackPatch,
   saveTenantPolicy,
 } from "../../services/adminApi";
+import "./operations.css";
 
 const STATUS_DISPLAY = {
   SUCCEEDED: "Réussi",

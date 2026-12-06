@@ -1,0 +1,99 @@
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(11, 37, 69, 0.24);
+}
+
+.detail-sheet {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(620px, 94vw);
+  height: 100%;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: sheet-in 0.2s ease-out;
+}
+
+.detail-sheet-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: flex-start;
+  flex: 0 0 auto;
+  padding: 24px 24px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.detail-sheet-header h2 {
+  margin: 4px 0 0;
+  border: 0;
+  padding: 0;
+}
+
+.detail-sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 20px 24px 24px;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+/* The sheet body owns vertical rhythm via `gap`. */
+.detail-sheet-body > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+/* Inside a grid sheet the gap already spaces children; drop the block margin. */
+.threat-review-sheet .detail-summary {
+  margin-bottom: 0;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(11, 37, 69, 0.38);
+}
+
+.confirm-dialog {
+  width: min(440px, 100%);
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.confirm-dialog h2 {
+  margin: 5px 0 10px;
+  border: 0;
+  padding: 0;
+}
+
+.confirm-dialog-message {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.confirm-dialog, .detail-sheet { border: 0; box-shadow: var(--shadow-lg); }
+
+.confirm-dialog { border-radius: 28px; }

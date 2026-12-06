@@ -11,6 +11,7 @@ import {
   qualityNotes,
 } from "../../utils/datasetImport";
 import { appendMlDataset, createMlDataset } from "../../services/adminApi";
+import "./training.css";
 
 const MAX_FILE_MB = 60;
 const CHOICES = [

@@ -9,6 +9,7 @@ import {
   updateBulletin,
 } from "../../services/adminApi";
 import { Alert, CheckboxField, ConfirmDialog, DetailSheet, EmptyState, Field, PageHeader, Spinner } from "../../components/ui";
+import "./news.css";
 
 const LEVELS = {
   info: "À savoir",

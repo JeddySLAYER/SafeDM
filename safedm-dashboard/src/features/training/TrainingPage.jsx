@@ -51,6 +51,7 @@ import {
   startMlTrain,
   tryMlMessage,
 } from "../../services/adminApi";
+import "./training.css";
 
 const TAB_IDS = ["data", "add", "train", "runs", "try", "tflite"];
 

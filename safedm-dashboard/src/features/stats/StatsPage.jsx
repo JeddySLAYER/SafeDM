@@ -8,6 +8,7 @@ import {
   Spinner,
   Freshness,
 } from "../../components/ui";
+import "./stats.css";
 
 export default function StatsPage() {
   const { data: stats, error, loading, refreshing, updatedAt, refresh } = useAdminStats();

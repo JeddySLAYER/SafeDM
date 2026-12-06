@@ -1,0 +1,210 @@
+.admin-shell {
+  display: grid;
+  grid-template-columns: 232px 1fr;
+  min-height: 100vh;
+}
+
+.admin-sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sidebar-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  margin-top: 6px;
+  padding-right: 2px;
+}
+
+.sidebar-group {
+  display: grid;
+  gap: 2px;
+}
+
+.sidebar-group-label {
+  margin: 0 0 2px;
+  padding: 0 11px;
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 750;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.nav-link {
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-weight: 650;
+  padding: 10px 11px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-link:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-name {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.logout-btn {
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.admin-main {
+  padding: 24px 28px 40px;
+  min-width: 0;
+}
+
+.admin-content {
+  max-width: 1120px;
+}
+
+/* ---------- Coque : menu fin, un seul niveau de couleur ---------- */
+.admin-shell { grid-template-columns: 248px 1fr; }
+
+.admin-sidebar {
+  background: #f7faff;
+  border-right: 0;
+  padding: 22px 14px 16px;
+  gap: 8px;
+}
+
+.sidebar-nav { gap: 18px; margin-top: 14px; }
+
+.sidebar-group { gap: 2px; }
+
+.sidebar-group-label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0 12px 4px;
+}
+
+.nav-link {
+  font-weight: 600;
+  font-size: 0.93rem;
+  padding: 9px 12px;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  border: 0;
+  background: none;
+  width: 100%;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.nav-link:hover { background: var(--surface-hover); color: var(--ink); }
+
+.nav-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.sidebar-footer { border-top: 0; padding-top: 8px; gap: 6px; }
+
+.nav-help { font-weight: 500; }
+
+.user-chip { padding: 8px 6px 0 12px; display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); margin-top: 4px; }
+
+.user-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.logout-btn { width: auto; padding: 8px; border-radius: 50%; color: var(--muted); }
+
+.logout-btn:hover { background: var(--surface-hover); color: var(--ink); }
+
+.admin-main { padding: 20px 32px 56px; }
+
+.admin-content { max-width: 1180px; margin: 0 auto; }
+
+@media (max-width: 860px) {
+  .admin-shell {
+      grid-template-columns: 1fr;
+    }
+
+  .admin-sidebar {
+      position: relative;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+    }
+
+  .admin-main {
+      padding: 18px 14px 28px;
+    }
+}
+
+@media (max-width: 880px) {
+  .admin-shell { grid-template-columns: 1fr; }
+
+  .admin-sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; padding: 12px; }
+
+  .sidebar-nav { flex-direction: row; display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
+
+  .sidebar-group-label { display: none; }
+
+  .sidebar-footer { margin-left: auto; }
+
+  .nav-help span { display: none; }
+
+  .admin-main { padding: 14px; }
+}
+
+.nav-link.active {
+  background: var(--blue-tint);
+  color: var(--blue);
+}
+
+.user-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  color: var(--text-inverse);
+  display: grid;
+  place-items: center;
+  font-weight: 750;
+  font-size: 0.85rem;
+}
+
+.nav-link.active { background: var(--ink); color: var(--text-inverse); }
+
+.user-avatar { border-radius: 50%; background: var(--sky); color: var(--ink); width: 32px; height: 32px; font-weight: 800; }

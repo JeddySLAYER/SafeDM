@@ -13,6 +13,7 @@ import {
   DetailSheet,
   Pager,
 } from "../../components/ui";
+import "./threats.css";
 
 const STATUSES = ["ACTIVE", "UNDER_REVIEW", "DISMISSED"];
 const STATUS_LABELS = { ACTIVE: "Active", UNDER_REVIEW: "À examiner", DISMISSED: "Écartée" };

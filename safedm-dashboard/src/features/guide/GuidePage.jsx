@@ -18,6 +18,7 @@ import {
   Spinner,
   ConfirmDialog,
 } from "../../components/ui";
+import "./guide.css";
 
 const emptyArticle = {
   category_id: "",

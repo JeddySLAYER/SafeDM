@@ -1,0 +1,368 @@
+.compact-note {
+  font-size: 0.82rem;
+  margin-bottom: 0;
+}
+
+/* A heading wrapped in .section-title gets its rhythm from the wrapper, not the h2. */
+.section-title h2 {
+  margin: 0;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.section-title svg {
+  color: var(--blue);
+  flex: 0 0 auto;
+}
+
+.detail-content-preview {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.detail-content-preview h3 {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+}
+
+.detail-content-preview p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+
+.threat-list {
+  position: relative;
+  min-width: 0;
+  min-height: 140px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.threat-card-list, .threat-url-list {
+  display: grid;
+}
+
+.threat-card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.threat-card:last-child {
+  border-bottom: 0;
+}
+
+.threat-card-header, .threat-card-title, .threat-card-footer, .threat-card-actions, .threat-primary-heading, .threat-primary-badges, .threat-url-heading {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+}
+
+.threat-card-header, .threat-card-footer, .threat-primary-heading, .threat-url-heading {
+  justify-content: space-between;
+}
+
+.threat-card-title, .threat-primary-badges, .threat-card-actions {
+  flex-wrap: wrap;
+}
+
+.threat-card-content {
+  min-width: 0;
+  padding: 10px 12px;
+  background: var(--bg);
+  border-radius: var(--radius-lg);
+}
+
+.threat-card-content p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.threat-card-actions {
+  justify-content: flex-end;
+}
+
+.threat-review-sheet {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.threat-review-actions {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.threat-review-actions h3 {
+  margin: 0;
+}
+
+.threat-url-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.threat-detail-page {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.threat-primary-panel, .threat-urls-panel {
+  display: grid;
+  gap: 14px;
+}
+
+.threat-primary-heading > div:first-child {
+  min-width: 0;
+}
+
+.threat-message {
+  max-width: 100%;
+  max-height: 42vh;
+  margin: 0;
+  padding: 14px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.threat-hashes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.threat-hashes > div {
+  min-width: 0;
+  padding: 10px;
+  background: var(--bg);
+  border-radius: var(--radius-md);
+}
+
+.threat-hashes dt {
+  margin-bottom: 5px;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.threat-hashes dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font: 0.78rem ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.threat-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  gap: 12px;
+}
+
+.threat-moderation-panel, .threat-timeline-panel {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.threat-edit-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px 12px;
+}
+
+.threat-edit-field label {
+  grid-column: 1 / -1;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.threat-edit-field select {
+  min-width: 0;
+}
+
+.threat-stat-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.threat-stat-row strong {
+  color: var(--ink);
+  font-size: 1.25rem;
+}
+
+.threat-stat-row span {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.threat-url-card {
+  display: grid;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.threat-url-card:last-child {
+  border-bottom: 0;
+}
+
+.threat-url-heading > div {
+  min-width: 0;
+}
+
+.threat-url-heading p {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}
+
+.threat-scan-list {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+
+.threat-scan-row {
+  display: grid;
+  grid-template-columns: minmax(70px, auto) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+
+.threat-scan-row > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.threat-scan-id, .threat-scan-row time {
+  color: var(--text-secondary);
+}
+
+@media (max-width: 760px) {
+  .threat-detail-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 680px) {
+  .threat-card-header, .threat-card-footer, .threat-primary-heading, .threat-url-heading {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+  .threat-card-actions {
+      width: 100%;
+      justify-content: flex-start;
+    }
+
+  .threat-detail-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+  .threat-hashes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+  .threat-scan-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 420px) {
+  .threat-card {
+      padding-right: 12px;
+      padding-left: 12px;
+    }
+
+  .threat-edit-field {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+  .threat-edit-field label {
+      grid-column: auto;
+    }
+}
+
+.sev-critical {
+  background: var(--danger);
+  color: var(--text-inverse);
+  border-color: var(--danger);
+}
+
+.sev-high {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+.sev-medium {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-color: var(--warn-border);
+}
+
+.sev-low {
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  border-color: var(--line-strong);
+}
+
+.threat-card-header > .muted {
+  margin: 0;
+  text-align: right;
+  font-size: 0.82rem;
+}
+
+.threat-card-footer > .muted {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.threat-detail-page .panel h2 {
+  margin: 0;
+}
+
+/* These containers own the rhythm via `gap`, so drop the children's own margins. */
+.threat-detail-page > .page-header, .threat-detail-page > .alert, .detail-fallback > .page-header, .detail-fallback > .alert {
+  margin-bottom: 0;
+}
+
+.threat-primary-heading .eyebrow {
+  margin: 0 0 4px;
+}

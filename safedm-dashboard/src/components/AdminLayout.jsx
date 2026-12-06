@@ -18,6 +18,7 @@ import { useAuth } from "../context/useAuth";
 import { useState } from "react";
 import { HelpSheet } from "./ui";
 import CommandPalette from "./CommandPalette";
+import "./AdminLayout.css";
 
 const NAV_GROUPS = [
   {

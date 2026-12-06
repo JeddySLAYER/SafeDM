@@ -21,6 +21,7 @@ import {
   ConfirmDialog,
   DetailSheet,
 } from "../../components/ui";
+import "./reports.css";
 
 const STATUSES = ["ACTIVE", "WITHDRAWN"];
 

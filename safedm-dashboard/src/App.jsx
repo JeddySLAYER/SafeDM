@@ -20,7 +20,6 @@ const BulletinsPage = lazy(() => import("./features/news/BulletinsPage"));
 const TrainingPage = lazy(() => import("./features/training/TrainingPage"));
 const SecurityRulesPage = lazy(() => import("./features/security-rules/SecurityRulesPage"));
 import { Spinner } from "./components/ui";
-import "./App.css";
 
 function Protected({ children }) {
   const { isAuthenticated } = useAuth();
