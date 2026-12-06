@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit
 /**
  * Récupère les actualités (sans compte ni identifiant : le serveur ne sait pas qui lit quoi)
  * et notifie les nouvelles « arnaque en cours » / « agir maintenant », si la personne le veut.
- * Pas de Firebase : un simple relevé toutes les 6 h, avec réseau.
+ * Relevé toutes les 6 h, avec réseau ; un signal push (FCM) peut le déclencher plus tôt.
  */
 @HiltWorker
 class NewsSyncWorker @AssistedInject constructor(
@@ -43,6 +43,17 @@ class NewsSyncWorker @AssistedInject constructor(
     companion object {
         private const val PERIODIC = "news-sync"
         private const val RECENT_MS = 48L * 60 * 60 * 1000
+
+        /** Relevé immédiat (signal push). Remplace un relevé déjà en attente plutôt que de s'empiler. */
+        fun syncNow(context: Context) {
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                "news-sync-now",
+                androidx.work.ExistingWorkPolicy.REPLACE,
+                androidx.work.OneTimeWorkRequestBuilder<NewsSyncWorker>()
+                    .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                    .build(),
+            )
+        }
 
         fun schedule(context: Context) {
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(

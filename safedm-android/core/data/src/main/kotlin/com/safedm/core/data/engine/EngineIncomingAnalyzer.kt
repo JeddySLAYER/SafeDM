@@ -14,8 +14,8 @@ import java.util.UUID
 import javax.inject.Inject
 
 /**
- * Analyse locale d'un message reçu. Un message sûr n'est pas gardé (seul le compteur avance) ;
- * les autres vont dans l'historique chiffré, comme une vérification manuelle.
+ * Analyse locale d'un message reçu. Tout message va dans l'historique chiffré (7 jours), comme une vérification
+ * manuelle ; un message sûr n'est pas renvoyé, donc ne déclenche aucune alerte.
  */
 internal class EngineIncomingAnalyzer @Inject constructor(
     private val engine: ThreatEngine,
@@ -33,7 +33,6 @@ internal class EngineIncomingAnalyzer @Inject constructor(
             ),
         )
         activity.recordChecked(System.currentTimeMillis())
-        if (assessment.severity == Severity.SAFE) return@withContext null
         val alert = assessment.toAlert(
             id = UUID.randomUUID().toString(),
             source = message.source,
@@ -42,7 +41,9 @@ internal class EngineIncomingAnalyzer @Inject constructor(
             sourcePackage = message.packageName,
             sourceLabel = message.appLabel,
         ).copy(sender = message.sender)
+        // Les messages sûrs sont gardés eux aussi (7 jours, chiffrés, sur le téléphone) pour la liste
+        // « Messages vérifiés » ; seuls les autres déclenchent une alerte.
         alerts.save(alert)
-        alert
+        if (assessment.severity == Severity.SAFE) null else alert
     }
 }

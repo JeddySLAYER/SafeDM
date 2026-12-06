@@ -48,12 +48,32 @@ import androidx.lifecycle.ViewModel
 import androidx.navigation.toRoute
 import com.safedm.core.domain.LinkCheck
 import com.safedm.core.domain.LinkInspector
+import com.safedm.core.domain.LinkReputationRepository
+import com.safedm.core.domain.OnlineLinkCheck
+import com.safedm.core.domain.OnlineVerdict
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import com.safedm.core.model.Reason
 import com.safedm.feature.linkguard.navigation.LinkGateRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import com.safedm.core.model.ReasonKind
 import com.safedm.core.ui.icon
+import com.safedm.core.ui.OnlineCheckSection
+import com.safedm.core.ui.OnlineCheckState
+import com.safedm.core.ui.toCheckState
 import com.safedm.core.ui.tone
 
 /** Analyse d'un lien par LinkGuard (moteur local), prête à afficher. */
@@ -81,18 +101,58 @@ internal fun LinkCheck.toVerdict() = LinkVerdict(
 )
 
 @HiltViewModel
-internal class LinkGateViewModel @Inject constructor(savedState: SavedStateHandle, inspector: LinkInspector) : ViewModel() {
-    val verdict: LinkVerdict = inspector.inspect(savedState.toRoute<LinkGateRoute>().url).toVerdict()
+internal class LinkGateViewModel @Inject constructor(
+    savedState: SavedStateHandle,
+    inspector: LinkInspector,
+    private val reputation: LinkReputationRepository,
+) : ViewModel() {
+    private val url = savedState.toRoute<LinkGateRoute>().url
+    private val local: LinkVerdict = inspector.inspect(url).toVerdict()
+    private val online = MutableStateFlow<OnlineCheckState>(OnlineCheckState.Idle)
+
+    val state: StateFlow<LinkGateState> = online
+        .map { LinkGateState(local.mergedWith(it), it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, LinkGateState(local, OnlineCheckState.Idle))
+
+    fun checkOnline() {
+        if (online.value == OnlineCheckState.Checking) return
+        online.value = OnlineCheckState.Checking
+        viewModelScope.launch {
+            online.value = reputation.check(url).toCheckState()
+        }
+    }
+}
+
+internal data class LinkGateState(val verdict: LinkVerdict, val online: OnlineCheckState)
+
+/** Le verdict local ne peut qu'être aggravé par la vérification en ligne, jamais adouci. */
+internal fun LinkVerdict.mergedWith(online: OnlineCheckState): LinkVerdict {
+    val check = (online as? OnlineCheckState.Done)?.check ?: return this
+    val worse = check.verdict == OnlineVerdict.DANGEROUS || check.verdict == OnlineVerdict.SUSPICIOUS
+    if (!worse) return this
+    return copy(
+        dangerous = true,
+        summary = if (dangerous) summary else check.headline,
+        reasons = reasons + check.reasons.map { Reason(ReasonKind.LOOKALIKE_LINK, it.title, it.detail) },
+    )
 }
 
 @Composable
 internal fun LinkGateRoute(onClose: () -> Unit, onOpenAnyway: () -> Unit, onReport: () -> Unit, viewModel: LinkGateViewModel = hiltViewModel()) {
-    LinkGateScreen(viewModel.verdict, onClose, onOpenAnyway, onReport)
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LinkGateScreen(state.verdict, onClose, onOpenAnyway, onReport, state.online, viewModel::checkOnline)
 }
 
 /** Action sûre en bouton plein ; « ouvrir quand même » en petit lien, après avoir compris. */
 @Composable
-internal fun LinkGateScreen(verdict: LinkVerdict, onClose: () -> Unit, onOpenAnyway: () -> Unit, onReport: () -> Unit) {
+internal fun LinkGateScreen(
+    verdict: LinkVerdict,
+    onClose: () -> Unit,
+    onOpenAnyway: () -> Unit,
+    onReport: () -> Unit,
+    online: OnlineCheckState = OnlineCheckState.Idle,
+    onCheckOnline: () -> Unit = {},
+) {
     val c = SafeDmTheme.colors
     Column(Modifier.fillMaxSize().background(c.background)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
@@ -148,6 +208,7 @@ internal fun LinkGateScreen(verdict: LinkVerdict, onClose: () -> Unit, onOpenAny
                 verdict.reasons.forEachIndexed { i, r ->
                     RuleRow(r.title, text = r.detail, icon = r.kind.icon, tone = r.kind.tone, showRule = i > 0)
                 }
+                OnlineCheckSection(online, onCheckOnline, stringResource(R.string.link_online_idle))
                 if (verdict.dangerous) {
                     SafeDmButton(stringResource(R.string.link_open_anyway), onOpenAnyway, Modifier.padding(vertical = SpacingTokens.md), variant = ButtonVariant.Text)
                 }

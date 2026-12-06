@@ -34,6 +34,7 @@ internal class EngineLinkInspector @Inject constructor(private val engine: Threa
         val LinkTypes = setOf(
             SignalType.SHORT_LINK, SignalType.LOOKALIKE_DOMAIN, SignalType.BRAND_IN_LINK, SignalType.IP_LINK,
             SignalType.PUNYCODE, SignalType.SUSPICIOUS_TLD, SignalType.APK_LINK, SignalType.KNOWN_BAD_LINK,
+            SignalType.DECEPTIVE_URL, SignalType.CREDENTIAL_BAIT,
         )
     }
 }

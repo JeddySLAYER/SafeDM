@@ -23,6 +23,8 @@ data class HomeNavigation(
     val onSeeAllAlerts: () -> Unit,
     val onStartChallenge: () -> Unit,
     val onOpenNews: () -> Unit = {},
+    /** Liste des messages vérifiés (compteur de l'Accueil). */
+    val onOpenChecked: () -> Unit = {},
 )
 
 fun NavGraphBuilder.homeScreen(navigation: HomeNavigation) {

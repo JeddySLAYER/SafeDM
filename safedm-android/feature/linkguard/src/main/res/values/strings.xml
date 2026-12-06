@@ -2,7 +2,7 @@
 <resources>
     <string name="link_close">Fermer</string>
     <string name="link_title">Ce lien n’est pas sûr.</string>
-    <string name="link_title_ok">Rien de suspect sur ce lien.</string>
+    <string name="link_title_ok">Aucun piège repéré dans l’adresse.</string>
     <string name="link_open">Ouvrir le lien</string>
     <string name="link_where">Où il mène vraiment</string>
     <plurals name="link_hidden_behind">
@@ -13,4 +13,5 @@
     <string name="link_open_anyway">J’ai compris le risque, ouvrir quand même</string>
     <string name="link_dont_open">Ne pas ouvrir</string>
     <string name="link_report">Signaler ce lien</string>
+    <string name="link_online_idle">SafeDM peut interroger plusieurs sources et lire la page à votre place. Seul ce lien est envoyé, jamais vos messages.</string>
 </resources>

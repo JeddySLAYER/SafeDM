@@ -17,6 +17,9 @@ internal class RoomAlertRepository @Inject constructor(private val dao: AlertDao
     override fun observeAlerts(): Flow<List<Alert>> =
         dao.observeVisible().onStart { purge() }.map { list -> list.map { it.toModel() } }
 
+    override fun observeChecked(sinceEpochMillis: Long): Flow<List<Alert>> =
+        dao.observeChecked(sinceEpochMillis).onStart { purge() }.map { list -> list.map { it.toModel() } }
+
     override fun observeAlert(id: String): Flow<Alert?> = dao.observe(id).map { it?.toModel() }
 
     override suspend fun get(id: String): Alert? = dao.get(id)?.toModel()

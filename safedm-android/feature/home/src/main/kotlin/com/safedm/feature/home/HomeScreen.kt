@@ -114,7 +114,7 @@ internal fun HomeScreen(state: HomeUiState, nav: HomeNavigation, refreshing: Boo
                             tone = Tone.Safe,
                             onClick = nav.onOpenStatus,
                         )
-                        Capsule(activityLabel(state.activity), SafeDmIcons.Activity, tone = Tone.Neutral, onClick = nav.onOpenStatus)
+                        Capsule(activityLabel(state.activity), SafeDmIcons.Activity, tone = Tone.Neutral, onClick = nav.onOpenChecked)
                         if (state.level == ProtectionLevel.BATTERY_RISK) {
                             Capsule(stringResource(R.string.home_battery_risk), SafeDmIcons.Battery, tone = Tone.Caution, onClick = nav.onOpenStatus)
                         }

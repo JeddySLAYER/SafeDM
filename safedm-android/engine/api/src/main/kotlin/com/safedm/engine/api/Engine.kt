@@ -88,9 +88,15 @@ enum class SignalType {
     PUNYCODE,
     SUSPICIOUS_TLD,
     APK_LINK,
+    /** Adresse construite pour tromper : identifiants avant « @ », pile de sous-domaines, hébergement gratuit. */
+    DECEPTIVE_URL,
+    /** Adresse d'un site inconnu qui parle de connexion, de vérification ou de compte. */
+    CREDENTIAL_BAIT,
     /** Domaine déjà signalé comme dangereux (liste du paquet de détection signé). */
     KNOWN_BAD_LINK,
     INSECURE_LINK,
+    /** Le petit modèle de texte reconnaît le style d'un message d'arnaque (indice faible, jamais seul décisif). */
+    SCAM_MODEL,
     OBFUSCATION,
     MOBILE_MONEY_CONTEXT,
     /** Contre-indice : un code reçu avec la consigne de ne pas le partager (vrai SMS de banque). */

@@ -14,7 +14,7 @@ data class IncomingMessage(
     val appLabel: String? = null,
 )
 
-/** Analyse un message reçu. Renvoie l'alerte enregistrée, ou null si le message est sûr (rien n'est gardé). */
+/** Analyse un message reçu. Renvoie l'alerte à signaler, ou null si le message est sûr (il est quand même consigné dans l'historique). */
 interface IncomingMessageAnalyzer {
     suspend fun analyze(message: IncomingMessage): Alert?
 }

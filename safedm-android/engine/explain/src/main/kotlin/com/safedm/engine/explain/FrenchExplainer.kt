@@ -96,6 +96,13 @@ class FrenchExplainer(private val engineVersion: String = ENGINE_VERSION) : Expl
             SignalType.SUSPICIOUS_TLD -> Reason(ReasonKind.LOOKALIKE_LINK, "Adresse de site inhabituelle", "Les adresses en ${quote(".${s.detail}")} sont très utilisées par les arnaques.")
             SignalType.KNOWN_BAD_LINK -> Reason(ReasonKind.LOOKALIKE_LINK, "Lien déjà signalé comme dangereux", "${quote(s.detail.orEmpty())} figure dans la liste des sites d’arnaque connus de SafeDM.")
             SignalType.APK_LINK -> Reason(ReasonKind.LOOKALIKE_LINK, "Le lien fait installer une application", "Une application installée depuis un lien peut lire vos codes et vider votre compte.")
+            SignalType.DECEPTIVE_URL -> Reason(ReasonKind.LOOKALIKE_LINK, "L’adresse est construite pour tromper", when (s.detail) {
+                "userinfo" -> "Ce qui précède le « @ » n’est pas le site : le vrai site est écrit après."
+                "depth" -> "Beaucoup de sous-domaines servent à cacher le vrai nom du site, tout à la fin."
+                else -> "Ce lien est hébergé sur un service gratuit où n’importe qui peut publier une fausse page."
+            })
+            SignalType.CREDENTIAL_BAIT -> Reason(ReasonKind.LOOKALIKE_LINK, "Le lien parle de connexion ou de vérification", "Un site inconnu qui demande de « confirmer » ou « débloquer » un compte est un piège classique.")
+            SignalType.SCAM_MODEL -> Reason(ReasonKind.ALREADY_REPORTED, "Ce message ressemble à des arnaques connues", "SafeDM reconnaît le style de messages d’arnaque, sans avoir trouvé de piège précis. Restez prudent.")
             SignalType.OBFUSCATION -> Reason(ReasonKind.URGENCY, "Le texte est camouflé", "Des caractères invisibles ou déguisés servent à tromper les protections.")
             SignalType.INSECURE_LINK, SignalType.MOBILE_MONEY_CONTEXT, SignalType.LEGIT_OTP -> null
         }
@@ -135,6 +142,7 @@ class FrenchExplainer(private val engineVersion: String = ENGINE_VERSION) : Expl
         ThreatCategory.IMPERSONATION -> "Quelqu’un se fait passer pour un proche ou un service officiel."
         ThreatCategory.PHISHING_LINK -> "Le lien mène vers une page qui peut voler vos identifiants ou votre argent."
         ThreatCategory.SHORT_LINK -> "Le lien cache sa vraie destination."
+        ThreatCategory.RISKY_FILE -> "Ce fichier peut installer un programme ou voler vos informations."
         ThreatCategory.UNKNOWN -> "Quelques indices, mais pas assez pour conclure."
     }
 
@@ -161,6 +169,7 @@ class FrenchExplainer(private val engineVersion: String = ENGINE_VERSION) : Expl
         private val LinkTypes = setOf(
             SignalType.SHORT_LINK, SignalType.LOOKALIKE_DOMAIN, SignalType.BRAND_IN_LINK, SignalType.IP_LINK,
             SignalType.PUNYCODE, SignalType.SUSPICIOUS_TLD, SignalType.APK_LINK, SignalType.KNOWN_BAD_LINK,
+            SignalType.DECEPTIVE_URL, SignalType.CREDENTIAL_BAIT,
         )
     }
 }

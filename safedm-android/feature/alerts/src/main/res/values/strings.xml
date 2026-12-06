@@ -16,4 +16,13 @@
     <string name="alerts_empty_verify">Vérifier un message moi-même</string>
     <string name="alerts_empty_sources">Voir les applications surveillées</string>
     <string name="alerts_filter_empty">Aucune alerte de ce niveau.</string>
+    <string name="checked_title">Messages vérifiés</string>
+    <plurals name="checked_summary">
+        <item quantity="one">%d message vérifié aujourd’hui</item>
+        <item quantity="other">%d messages vérifiés aujourd’hui</item>
+    </plurals>
+    <string name="checked_summary_week">%1$d sur 7 jours, dont %2$d sans danger.</string>
+    <string name="checked_retention">Les messages vérifiés restent 7 jours, chiffrés, sur votre téléphone. Vous pouvez les effacer dans Réglages.</string>
+    <string name="checked_empty_title">Rien de vérifié pour l’instant.</string>
+    <string name="checked_empty_body">Chaque message reçu sur une application surveillée est vérifié ici, sur votre téléphone. Vous pourrez ouvrir chacun pour voir l’analyse.</string>
 </resources>

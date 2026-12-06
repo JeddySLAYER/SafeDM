@@ -11,6 +11,10 @@ interface AlertDao {
     @Query("SELECT * FROM alerts WHERE severity != 'SAFE' ORDER BY received_at DESC")
     fun observeVisible(): Flow<List<AlertEntity>>
 
+    /** Tout ce que SafeDM a vérifié, verdicts « Sûr » compris (liste « Messages vérifiés »). */
+    @Query("SELECT * FROM alerts WHERE received_at >= :since ORDER BY received_at DESC")
+    fun observeChecked(since: Long): Flow<List<AlertEntity>>
+
     @Query("SELECT * FROM alerts WHERE id = :id")
     fun observe(id: String): Flow<AlertEntity?>
 

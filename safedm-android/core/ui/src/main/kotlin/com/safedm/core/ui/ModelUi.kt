@@ -54,6 +54,7 @@ val ThreatCategory.labelRes: Int
         ThreatCategory.IMPERSONATION -> R.string.category_impersonation
         ThreatCategory.SHORT_LINK -> R.string.category_short_link
         ThreatCategory.PHISHING_LINK -> R.string.category_phishing_link
+        ThreatCategory.RISKY_FILE -> R.string.category_risky_file
         ThreatCategory.UNKNOWN -> R.string.category_unknown
         ThreatCategory.NONE -> R.string.category_none
     }
@@ -76,6 +77,7 @@ val ReasonKind.icon: ImageVector
         ReasonKind.PERSONAL_NUMBER -> SafeDmIcons.Phone
         ReasonKind.ALREADY_REPORTED -> SafeDmIcons.Community
         ReasonKind.CHECK_OK -> SafeDmIcons.Check
+        ReasonKind.RISKY_FILE -> SafeDmIcons.File
     }
 
 /** L'urgence est un signal d'alerte (ambre) ; les autres indices d'un verdict menaçant sont rouges. */

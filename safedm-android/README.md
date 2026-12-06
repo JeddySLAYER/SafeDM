@@ -40,6 +40,7 @@ Rien n'est obligatoire : sans configuration, l'app parle au serveur de productio
 | `safedm.apiBaseUrl` | `SAFEDM_API_BASE_URL` | URL de l'API, par ex. `http://10.0.2.2:8000/api/v1/` pour un backend local sur l'émulateur (HTTP accepté en debug uniquement) |
 | `safedm.fingerprintPublicKey` | `SAFEDM_FINGERPRINT_PUBLIC_KEY` | Clé publique RSA du serveur (SPKI en base64). Elle active l'enveloppe chiffrée des signalements |
 | `safedm.firebaseApiKey` | `SAFEDM_FIREBASE_API_KEY` | Active la connexion par e-mail (Firebase) |
+| `safedm.fcm.projectId`, `.appId`, `.apiKey`, `.senderId` | `SAFEDM_FCM_PROJECT_ID`, `_APP_ID`, `_API_KEY`, `_SENDER_ID` | Active les notifications push (Firebase Console → Paramètres du projet → Vos applications → Android, package `com.safedmmobile`). Tous vides : pas de push, relevé des actualités toutes les 6 h |
 | `safedm.intelPublicKey` | `SAFEDM_INTEL_PUBLIC_KEY` | Clé publique des mises à jour de détection (affichée par `scripts/publish_intel_bundle.py --new-key`). Vide : aucune mise à jour installée |
 
 Ne mettez jamais de clé privée ni de clé d'API serveur dans l'app.
@@ -57,3 +58,12 @@ Ne mettez jamais de clé privée ni de clé d'API serveur dans l'app.
 - Dans un écran, on écrit uniquement `SafeDmTheme.colors.<rôle>` et `SafeDmTheme.type.<rôle>`. Un code couleur en dur fait échouer `checkArchitecture`.
 - Les textes français utilisent l'espace fine insécable `\u202F` avant `? ! : ;`, à l'intérieur de `« »` et dans les nombres (`25\u202F000`).
 - Polices embarquées sous licence OFL (`core/designsystem/licenses/`).
+
+## Modèle de texte (LiteRT, optionnel)
+
+En plus des règles, l'app peut charger un petit modèle LiteRT (~0,5 Mo) qui reconnaît le style des messages d'arnaque.
+Il n'est actif que si `app/src/main/assets/text_model/` contient `safedm_text.tflite` et `model_card.json`, produits par
+`safedm-backend/scripts/train_text_model.py` (voir son en-tête). Le découpage du texte doit rester identique côté Python et
+Kotlin (`TextTokenizerParityTest`). Sans fichier, avec une autre version du découpage, ou avec un modèle de test
+(`"fixture": true`) dans une version publiée, l'app fonctionne avec ses règles seules. Coût : LiteRT ajoute ~3 Mo par
+architecture à l'APK.

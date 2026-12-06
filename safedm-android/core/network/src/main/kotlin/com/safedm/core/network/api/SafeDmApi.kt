@@ -11,6 +11,10 @@ import com.safedm.core.network.dto.ReportResponseDto
 import com.safedm.core.network.dto.BulletinDto
 import com.safedm.core.network.dto.CommunityTrendsDto
 import com.safedm.core.network.dto.IntelManifestDto
+import com.safedm.core.network.dto.FileCheckDto
+import com.safedm.core.network.dto.FileCheckRequestDto
+import com.safedm.core.network.dto.LinkCheckDto
+import com.safedm.core.network.dto.LinkCheckRequestDto
 import okhttp3.ResponseBody
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -53,6 +57,14 @@ interface SafeDmApi {
     /** Actualités publiées et en cours (50 au plus). Public : aucun jeton n'est utile. */
     @GET("bulletins")
     suspend fun bulletins(): List<BulletinDto>
+
+    /** Vérification d'un lien par plusieurs sources et lecture de la page. Public ; seul le lien est envoyé. */
+    @POST("links/check")
+    suspend fun checkLink(@Body body: LinkCheckRequestDto): LinkCheckDto
+
+    /** Recherche de l'empreinte d'un fichier. Seule l'empreinte est envoyée, jamais le fichier. */
+    @POST("files/check")
+    suspend fun checkFile(@Body body: FileCheckRequestDto): FileCheckDto
 
     /** Tendances agrégées des signalements, par famille d'arnaque. Public. */
     @GET("threats/trends")

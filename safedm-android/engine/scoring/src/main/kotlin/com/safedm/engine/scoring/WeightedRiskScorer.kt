@@ -28,6 +28,8 @@ import com.safedm.engine.api.SignalType.NEW_NUMBER
 import com.safedm.engine.api.SignalType.OBFUSCATION
 import com.safedm.engine.api.SignalType.PRIZE
 import com.safedm.engine.api.SignalType.PUNYCODE
+import com.safedm.engine.api.SignalType.DECEPTIVE_URL
+import com.safedm.engine.api.SignalType.CREDENTIAL_BAIT
 import com.safedm.engine.api.SignalType.SECRET_CODE_REQUEST
 import com.safedm.engine.api.SignalType.SHORT_LINK
 import com.safedm.engine.api.SignalType.SUSPICIOUS_TLD
@@ -43,7 +45,7 @@ class WeightedRiskScorer : RiskScorer {
     override fun score(input: PreparedInput, signals: List<Signal>): Score {
         val types = signals.map { it.type }.toSet()
         fun has(vararg t: SignalType) = t.any { it in types }
-        val riskyLink = has(SHORT_LINK, LOOKALIKE_DOMAIN, BRAND_IN_LINK, IP_LINK, PUNYCODE, APK_LINK, SUSPICIOUS_TLD, KNOWN_BAD_LINK)
+        val riskyLink = has(SHORT_LINK, LOOKALIKE_DOMAIN, BRAND_IN_LINK, IP_LINK, PUNYCODE, APK_LINK, SUSPICIOUS_TLD, KNOWN_BAD_LINK, DECEPTIVE_URL, CREDENTIAL_BAIT)
 
         var score = signals.groupBy { it.type }.values.sumOf { same -> same.maxOf { it.weight } }
         if (has(SECRET_CODE_REQUEST) && has(MOBILE_MONEY_CONTEXT, AUTHORITY_CLAIM, ACCOUNT_THREAT)) score += 15
@@ -78,7 +80,7 @@ class WeightedRiskScorer : RiskScorer {
         PRIZE in t -> ThreatCategory.FAKE_CONTEST
         JOB_OFFER in t -> ThreatCategory.JOB_OFFER
         INVESTMENT in t -> ThreatCategory.INVESTMENT
-        KNOWN_BAD_LINK in t || LOOKALIKE_DOMAIN in t || BRAND_IN_LINK in t || IP_LINK in t || PUNYCODE in t || APK_LINK in t -> ThreatCategory.PHISHING_LINK
+        KNOWN_BAD_LINK in t || LOOKALIKE_DOMAIN in t || BRAND_IN_LINK in t || IP_LINK in t || PUNYCODE in t || APK_LINK in t || DECEPTIVE_URL in t || CREDENTIAL_BAIT in t -> ThreatCategory.PHISHING_LINK
         CREDENTIALS in t && riskyLink -> ThreatCategory.PHISHING_LINK
         SHORT_LINK in t -> ThreatCategory.SHORT_LINK
         AUTHORITY_CLAIM in t && (CREDENTIALS in t || ACCOUNT_THREAT in t) -> ThreatCategory.IMPERSONATION

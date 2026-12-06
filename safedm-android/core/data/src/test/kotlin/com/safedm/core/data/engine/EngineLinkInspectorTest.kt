@@ -30,4 +30,23 @@ class EngineLinkInspectorTest {
         assertFalse(c.dangerous)
         assertTrue(c.reasons.isNotEmpty())
     }
+
+    @Test fun `identifiants avant arobase`() {
+        val c = inspector.inspect("https://www.google.com@collecte-codes.example.net/verify")
+        assertTrue(c.dangerous)
+        assertTrue(c.reasons.any { "construite pour tromper" in it.title })
+    }
+
+    @Test fun `faux site de connexion sur hebergement gratuit`() {
+        val c = inspector.inspect("https://compte-verification.pages.dev/login")
+        assertTrue(c.dangerous)
+    }
+
+    @Test fun `lien personnel sur hebergement gratuit sans piege`() {
+        assertFalse(inspector.inspect("https://marie-portfolio.github.io/").dangerous)
+    }
+
+    @Test fun `pile de sous domaines`() {
+        assertTrue(inspector.inspect("https://www.moov.africa.compte.client.exemple-site.net/").dangerous)
+    }
 }

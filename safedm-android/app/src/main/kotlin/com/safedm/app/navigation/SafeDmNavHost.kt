@@ -10,7 +10,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import com.safedm.feature.alerts.navigation.CheckedRoute
 import com.safedm.feature.alerts.navigation.alertsScreen
+import com.safedm.feature.file.navigation.fileScreen
+import com.safedm.feature.file.navigation.navigateToFile
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.safedm.feature.alerts.navigation.checkedScreen
 import com.safedm.feature.community.navigation.CommunityRoute
 import com.safedm.feature.community.navigation.communityScreen
 import com.safedm.feature.guide.navigation.guideScreens
@@ -57,8 +63,11 @@ fun SafeDmNavHost(
     val back: () -> Unit = { navController.popBackStack() }
     // Jamais un simple ACTION_VIEW : si SafeDM ouvre les liens du téléphone, le lien reviendrait ici.
     val openExternal: (String) -> Unit = { url -> ExternalBrowser.open(context, url) }
-    // Analyse de fichiers et d'APK : pas encore construite, les boutons restent masqués.
-    val pickFile: (() -> Unit)? = null
+    // Sélecteur de documents d'Android : SafeDM ne reçoit que le fichier choisi, jamais l'accès au stockage.
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let { navController.navigateToFile(it.toString()) }
+    }
+    val pickFile: () -> Unit = { filePicker.launch(arrayOf("*/*")) }
 
     NavHost(
         navController = navController,
@@ -87,6 +96,7 @@ fun SafeDmNavHost(
                 onSeeAllAlerts = { appState.navigateTo(TopLevelDestination.ALERTS) },
                 onStartChallenge = { navController.navigateToPractice() },
                 onOpenNews = { navController.navigateToNews() },
+                onOpenChecked = { navController.navigate(CheckedRoute) },
             ),
         )
         verifyScreens(
@@ -112,6 +122,8 @@ fun SafeDmNavHost(
             onOpenSources = { navController.navigateToSources(fromSettings = true) },
             onManageHistory = { appState.navigateTo(TopLevelDestination.SETTINGS) },
         )
+        fileScreen(onClose = back)
+        checkedScreen(onBack = back, onOpenAlert = { navController.navigateToResult(it) })
         reportScreens(navController, onGoHome = { appState.navigateTo(TopLevelDestination.HOME) })
         guideScreens(navController)
         communityScreen(onBack = back)

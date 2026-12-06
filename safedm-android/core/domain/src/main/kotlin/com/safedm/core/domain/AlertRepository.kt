@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.Flow
 interface AlertRepository {
     /** Alertes listées (sans les verdicts « Sûr »), de la plus récente à la plus ancienne. */
     fun observeAlerts(): Flow<List<Alert>>
+    /** Messages vérifiés depuis [sinceEpochMillis], verdicts « Sûr » compris. */
+    fun observeChecked(sinceEpochMillis: Long): Flow<List<Alert>>
     fun observeAlert(id: String): Flow<Alert?>
     suspend fun get(id: String): Alert?
     suspend fun save(alert: Alert)

@@ -90,3 +90,37 @@ data class CommunityTrendsDto(
     @SerialName("window_days") val windowDays: Int = 7,
     val trends: List<CommunityTrendDto> = emptyList(),
 )
+
+@Serializable
+data class LinkCheckRequestDto(val url: String)
+
+@Serializable
+data class LinkSourceDto(val name: String, val status: String, val detail: String? = null)
+
+@Serializable
+data class LinkReasonDto(val code: String, val title: String, val detail: String)
+
+@Serializable
+data class LinkCheckDto(
+    val url: String,
+    @SerialName("final_url") val finalUrl: String? = null,
+    val verdict: String,
+    val confidence: Int = 0,
+    val headline: String,
+    val reasons: List<LinkReasonDto> = emptyList(),
+    val sources: List<LinkSourceDto> = emptyList(),
+    @SerialName("page_inspected") val pageInspected: Boolean = false,
+)
+
+@Serializable
+data class FileCheckRequestDto(val sha256: String, val size: Long? = null)
+
+@Serializable
+data class FileCheckDto(
+    val sha256: String,
+    val verdict: String,
+    val confidence: Int = 0,
+    val headline: String,
+    val reasons: List<LinkReasonDto> = emptyList(),
+    val sources: List<LinkSourceDto> = emptyList(),
+)

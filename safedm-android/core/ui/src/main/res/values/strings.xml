@@ -19,6 +19,7 @@
     <string name="category_impersonation">Usurpation d’identité</string>
     <string name="category_short_link">Lien raccourci</string>
     <string name="category_phishing_link">Faux lien</string>
+    <string name="category_risky_file">Fichier dangereux</string>
     <string name="category_unknown">Message à vérifier</string>
     <string name="category_none">Message</string>
 
@@ -30,4 +31,17 @@
     <string name="meta_source_time">%1$s · %2$s</string>
     <string name="source_other">Autre application</string>
     <string name="category_investment">Faux investissement</string>
+    <string name="online_title">Vérification en ligne</string>
+    <string name="online_action">Vérifier en ligne</string>
+    <string name="online_checking">Vérification auprès de plusieurs sources…</string>
+    <string name="online_offline">Pas de connexion. Seul le contrôle fait sur votre téléphone a eu lieu : ne vous fiez pas à ce lien sans le vérifier.</string>
+    <string name="online_failed">La vérification n’a pas abouti. Seul le contrôle fait sur votre téléphone a eu lieu.</string>
+    <string name="online_retry">Réessayer</string>
+    <string name="online_page_read">La page a été lue par SafeDM, sans que vous l’ouvriez.</string>
+    <string name="online_page_unread">La page n’a pas pu être lue : le verdict repose sur les autres sources.</string>
+    <string name="online_no_guarantee">Aucun signal n’est pas une garantie : en cas de doute, passez par l’application officielle.</string>
+    <string name="online_source_malicious">Signalé comme dangereux</string>
+    <string name="online_source_suspicious">Jugé suspect</string>
+    <string name="online_source_clean">Rien trouvé</string>
+    <string name="online_source_unavailable">N’a pas pu répondre</string>
 </resources>

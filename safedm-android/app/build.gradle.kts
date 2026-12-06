@@ -1,9 +1,18 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.safedm.android.application)
     alias(libs.plugins.safedm.android.compose)
     alias(libs.plugins.safedm.android.hilt)
     alias(libs.plugins.kotlin.serialization)
 }
+
+val localProps = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
+}
+
+fun config(key: String, env: String, default: String = ""): String =
+    (localProps.getProperty(key) ?: providers.gradleProperty(key).orNull ?: System.getenv(env) ?: default).trim()
 
 android {
     namespace = "com.safedm.app"
@@ -45,6 +54,15 @@ android {
     }
 
     buildFeatures { buildConfig = true }
+
+    // Push (Firebase Cloud Messaging) : local.properties, puis propriété Gradle, puis variable d'environnement.
+    // Tous vides = push désactivé, l'app relève alors les actualités toutes les 6 h (voir README).
+    defaultConfig {
+        buildConfigField("String", "FCM_PROJECT_ID", "\"${config("safedm.fcm.projectId", "SAFEDM_FCM_PROJECT_ID")}\"")
+        buildConfigField("String", "FCM_APP_ID", "\"${config("safedm.fcm.appId", "SAFEDM_FCM_APP_ID")}\"")
+        buildConfigField("String", "FCM_API_KEY", "\"${config("safedm.fcm.apiKey", "SAFEDM_FCM_API_KEY")}\"")
+        buildConfigField("String", "FCM_SENDER_ID", "\"${config("safedm.fcm.senderId", "SAFEDM_FCM_SENDER_ID")}\"")
+    }
 }
 
 dependencies {
@@ -54,6 +72,7 @@ dependencies {
     implementation(projects.core.common)
     implementation(projects.core.domain)
     implementation(projects.core.data)
+    implementation(projects.engine.api)
     implementation(projects.core.notifications)
     implementation(projects.monitoring)
     implementation(projects.workers)
@@ -70,8 +89,11 @@ dependencies {
     implementation(projects.feature.guide)
     implementation(projects.feature.community)
     implementation(projects.feature.news)
+    implementation(projects.feature.file)
     implementation(projects.feature.settings)
 
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)

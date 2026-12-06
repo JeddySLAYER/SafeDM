@@ -64,5 +64,6 @@ include(
     ":feature:guide",
     ":feature:community",
     ":feature:news",
+    ":feature:file",
     ":feature:settings",
 )

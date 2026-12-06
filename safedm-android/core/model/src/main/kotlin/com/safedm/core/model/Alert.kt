@@ -13,12 +13,14 @@ enum class ThreatCategory {
     IMPERSONATION,
     SHORT_LINK,
     PHISHING_LINK,
+    /** Fichier ou application dangereux (analyse d'un fichier). */
+    RISKY_FILE,
     UNKNOWN,
     NONE,
 }
 
 /** Nature d'un indice : décide de l'icône et du ton affichés. */
-enum class ReasonKind { SECRET_CODE, MONEY_REQUEST, LOOKALIKE_LINK, SHORT_LINK, URGENCY, PERSONAL_NUMBER, ALREADY_REPORTED, CHECK_OK }
+enum class ReasonKind { SECRET_CODE, MONEY_REQUEST, LOOKALIKE_LINK, SHORT_LINK, URGENCY, PERSONAL_NUMBER, ALREADY_REPORTED, CHECK_OK, RISKY_FILE }
 
 /** Information pratique tirée du message : ce qu'il demande concrètement. */
 enum class FactKind { AMOUNT, PHONE, USSD, OPERATOR, LINK, DEADLINE }

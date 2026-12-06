@@ -43,6 +43,14 @@ class UrlDetector(private val intel: IntelSource = IntelSource.None) : Detector 
                     out += Signal(SignalType.LOOKALIKE_DOMAIN, 35, ev, detail = "${brand.name}|${url.registrableDomain}")
                 }
         }
+        if (official == null) {
+            if (UserInfoTrick.containsMatchIn(url.raw)) out += Signal(SignalType.DECEPTIVE_URL, 30, ev, detail = "userinfo")
+            val extraLabels = host.split('.').size - url.registrableDomain.split('.').size
+            if (extraLabels >= 3 && !IpHost.matches(host)) out += Signal(SignalType.DECEPTIVE_URL, 20, ev, detail = "depth")
+            if (FreeHosts.any { host == it || host.endsWith(".$it") }) out += Signal(SignalType.DECEPTIVE_URL, 15, ev, detail = "freehost")
+            val bait = BaitWords.filter { w -> host.split('.', '-', '_').contains(w) || url.path.lowercase().split('/', '-', '_', '.', '?', '=', '&').contains(w) }
+            if (bait.size >= 2 || (bait.isNotEmpty() && out.isNotEmpty())) out += Signal(SignalType.CREDENTIAL_BAIT, 15, ev, detail = bait.first())
+        }
         if (url.explicitScheme == "http" && official == null && out.isEmpty()) out += Signal(SignalType.INSECURE_LINK, 5, ev, detail = host)
         return out
     }
@@ -57,6 +65,13 @@ class UrlDetector(private val intel: IntelSource = IntelSource.None) : Detector 
             "tk", "ml", "ga", "cf", "gq", "top", "xyz", "click", "link", "work", "rest", "loan", "buzz", "monster", "icu",
             "zip", "mov", "cfd", "sbs", "bond", "cyou", "win", "vip", "live", "online", "site", "shop", "club",
         )
+        val UserInfoTrick = Regex("""^(?:[a-z][a-z0-9+.-]*://)?[^/?#\s]*@""", RegexOption.IGNORE_CASE)
+        val FreeHosts = setOf(
+            "pages.dev", "workers.dev", "netlify.app", "vercel.app", "github.io", "web.app", "firebaseapp.com", "blogspot.com",
+            "weebly.com", "wixsite.com", "glitch.me", "herokuapp.com", "repl.co", "000webhostapp.com", "ngrok-free.app",
+            "trycloudflare.com", "godaddysites.com", "square.site", "carrd.co", "webflow.io", "framer.website",
+        )
+        val BaitWords = setOf("login", "signin", "verify", "verification", "secure", "update", "confirm", "account", "otp", "wallet", "claim", "recover", "unlock", "suspended", "compte", "connexion", "verifier")
         val IpHost = Regex("""\d{1,3}(\.\d{1,3}){3}""")
         val ApkPath = Regex("""\.(apk|xapk|apks|exe|bat|scr|msi)(\?|$)""", RegexOption.IGNORE_CASE)
     }
