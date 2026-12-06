@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Navigate } from "react-router-dom";
-import SafeDMLogo from "../components/SafeDMLogo";
-import { useAuth } from "../context/useAuth";
+import SafeDMLogo from "../../components/SafeDMLogo";
+import { useAuth } from "../../context/useAuth";
 
 export default function LoginPage() {
   const { login, isAuthenticated } = useAuth();

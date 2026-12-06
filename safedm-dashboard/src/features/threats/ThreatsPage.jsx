@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { flagThreatFalsePositive, getThreat, getThreats, updateThreatStatus } from "../services/adminApi";
+import { flagThreatFalsePositive, getThreat, getThreats, updateThreatStatus } from "../../services/adminApi";
 import {
   Alert,
   BusyButton,
@@ -11,7 +11,8 @@ import {
   Skeleton,
   Spinner,
   DetailSheet,
-} from "../components/ui";
+  Pager,
+} from "../../components/ui";
 
 const STATUSES = ["ACTIVE", "UNDER_REVIEW", "DISMISSED"];
 const STATUS_LABELS = { ACTIVE: "Active", UNDER_REVIEW: "À examiner", DISMISSED: "Écartée" };
@@ -93,7 +94,7 @@ export default function ThreatsPage() {
     <div>
       <PageHeader
         title="Menaces"
-        subtitle="Examinez le contenu, les signalements associés et l’activité des URLs, puis choisissez une action de modération."
+        subtitle="Les arnaques signalées par la communauté : examinez-les puis modérez."
         actions={
           <>
             <Freshness updatedAt={updatedAt} refreshing={refreshing} />
@@ -144,11 +145,7 @@ export default function ThreatsPage() {
           )}
         </section>
 
-        <div className="pager">
-          <button type="button" className="btn ghost" disabled={data.page <= 1 || refreshing} onClick={() => load(data.page - 1, { soft: true })}>Précédent</button>
-          <span>Page {data.page} · {data.total} menace(s)</span>
-          <button type="button" className="btn ghost" disabled={data.page * (data.page_size || 20) >= data.total || refreshing} onClick={() => load(data.page + 1, { soft: true })}>Suivant</button>
-        </div>
+        <Pager data={data} busy={refreshing} onPage={(page) => load(page, { soft: true })} />
       </>}
 
       <DetailSheet

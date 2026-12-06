@@ -7,8 +7,8 @@ import {
   publishBulletin,
   unpublishBulletin,
   updateBulletin,
-} from "../services/adminApi";
-import { Alert, ConfirmDialog, DetailSheet, EmptyState, Field, PageHeader, Spinner } from "../components/ui";
+} from "../../services/adminApi";
+import { Alert, CheckboxField, ConfirmDialog, DetailSheet, EmptyState, Field, PageHeader, Spinner } from "../../components/ui";
 
 const LEVELS = {
   info: "À savoir",
@@ -27,6 +27,12 @@ const CATEGORIES = {
   SOFTWARE_UPDATE: "Mise à jour",
 };
 
+const PUSH_MESSAGES = {
+  none: "Publié. Les téléphones le recevront à leur prochain relevé (toutes les 6 h).",
+  sent: "Publié et notification envoyée : les téléphones le récupèrent maintenant.",
+  not_configured: "Publié, mais les notifications push ne sont pas configurées sur le serveur. Les téléphones le recevront à leur prochain relevé (toutes les 6 h).",
+  failed: "Publié, mais l’envoi de la notification a échoué. Les téléphones le recevront à leur prochain relevé (toutes les 6 h).",
+};
 const STATUS = { draft: "Brouillon", published: "Publié", archived: "Retiré" };
 
 const EMPTY = { title: "", body: "", level: "warning", category: "MOBILE_MONEY", action: "", source_name: "", source_url: "" };
@@ -47,6 +53,7 @@ export default function BulletinsPage() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY);
   const [confirm, setConfirm] = useState(null);
+  const [pushNow, setPushNow] = useState(false);
 
   const load = useCallback(async () => {
     setError("");
@@ -100,9 +107,25 @@ export default function BulletinsPage() {
     );
   }
 
+  async function publishNow(item) {
+    setSaving(true);
+    setError("");
+    setMessage("");
+    try {
+      const result = await publishBulletin(item.id, { push: pushNow });
+      setMessage(PUSH_MESSAGES[result.push_status || "none"]);
+      setConfirm(null);
+      await load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
   function confirmAction() {
     const { type, item } = confirm;
-    if (type === "publish") return run(() => publishBulletin(item.id), "Publié : les téléphones le recevront à leur prochaine synchronisation (dans les 12 h).");
+    if (type === "publish") return publishNow(item);
     if (type === "unpublish") return run(() => unpublishBulletin(item.id), "Retiré de l’app.");
     return run(() => deleteBulletin(item.id), "Brouillon supprimé.");
   }
@@ -150,7 +173,7 @@ export default function BulletinsPage() {
                       <td>{item.source_name || "—"}</td>
                       <td className="row-actions">
                         {item.status !== "published" ? (
-                          <button type="button" className="btn outline" onClick={() => setConfirm({ type: "publish", item })}>Publier</button>
+                          <button type="button" className="btn outline" onClick={() => { setPushNow(item.level === "urgent"); setConfirm({ type: "publish", item }); }}>Publier</button>
                         ) : (
                           <button type="button" className="btn ghost" onClick={() => setConfirm({ type: "unpublish", item })}>Retirer</button>
                         )}
@@ -183,13 +206,21 @@ export default function BulletinsPage() {
       <ConfirmDialog
         open={Boolean(confirm)}
         title={confirm?.type === "publish" ? "Publier ce bulletin ?" : confirm?.type === "unpublish" ? "Retirer ce bulletin de l’app ?" : "Supprimer ce brouillon ?"}
-        message={confirm?.type === "publish" ? "Tous les utilisateurs le recevront. Relisez-le : il ne peut pas être rappelé des notifications déjà affichées." : confirm?.type === "unpublish" ? "Il disparaîtra des téléphones à leur prochaine synchronisation." : "Cette action est définitive."}
+        message={confirm?.type === "publish" ? "Tous les utilisateurs le recevront. Relisez-le : une notification déjà affichée ne peut pas être rappelée." : confirm?.type === "unpublish" ? "Il disparaîtra des téléphones à leur prochaine synchronisation." : "Cette action est définitive."}
         confirmLabel={confirm?.type === "publish" ? "Publier" : confirm?.type === "unpublish" ? "Retirer" : "Supprimer"}
         danger={confirm?.type !== "publish"}
         busy={saving}
         onCancel={() => !saving && setConfirm(null)}
         onConfirm={confirmAction}
-      />
+      >
+        {confirm?.type === "publish" ? (
+          <CheckboxField
+            label="Prévenir les téléphones tout de suite (notification push)"
+            checked={pushNow}
+            onChange={(e) => setPushNow(e.target.checked)}
+          />
+        ) : null}
+      </ConfirmDialog>
     </div>
   );
 }

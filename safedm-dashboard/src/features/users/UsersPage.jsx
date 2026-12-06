@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getUser, getUsers } from "../services/adminApi";
+import { getUser, getUsers } from "../../services/adminApi";
 import {
   Alert,
   EmptyState,
@@ -10,7 +10,8 @@ import {
   Skeleton,
   Spinner,
   DetailSheet,
-} from "../components/ui";
+  Pager,
+} from "../../components/ui";
 
 export default function UsersPage() {
   const [data, setData] = useState({ items: [], total: 0, page: 1, page_size: 20 });
@@ -126,29 +127,7 @@ export default function UsersPage() {
               </table>
             )}
           </div>
-          <div className="pager">
-            <button
-              type="button"
-              className="btn ghost"
-              disabled={data.page <= 1 || refreshing}
-              onClick={() => load(data.page - 1, { soft: true })}
-            >
-              Précédent
-            </button>
-            <span>
-              Page {data.page} · {data.total} total
-            </span>
-            <button
-              type="button"
-              className="btn ghost"
-              disabled={
-                data.page * (data.page_size || 20) >= data.total || refreshing
-              }
-              onClick={() => load(data.page + 1, { soft: true })}
-            >
-              Suivant
-            </button>
-          </div>
+          <Pager data={data} busy={refreshing} onPage={(page) => load(page, { soft: true })} />
         </>
       )}
       <DetailSheet

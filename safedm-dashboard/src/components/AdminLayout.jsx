@@ -1,8 +1,7 @@
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   BookOpen,
-  ChevronsLeft,
-  ChevronsRight,
+  BrainCircuit,
   FileText,
   Flag,
   HelpCircle,
@@ -13,108 +12,76 @@ import {
   ShieldAlert,
   ShieldCheck,
   Smartphone,
-  BrainCircuit,
-  Terminal,
   Users, Megaphone } from "lucide-react";
 import SafeDMLogo from "./SafeDMLogo";
 import { useAuth } from "../context/useAuth";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { HelpSheet } from "./ui";
 import CommandPalette from "./CommandPalette";
 
 const NAV_GROUPS = [
   {
-    title: "Supervision",
+    title: "Aujourd’hui",
     links: [
-      { to: "/", label: "Statistiques", end: true, icon: LayoutDashboard },
+      { to: "/", label: "Vue d’ensemble", end: true, icon: LayoutDashboard },
+      { to: "/news", label: "Actualités", icon: Megaphone },
+    ],
+  },
+  {
+    title: "Protection",
+    links: [
       { to: "/threats", label: "Menaces", icon: ShieldAlert },
       { to: "/reports", label: "Signalements", icon: Flag },
-      { to: "/link-gate", label: "Porte de liens", icon: Link2 },
-      { to: "/security-rules", label: "Règles de sécurité", icon: ShieldCheck },
-    ],
-  },
-  {
-    title: "Catalogue",
-    links: [
-      { to: "/applications", label: "Applications", icon: Smartphone },
-      { to: "/users", label: "Utilisateurs", icon: Users },
-    ],
-  },
-  {
-    title: "Modèle",
-    links: [
-      { to: "/training", label: "Entraînement", icon: BrainCircuit },
-      { to: "/operations", label: "Opérations", icon: Settings2 },
+      { to: "/links", label: "Vérification de liens", icon: Link2 },
+      { to: "/detection", label: "Règles de détection", icon: ShieldCheck },
     ],
   },
   {
     title: "Contenu",
     links: [
       { to: "/guide", label: "Guide", icon: BookOpen },
-      { to: "/bulletins", label: "Actualités", icon: Megaphone },
-      { to: "/policies", label: "Politiques", icon: FileText },
+      { to: "/legal", label: "Textes légaux", icon: FileText },
+    ],
+  },
+  {
+    title: "Parc",
+    links: [
+      { to: "/users", label: "Utilisateurs", icon: Users },
+      { to: "/applications", label: "Applications", icon: Smartphone },
+    ],
+  },
+  {
+    title: "Système",
+    links: [
+      { to: "/training", label: "Entraînement", icon: BrainCircuit },
+      { to: "/operations", label: "Opérations", icon: Settings2 },
     ],
   },
 ];
-
-const SIDEBAR_KEY = "safedm.sidebar";
 
 export default function AdminLayout() {
   const { user, logout } = useAuth();
   const location = useLocation();
   const [helpOpen, setHelpOpen] = useState(false);
   const [commandsOpen, setCommandsOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem(SIDEBAR_KEY) === "collapsed";
-    } catch {
-      return false;
-    }
-  });
   const help = getHelpContent(location.pathname);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("sidebar-rail", collapsed);
-    return () => document.documentElement.classList.remove("sidebar-rail");
-  }, [collapsed]);
-
-  function toggleSidebar() {
-    setCollapsed((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem(SIDEBAR_KEY, next ? "collapsed" : "expanded");
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
-  }
 
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar" aria-label="Navigation principale">
         <div className="brand">
-          <SafeDMLogo size={collapsed ? 28 : 34} variant={collapsed ? "icon" : "full"} />
+          <SafeDMLogo size={34} variant="full" />
         </div>
         <nav className="sidebar-nav">
           {NAV_GROUPS.map((group) => (
             <div className="sidebar-group" key={group.title}>
-              {!collapsed ? <p className="sidebar-group-label">{group.title}</p> : null}
+              <p className="sidebar-group-label">{group.title}</p>
               {group.links.map((link) => {
                 const Icon = link.icon;
                 return (
-                  <NavLink
-                    key={link.to}
-                    to={link.to}
-                    end={link.end}
-                    title={collapsed ? link.label : undefined}
-                    aria-label={collapsed ? link.label : undefined}
-                    className={({ isActive }) =>
-                      isActive ? "nav-link active" : "nav-link"
-                    }
-                  >
-                    <Icon size={18} strokeWidth={2.2} aria-hidden />
-                    {!collapsed ? <span>{link.label}</span> : null}
+                  <NavLink key={link.to} to={link.to} end={link.end} className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}>
+                    <Icon size={18} strokeWidth={2} aria-hidden />
+                    <span>{link.label}</span>
                   </NavLink>
                 );
               })}
@@ -122,36 +89,17 @@ export default function AdminLayout() {
           ))}
         </nav>
         <div className="sidebar-footer">
-          {!collapsed ? (
-            <div className="user-chip">
-              <span className="user-avatar">
-                {(user?.username || "?").slice(0, 1).toUpperCase()}
-              </span>
-              <div>
-                <p className="user-name">{user?.username}</p>
-                <p className="user-role">Administrateur</p>
-              </div>
-            </div>
-          ) : (
-            <div className="user-chip user-chip-rail" title={user?.username}>
-              <span className="user-avatar">
-                {(user?.username || "?").slice(0, 1).toUpperCase()}
-              </span>
-            </div>
-          )}
-          <button type="button" className="command-trigger" onClick={() => setCommandsOpen(true)} aria-label="Ouvrir les commandes SafeDM (Ctrl K)">
-            <Terminal size={15} aria-hidden />
-            {!collapsed ? <span>Commandes</span> : null}
-            {!collapsed ? <kbd>Ctrl K</kbd> : null}
+          <button type="button" className="nav-link nav-help" onClick={() => setHelpOpen(true)} aria-label={`Ouvrir l’aide : ${help.title}`}>
+            <HelpCircle size={18} strokeWidth={2} aria-hidden />
+            <span>Aide sur cette page</span>
           </button>
-          <button type="button" className="btn ghost logout-btn" onClick={logout} title={collapsed ? "Déconnexion" : undefined} aria-label={collapsed ? "Déconnexion" : undefined}>
-            <LogOut size={16} aria-hidden />
-            {!collapsed ? "Déconnexion" : null}
-          </button>
-          <button type="button" className="sidebar-toggle" onClick={toggleSidebar} aria-label={collapsed ? "Déplier le menu" : "Replier le menu"} title={collapsed ? "Déplier le menu" : "Replier le menu"}>
-            {collapsed ? <ChevronsRight size={16} aria-hidden /> : <ChevronsLeft size={16} aria-hidden />}
-            {!collapsed ? "Replier" : null}
-          </button>
+          <div className="user-chip">
+            <span className="user-avatar">{(user?.username || "?").slice(0, 1).toUpperCase()}</span>
+            <p className="user-name">{user?.username}</p>
+            <button type="button" className="icon-btn logout-btn" onClick={logout} title="Déconnexion" aria-label="Déconnexion">
+              <LogOut size={17} aria-hidden />
+            </button>
+          </div>
         </div>
       </aside>
       <main className="admin-main">
@@ -159,15 +107,6 @@ export default function AdminLayout() {
           <Outlet />
         </div>
       </main>
-      <button
-        type="button"
-        className="help-fab"
-        onClick={() => setHelpOpen(true)}
-        aria-label={`Ouvrir l’aide : ${help.title}`}
-      >
-        <HelpCircle size={18} aria-hidden />
-        <span>Aide</span>
-      </button>
       <HelpSheet
         open={helpOpen}
         title={help.title}
@@ -215,6 +154,25 @@ function getHelpContent(pathname) {
       ],
     };
   }
+  if (pathname === "/news") {
+    return {
+      title: "Publier une actualité",
+      sections: [
+        { title: "Brouillon, publication, retrait", body: "Rien n’est visible dans l’app avant la publication. Retirer une actualité la fait disparaître des téléphones à leur prochain relevé." },
+        { title: "Notification immédiate", body: "Sans notification push, les téléphones relèvent les actualités toutes les 6 heures. Avec la case cochée, le serveur prévient les téléphones tout de suite. Réservez-la aux arnaques en cours." },
+        { title: "Niveaux", body: "« À savoir » ne notifie jamais. « Arnaque en cours » notifie discrètement. « Agir maintenant » notifie avec son et priorité haute." },
+      ],
+    };
+  }
+  if (pathname === "/links") {
+    return {
+      title: "Vérifier un lien",
+      sections: [
+        { title: "Trois couches", body: "Le lien est comparé à plusieurs sources de réputation (communauté SafeDM, VirusTotal, Google Safe Browsing, URLhaus, OpenPhish), puis la page est lue par le serveur sans que personne ne l’ouvre : formulaire de mot de passe, imitation d’une marque, redirections, téléchargement." },
+        { title: "Aucun signal n’est pas « sûr »", body: "Il faut au moins deux sources qui répondent et une page lue sans piège pour conclure « Aucun signal ». Sinon : « Impossible de confirmer »." },
+      ],
+    };
+  }
   if (pathname === "/applications") {
     return {
       title: "Catalogue des applications",
@@ -225,7 +183,7 @@ function getHelpContent(pathname) {
       ],
     };
   }
-  if (pathname === "/policies") {
+  if (pathname === "/legal") {
     return {
       title: "Politiques affichées dans l'app",
       sections: [

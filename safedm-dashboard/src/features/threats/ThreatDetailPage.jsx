@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getThreat, updateThreatSeverity, updateThreatStatus } from "../services/adminApi";
-import { Alert, BusyButton, EmptyState, PageHeader, Skeleton, Spinner } from "../components/ui";
+import { getThreat, updateThreatSeverity, updateThreatStatus } from "../../services/adminApi";
+import { Alert, BusyButton, EmptyState, PageHeader, Skeleton, Spinner } from "../../components/ui";
 
 const STATUSES = ["ACTIVE", "UNDER_REVIEW", "DISMISSED"];
 const SEVERITIES = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];

@@ -15,15 +15,15 @@ import {
   PageHeader,
   SkeletonTable,
   Spinner,
-} from "../components/ui";
-import { useToast } from "../context/useToast";
-import { useOperationsOverview } from "../hooks/useOperationsOverview";
+} from "../../components/ui";
+import { useToast } from "../../context/useToast";
+import { useOperationsOverview } from "../../hooks/useOperationsOverview";
 import {
   approvePatch,
   requestAggregation,
   rollbackPatch,
   saveTenantPolicy,
-} from "../services/adminApi";
+} from "../../services/adminApi";
 
 const STATUS_DISPLAY = {
   SUCCEEDED: "Réussi",

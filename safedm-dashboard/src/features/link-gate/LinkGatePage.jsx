@@ -1,17 +1,81 @@
 import { useCallback, useEffect, useState } from "react";
-import { getLinkGateEvents } from "../services/adminApi";
+import { checkLink, getLinkGateEvents } from "../../services/adminApi";
 import {
   Alert,
+  BusyButton,
   EmptyState,
+  Field,
   Freshness,
   LoadingOverlay,
   PageHeader,
+  Pager,
   Skeleton,
   Spinner,
-} from "../components/ui";
-import { LINK_DECISION_LABELS } from "../copy/glossary";
+} from "../../components/ui";
+import { LINK_DECISION_LABELS } from "../../copy/glossary";
 
 const DECISIONS = ["ALLOW", "WARN", "BLOCK"];
+const VERDICT = {
+  DANGEROUS: ["Dangereux", "danger"],
+  SUSPICIOUS: ["Suspect", "warn"],
+  NO_SIGNAL: ["Aucun signal", "ok"],
+  UNKNOWN: ["Impossible de confirmer", "soft"],
+};
+const SOURCE_STATUS = { MALICIOUS: "Dangereux", SUSPICIOUS: "Suspect", CLEAN: "Rien trouvé", UNAVAILABLE: "N’a pas répondu" };
+
+/** Teste un lien comme le fait l’app : plusieurs sources de réputation, puis lecture de la page. */
+function LinkTester() {
+  const [url, setUrl] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+
+  async function submit(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      setResult(await checkLink(url.trim()));
+    } catch (err) {
+      setResult(null);
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const [label, tone] = result ? VERDICT[result.verdict] || VERDICT.UNKNOWN : [];
+  return (
+    <section className="panel link-tester">
+      <h2>Tester un lien</h2>
+      <p className="muted">Même vérification que dans l’app : réputation auprès de plusieurs sources, puis lecture de la page sans l’ouvrir sur un téléphone.</p>
+      <form className="inline-form" onSubmit={submit}>
+        <Field label="Adresse à vérifier">
+          <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" required minLength={4} />
+        </Field>
+        <BusyButton type="submit" busy={busy} disabled={!url.trim()}>Vérifier</BusyButton>
+      </form>
+      <Alert tone="error" onDismiss={() => setError("")}>{error}</Alert>
+      {result ? (
+        <div className="link-result" aria-live="polite">
+          <p><span className={`pill ${tone}`}>{label}</span> <strong>{result.headline}</strong> <small className="muted">Confiance {result.confidence} / 100</small></p>
+          {result.final_url && result.final_url !== result.url ? <p className="muted">Mène finalement vers : <code>{result.final_url}</code></p> : null}
+          <ul className="plain-list">
+            {result.sources.map((s) => (
+              <li key={s.name}><strong>{s.name}</strong> — {SOURCE_STATUS[s.status] || s.status}{s.detail ? <span className="muted"> · {s.detail}</span> : null}</li>
+            ))}
+          </ul>
+          {result.reasons.length ? (
+            <ul className="plain-list">
+              {result.reasons.map((r, i) => <li key={`${r.code}-${i}`}><strong>{r.title}</strong>{r.detail ? <span className="muted"> — {r.detail}</span> : null}</li>)}
+            </ul>
+          ) : null}
+          <p className="muted">{result.page_inspected ? "La page a été lue par le serveur." : "La page n’a pas pu être lue."}</p>
+        </div>
+      ) : null}
+    </section>
+  );
+}
 
 export default function LinkGatePage() {
   const [decision, setDecision] = useState("");
@@ -52,8 +116,8 @@ export default function LinkGatePage() {
   return (
     <div>
       <PageHeader
-        title="Porte de liens"
-        subtitle="Journal des décisions de liens : Autorisé, Avertissement ou Bloqué (URL + score, pas le contenu de page)."
+        title="Vérification de liens"
+        subtitle="Testez un lien et consultez le journal des décisions (adresse et score, jamais le contenu des pages)."
         actions={
           <>
             <Freshness updatedAt={updatedAt} refreshing={refreshing} />
@@ -61,6 +125,7 @@ export default function LinkGatePage() {
           </>
         }
       />
+      <LinkTester />
       <div className="toolbar">
         <label>
           Décision
@@ -129,29 +194,7 @@ export default function LinkGatePage() {
               </table>
             )}
           </div>
-          <div className="pager">
-            <button
-              type="button"
-              className="btn ghost"
-              disabled={data.page <= 1 || refreshing}
-              onClick={() => load(data.page - 1, { soft: true })}
-            >
-              Précédent
-            </button>
-            <span>
-              Page {data.page} · {data.total} total
-            </span>
-            <button
-              type="button"
-              className="btn ghost"
-              disabled={
-                data.page * (data.page_size || 20) >= data.total || refreshing
-              }
-              onClick={() => load(data.page + 1, { soft: true })}
-            >
-              Suivant
-            </button>
-          </div>
+          <Pager data={data} busy={refreshing} onPage={(page) => load(page, { soft: true })} />
         </>
       )}
     </div>

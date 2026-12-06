@@ -9,14 +9,14 @@ const COMMANDS = [
   { title: "Ouvrir les statistiques", description: "Vue d’ensemble", aliases: ["stats", "statistiques", "accueil"], path: "/" },
   { title: "Ouvrir les menaces", description: "Modération et revue", aliases: ["menaces", "threats", "menace"], path: "/threats" },
   { title: "Ouvrir les signalements", description: "File de revue", aliases: ["signalements", "reports", "report"], path: "/reports" },
+  { title: "Ouvrir l’entraînement", description: "Jeux de données et entraînements", aliases: ["training", "entraînement", "dataset", "jeu"], path: "/training" },
   { title: "Ouvrir les opérations", description: "Canary, politiques et agrégation", aliases: ["operations", "opérations", "canary"], path: "/operations" },
-  { title: "Ouvrir l’entraînement", description: "Jeux et entraînements ML", aliases: ["training", "entraînement", "dataset", "datasets", "jeu"], path: "/training" },
-  { title: "Ouvrir la Porte de liens", description: "Événements de liens", aliases: ["link gate", "liens", "porte de liens"], path: "/link-gate" },
-  { title: "Ouvrir les règles de sécurité", description: "Catalogue fichiers, APK et blocage", aliases: ["règles", "security", "apk", "fichiers"], path: "/security-rules" },
+  { title: "Vérifier un lien", description: "Tester un lien, journal des décisions", aliases: ["link gate", "liens", "porte de liens"], path: "/links" },
+  { title: "Ouvrir les règles de sécurité", description: "Catalogue fichiers, APK et blocage", aliases: ["règles", "security", "apk", "fichiers"], path: "/detection" },
   { title: "Ouvrir les applications", description: "Catalogue surveillé", aliases: ["apps", "applications"], path: "/applications" },
   { title: "Ouvrir les utilisateurs", description: "Comptes administrés", aliases: ["users", "utilisateurs"], path: "/users" },
   { title: "Ouvrir le guide", description: "Articles et catégories", aliases: ["guide", "articles"], path: "/guide" },
-  { title: "Ouvrir les politiques", description: "Textes présentés dans l’app", aliases: ["policies", "politiques"], path: "/policies" },
+  { title: "Ouvrir les textes légaux", description: "Textes présentés dans l’app", aliases: ["policies", "politiques"], path: "/legal" },
 ];
 
 function normalize(value) {

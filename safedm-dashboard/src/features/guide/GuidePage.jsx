@@ -9,7 +9,7 @@ import {
   getGuideCategories,
   updateArticle,
   updateCategory,
-} from "../services/adminApi";
+} from "../../services/adminApi";
 import {
   Alert,
   EmptyState,
@@ -17,7 +17,7 @@ import {
   Skeleton,
   Spinner,
   ConfirmDialog,
-} from "../components/ui";
+} from "../../components/ui";
 
 const emptyArticle = {
   category_id: "",

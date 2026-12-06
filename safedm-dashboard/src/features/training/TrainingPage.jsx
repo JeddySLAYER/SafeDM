@@ -32,12 +32,11 @@ import {
   Freshness,
   PageHeader,
   Spinner,
-} from "../components/ui";
-import { useToast } from "../context/useToast";
-import { binaryLabel, mlStatus, reviewStatus } from "../copy/glossary";
-import { DATASET_COLUMN_ALIASES, normalizeDatasetRows, parseDatasetFile, suggestColumn } from "../utils/datasetImport";
+} from "../../components/ui";
+import { useToast } from "../../context/useToast";
+import { binaryLabel, mlStatus, reviewStatus } from "../../copy/glossary";
+import DatasetImport from "./DatasetImport";
 import {
-  createMlDataset,
   deleteMlDataset,
   deleteMlRun,
   evaluateMlTflite,
@@ -51,7 +50,7 @@ import {
   seedBuiltinMlDataset,
   startMlTrain,
   tryMlMessage,
-} from "../services/adminApi";
+} from "../../services/adminApi";
 
 const TAB_IDS = ["data", "add", "train", "runs", "try", "tflite"];
 
@@ -79,14 +78,6 @@ export default function TrainingPage() {
     return TAB_IDS.includes(requested) ? requested : "data";
   });
   const [processOpen, setProcessOpen] = useState(false);
-  const [name, setName] = useState("");
-  const [content, setContent] = useState("");
-  const [importRows, setImportRows] = useState(null);
-  const [importColumns, setImportColumns] = useState([]);
-  const [messageColumn, setMessageColumn] = useState("");
-  const [labelColumn, setLabelColumn] = useState("");
-  const [importError, setImportError] = useState("");
-  const [importPage, setImportPage] = useState(0);
   const [promoteCanary, setPromoteCanary] = useState(false);
   const [tryText, setTryText] = useState(
     "URGENT: votre compte bancaire est suspendu. Cliquez https://bit.ly/verify-now",
@@ -154,46 +145,6 @@ export default function TrainingPage() {
       setBusyAction("");
     }
   }
-
-  async function onUpload(e) {
-    e.preventDefault();
-    try {
-      const created = await runAction("upload", () =>
-        createMlDataset({
-          name: name || `upload-${Date.now()}`,
-          content: importRows ? JSON.stringify(validImportRows.map(({ message, expected }) => ({ message, expected }))) : content,
-          source: "upload",
-        }),
-      "Jeu enregistré");
-      setName("");
-      setContent("");
-      setImportRows(null);
-      setDatasetId(String(created.id));
-      selectTab("data");
-      await refresh();
-    } catch {
-      /* toast already shown */
-    }
-  }
-
-  async function onFile(file) {
-    if (!file) return;
-    try {
-      const parsed = parseDatasetFile(file.name, await file.text());
-      setImportRows(parsed.rows);
-      setImportPage(0);
-      setImportColumns(parsed.columns);
-      setMessageColumn(suggestColumn(parsed.columns, DATASET_COLUMN_ALIASES.message));
-      setLabelColumn(suggestColumn(parsed.columns, DATASET_COLUMN_ALIASES.label));
-      setImportError("");
-      if (!name) setName(file.name.replace(/\.[^.]+$/, ""));
-    } catch (err) { setImportError(err.message || "Fichier illisible"); setImportRows(null); }
-  }
-
-  const normalizedRows = importRows ? normalizeDatasetRows(importRows, messageColumn, labelColumn) : [];
-  const validImportRows = normalizedRows.filter((row) => row.valid);
-  const importPageSize = 50;
-  const importPageRows = normalizedRows.slice(importPage * importPageSize, (importPage + 1) * importPageSize);
 
   async function onSeed() {
     try {
@@ -395,7 +346,6 @@ export default function TrainingPage() {
     setTfliteResult(null);
   }
 
-  const draftRows = parsePreview(content);
   const summary = selectedRun?.metrics_summary;
   const fullMetrics = selectedRun?.metrics;
   const operational = fullMetrics?.at_operational_threshold || summary;
@@ -481,56 +431,14 @@ export default function TrainingPage() {
         ) : null}
 
         {!loading && tab === "add" ? (
-          <form id="panel-add" className="form-grid" role="tabpanel" tabIndex={0} aria-labelledby="tab-add" onSubmit={onUpload}>
-            <Field label="Nom du jeu">
-              <input value={name} onChange={(e) => setName(e.target.value)} placeholder="ex. phishing-mars" />
-            </Field>
-            <Field
-              label="Fichier JSON ou CSV"
-              hint="Indiquez ensuite quelles colonnes contiennent le message et son étiquette (bénin ou malveillant)."
-            >
-              <input type="file" accept=".json,.csv,text/csv,application/json" onChange={(e) => onFile(e.target.files?.[0])} />
-            </Field>
-            {importError ? <Alert tone="error">{importError}</Alert> : null}
-            {importRows ? (
-              <>
-                <div className="form-grid">
-                  <Field label="Colonne du message"><select value={messageColumn} onChange={(e) => setMessageColumn(e.target.value)}>{importColumns.map((col) => <option key={col}>{col}</option>)}</select></Field>
-                  <Field label="Colonne de l'étiquette"><select value={labelColumn} onChange={(e) => setLabelColumn(e.target.value)}>{importColumns.map((col) => <option key={col}>{col}</option>)}</select></Field>
-                </div>
-                <p className="muted">{normalizedRows.length} lignes non vides · {validImportRows.length} valides · {normalizedRows.length - validImportRows.length} à vérifier</p>
-                <div className="table-wrap"><table><thead><tr><th>Message</th><th>Étiquette normalisée</th><th>État</th></tr></thead><tbody>{importPageRows.map((row) => <tr key={row.index}><td>{row.message}</td><td><select value={row.expected === "legitimate" || row.expected === "malicious" ? row.expected : ""} onChange={(e) => setImportRows(importRows.map((item, index) => index === row.index ? { ...item, [labelColumn]: e.target.value } : item))}><option value="">Choisir…</option><option value="legitimate">Bénin</option><option value="malicious">Malveillant</option></select></td><td>{row.valid ? "Prêt" : "À vérifier"}</td></tr>)}</tbody></table></div>
-                {normalizedRows.length > importPageSize ? <div className="pager"><button type="button" className="btn ghost" disabled={importPage === 0} onClick={() => setImportPage((page) => page - 1)}>Précédent</button><span>Page {importPage + 1} / {Math.ceil(normalizedRows.length / importPageSize)}</span><button type="button" className="btn ghost" disabled={(importPage + 1) * importPageSize >= normalizedRows.length} onClick={() => setImportPage((page) => page + 1)}>Suivant</button></div> : null}
-              </>
-            ) : null}
-            <Field label="Contenu">
-              <textarea
-                rows={10}
-                value={content}
-                onChange={(e) => { setContent(e.target.value); setImportRows(null); }}
-                placeholder='[{"message":"…","expected":"phishing"}]'
-              />
-            </Field>
-            {draftRows.length ? (
-              <>
-                <p className="muted">Aperçu ({draftRows.length} premières lignes)</p>
-                <SamplePreview rows={draftRows} empty="" />
-              </>
-            ) : null}
+          <div id="panel-add" role="tabpanel" tabIndex={0} aria-labelledby="tab-add">
+            <DatasetImport datasets={datasets} toast={toast} onDone={async (id) => { setDatasetId(id); selectTab("data"); await refresh(); }} />
             <div className="form-actions">
-              <BusyButton type="submit" busy={busyAction === "upload"} busyLabel="Envoi…" disabled={importRows ? validImportRows.length === 0 : !content.trim()}>
-                <CloudUpload size={16} aria-hidden /> Enregistrer le jeu
-              </BusyButton>
-              <BusyButton
-                className="btn ghost"
-                busy={busyAction === "seed"}
-                busyLabel="Import…"
-                onClick={onSeed}
-              >
-                Jeu intégré
+              <BusyButton className="btn ghost" busy={busyAction === "seed"} busyLabel="Import…" onClick={onSeed}>
+                Importer le jeu intégré
               </BusyButton>
             </div>
-          </form>
+          </div>
         ) : null}
 
         {!loading && tab === "train" ? (
@@ -1242,22 +1150,3 @@ function isBenign(label) {
   return ["benign", "safe", "ham", "ok", "legit", "legitimate", "benign_marketing"].includes(value);
 }
 
-function parsePreview(raw) {
-  const text = String(raw || "").trim();
-  if (!text) return [];
-  try {
-    const data = JSON.parse(text);
-    const rows = Array.isArray(data) ? data : [];
-    return rows.slice(0, 8).map((row) => ({
-      message: row.message || row.text || "",
-      expected: row.expected || row.label || "",
-    }));
-  } catch {
-    const lines = text.split(/\r?\n/).filter((line) => line.trim());
-    const start = lines[0]?.toLowerCase().includes("message") ? 1 : 0;
-    return lines.slice(start, start + 8).map((line) => {
-      const [message, expected] = line.split(",");
-      return { message: (message || "").trim(), expected: (expected || "").trim() };
-    });
-  }
-}

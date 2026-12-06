@@ -8,7 +8,7 @@ import {
   removeReportFromTrainingQueue,
   reviewReportForTraining,
   withdrawReport,
-} from "../services/adminApi";
+} from "../../services/adminApi";
 import {
   Alert,
   BusyButton,
@@ -20,7 +20,7 @@ import {
   Spinner,
   ConfirmDialog,
   DetailSheet,
-} from "../components/ui";
+} from "../../components/ui";
 
 const STATUSES = ["ACTIVE", "WITHDRAWN"];
 

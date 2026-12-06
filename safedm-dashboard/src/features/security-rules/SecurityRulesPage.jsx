@@ -7,7 +7,7 @@ import {
   publishSecurityRules,
   removeSecurityFileHash,
   removeSecurityOfficialApp,
-} from "../services/adminApi";
+} from "../../services/adminApi";
 import {
   Alert,
   ConfirmDialog,
@@ -16,7 +16,7 @@ import {
   Field,
   PageHeader,
   Spinner,
-} from "../components/ui";
+} from "../../components/ui";
 
 export default function SecurityRulesPage() {
   const [data, setData] = useState(null);
@@ -82,8 +82,8 @@ export default function SecurityRulesPage() {
   return (
     <div>
       <PageHeader
-        title="Règles de sécurité"
-        subtitle="Catalogue actif distribué aux appareils : règles locales, applications officielles et empreintes connues."
+        title="Règles de détection"
+        subtitle="Ce que les téléphones appliquent : applications officielles et empreintes de fichiers connues."
         actions={
           <>
             <button type="button" className="btn ghost" onClick={load}>Actualiser</button>

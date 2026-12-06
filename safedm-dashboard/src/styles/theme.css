@@ -1,0 +1,203 @@
+/*
+ * Thème V2 « Gardien Calme » du tableau de bord (voir DESIGN.md).
+ * Chargé après App.css : il fixe les jetons, la coque (menu, en-tête de page) et les composants communs.
+ * Bleu SafeDM unique, pas de vert de marque ; fond blanc, aplats « brume », champ « ciel » pour l'en-tête ;
+ * encre bleu nuit pour l'état actif ; une seule ombre ; titres Archivo condensé en phrase normale.
+ */
+:root {
+  --ink: #0b2545;
+  --ink-2: #14549e;
+  --text: #101828;
+  --text-secondary: #3d4a5c;
+  --muted: #5b6676;
+  --blue: #1d6fd1;
+  --blue-hover: #14549e;
+  --brand: #2f8af2;
+  --blue-tint: #eff5fc;
+  --blue-border: #c6dcf7;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --brume: #eff5fc;
+  --sky: #dcebfd;
+  --surface-2: #eff5fc;
+  --surface-hover: #e4eefb;
+  --line: #e3e8ef;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --font-body: "Inter Variable", Inter, "Segoe UI", system-ui, sans-serif;
+  --font-display: "Archivo Variable", Archivo, "Inter Variable", system-ui, sans-serif;
+  font-family: var(--font-body);
+}
+
+body { background: var(--bg); font-size: 15px; }
+
+/* Titres : affichage condensé, phrase normale, jamais en capitales. */
+h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 87.5%;
+  font-size: clamp(1.9rem, 2.6vw, 2.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+h2 { font-family: var(--font-display); font-weight: 750; font-stretch: 90%; font-size: 1.2rem; letter-spacing: 0; }
+h3 { font-weight: 700; }
+
+/* ---------- Coque : menu fin, un seul niveau de couleur ---------- */
+.admin-shell { grid-template-columns: 248px 1fr; }
+.admin-sidebar {
+  background: #f7faff;
+  border-right: 0;
+  padding: 22px 14px 16px;
+  gap: 8px;
+}
+.sidebar-nav { gap: 18px; margin-top: 14px; }
+.sidebar-group { gap: 2px; }
+.sidebar-group-label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0 12px 4px;
+}
+.nav-link {
+  font-weight: 600;
+  font-size: 0.93rem;
+  padding: 9px 12px;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  border: 0;
+  background: none;
+  width: 100%;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.nav-link:hover { background: var(--surface-hover); color: var(--ink); }
+.nav-link.active { background: var(--ink); color: #fff; }
+.nav-link:focus-visible, .icon-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.sidebar-footer { border-top: 0; padding-top: 8px; gap: 6px; }
+.nav-help { font-weight: 500; }
+.user-chip { padding: 8px 6px 0 12px; display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); margin-top: 4px; }
+.user-avatar { border-radius: 50%; background: var(--sky); color: var(--ink); width: 32px; height: 32px; font-weight: 800; }
+.user-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.logout-btn { width: auto; padding: 8px; border-radius: 50%; color: var(--muted); }
+.logout-btn:hover { background: var(--surface-hover); color: var(--ink); }
+
+.admin-main { padding: 20px 32px 56px; }
+.admin-content { max-width: 1180px; margin: 0 auto; }
+
+/* En-tête de page : le « champ ciel » qui ouvre chaque écran. */
+.page-header {
+  background: var(--sky);
+  border-radius: 28px;
+  padding: 26px 30px;
+  margin-bottom: 22px;
+  align-items: center;
+}
+.page-header h1 { color: var(--ink); }
+.page-subtitle { color: #1d3557; margin-top: 8px; max-width: 60ch; }
+.page-header .btn { background: #fff; border-color: transparent; color: var(--ink); }
+.page-header .btn:hover:not(:disabled) { background: var(--brume); }
+.page-header .btn.primary { background: var(--ink); color: #fff; }
+.page-header .btn.primary:hover:not(:disabled) { background: var(--ink-2); }
+.page-header .freshness { color: #1d3557; }
+
+/* ---------- Composants ---------- */
+.btn { border-radius: 999px; padding: 10px 18px; font-weight: 650; border-color: var(--line); }
+.btn.primary { background: var(--blue); border-color: var(--blue); }
+.btn.primary:hover:not(:disabled) { background: var(--blue-hover); border-color: var(--blue-hover); }
+.btn.small { padding: 6px 12px; border-radius: 999px; }
+.btn.danger { background: var(--danger-bg); color: var(--danger); border-color: transparent; }
+.btn.ghost { color: var(--blue); }
+.btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+input, select, textarea { border-radius: var(--radius-sm); border-color: #cfd8e3; padding: 11px 14px; }
+input:focus, select:focus, textarea:focus { outline: 3px solid rgba(29, 111, 209, 0.25); border-color: var(--blue); }
+
+/* Cartes : aplats brume sans bordure. */
+.panel, .stat-card, .login-card {
+  background: var(--brume);
+  border: 0;
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+.login-card { background: #fff; box-shadow: var(--shadow-sm); padding: 32px; }
+.stat-value { font-family: var(--font-display); font-weight: 800; font-stretch: 90%; font-size: 2rem; letter-spacing: -0.01em; }
+.stat-label { font-weight: 500; }
+.stat-grid { gap: 14px; }
+.stat-grid.compact { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.stat-grid.compact .stat-value { font-size: 1.6rem; }
+
+/* Tableaux : listes à filets, sans capitales ni fond d'en-tête. */
+.table-wrap { background: var(--brume); border: 0; border-radius: var(--radius-lg); padding: 6px 8px; }
+.table-flush { background: transparent; padding: 0; }
+th { background: transparent; text-transform: none; letter-spacing: 0; font-size: 0.82rem; font-weight: 650; color: var(--muted); padding: 12px 14px; }
+td { padding: 13px 14px; border-bottom-color: #dbe6f5; }
+tbody tr:hover td { background: rgba(255, 255, 255, 0.7); }
+tbody tr:hover td:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+tbody tr:hover td:last-child { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+
+/* Pastilles : libellé toujours présent, couleur seule jamais. */
+.pill { border-radius: 999px; padding: 3px 11px; font-weight: 700; border: 0; background: #fff; color: var(--ink); }
+.pill.soft { background: var(--sky); color: var(--ink); }
+.pill.draft { background: #e9edf3; color: #475467; }
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.danger { background: var(--danger-bg); color: var(--danger); }
+.pill.warn { background: var(--warn-bg); color: var(--warn); }
+
+.alert { border-radius: var(--radius-md); border: 0; }
+.alert-ok { background: var(--ok-bg); }
+.alert-error, .alert-danger { background: var(--danger-bg); }
+.alert-warn { background: var(--warn-bg); }
+.alert-info { background: var(--brume); color: var(--ink); }
+
+.tabs .tab { border-radius: 999px; }
+.tabs .tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs .tab.active small, .tabs .tab.active .tab-text strong { color: #fff; }
+
+.confirm-dialog, .detail-sheet { border: 0; box-shadow: var(--shadow-lg); }
+.confirm-dialog { border-radius: 28px; }
+.pager { margin-top: 14px; }
+
+/* ---------- Import de données (assistant) ---------- */
+.import-flow { display: grid; gap: 18px; }
+.dropzone {
+  display: grid; justify-items: center; gap: 4px; text-align: center;
+  padding: 32px 20px; border-radius: var(--radius-lg);
+  background: var(--brume); border: 2px dashed #b8d0f0; color: var(--ink);
+  transition: background 0.15s, border-color 0.15s;
+}
+.dropzone.is-over { background: var(--sky); border-color: var(--blue); }
+.dropzone p { margin: 0; }
+.import-step { background: var(--brume); border-radius: var(--radius-lg); padding: 22px; display: grid; gap: 14px; }
+.import-step h3 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 1.02rem; }
+.step-no { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 0.8rem; font-weight: 800; }
+.import-step .table-wrap, .import-step .stat-card { background: #fff; }
+.form-grid.two { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); display: grid; gap: 14px; }
+.label-map { display: grid; gap: 8px; }
+.label-row { display: grid; grid-template-columns: minmax(80px, 1fr) 70px auto; gap: 12px; align-items: center; background: #fff; border-radius: var(--radius-md); padding: 8px 12px; }
+.label-row code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.segmented { display: inline-flex; background: var(--brume); border-radius: 999px; padding: 3px; gap: 2px; }
+.segmented button { border: 0; background: none; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 0.85rem; font-weight: 650; color: var(--text-secondary); cursor: pointer; }
+.segmented button.on { background: var(--ink); color: #fff; }
+.segmented button.on.malicious { background: var(--danger); }
+.segmented button.on.legitimate { background: var(--ok); }
+.segmented button.on.ignore { background: #667085; }
+.progress { position: relative; height: 28px; background: #fff; border-radius: 999px; overflow: hidden; }
+.progress span { position: absolute; inset: 0 auto 0 0; background: var(--sky); transition: width 0.2s; }
+.progress em { position: relative; display: block; text-align: center; line-height: 28px; font-style: normal; font-weight: 700; font-size: 0.82rem; color: var(--ink); }
+
+@media (max-width: 880px) {
+  .admin-shell { grid-template-columns: 1fr; }
+  .admin-sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; padding: 12px; }
+  .sidebar-nav { flex-direction: row; display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
+  .sidebar-group-label { display: none; }
+  .sidebar-footer { margin-left: auto; }
+  .nav-help span { display: none; }
+  .admin-main { padding: 14px; }
+  .page-header { padding: 20px; border-radius: 22px; flex-direction: column; align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation-duration: 0.01ms !important; } }

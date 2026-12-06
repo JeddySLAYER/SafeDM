@@ -210,6 +210,10 @@ export function createMlDataset(payload) {
   return apiRequest("/admin/ml/datasets", { method: "POST", body: payload });
 }
 
+export function appendMlDataset(datasetId, items) {
+  return apiRequest(`/admin/ml/datasets/${datasetId}/append`, { method: "POST", body: { items } });
+}
+
 export function createMlDatasetFromReports(payload) {
   return apiRequest("/admin/ml/datasets/from-reports", { method: "POST", body: payload });
 }
@@ -331,8 +335,9 @@ export function updateBulletin(id, payload) {
   return apiRequest(`/admin/bulletins/${id}`, { method: "PUT", body: payload });
 }
 
-export function publishBulletin(id) {
-  return apiRequest(`/admin/bulletins/${id}/publish`, { method: "POST" });
+/** `push` : prévenir les téléphones tout de suite (FCM) au lieu d'attendre leur relevé de 6 h. */
+export function publishBulletin(id, { push = false } = {}) {
+  return apiRequest(`/admin/bulletins/${id}/publish${push ? "?push=true" : ""}`, { method: "POST" });
 }
 
 export function unpublishBulletin(id) {
@@ -341,4 +346,9 @@ export function unpublishBulletin(id) {
 
 export function deleteBulletin(id) {
   return apiRequest(`/admin/bulletins/${id}`, { method: "DELETE" });
+}
+
+/** Vérification d'un lien (réputation + lecture de la page), la même que celle de l'app. Publique. */
+export function checkLink(url) {
+  return apiRequest("/links/check", { method: "POST", auth: false, body: { url } });
 }

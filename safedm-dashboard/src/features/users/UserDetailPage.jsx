@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getUser, updateUser } from "../services/adminApi";
+import { getUser, updateUser } from "../../services/adminApi";
 import {
   Alert,
   EmptyState,
@@ -8,7 +8,7 @@ import {
   Skeleton,
   Spinner,
   ConfirmDialog,
-} from "../components/ui";
+} from "../../components/ui";
 
 export default function UserDetailPage() {
   const { userId } = useParams();

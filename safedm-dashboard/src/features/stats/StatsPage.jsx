@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useAdminStats } from "../hooks/useAdminStats";
+import { useAdminStats } from "../../hooks/useAdminStats";
 import {
   Alert,
   EmptyState,
@@ -7,13 +7,11 @@ import {
   SkeletonCards,
   Spinner,
   Freshness,
-} from "../components/ui";
+} from "../../components/ui";
 
 export default function StatsPage() {
   const { data: stats, error, loading, refreshing, updatedAt, refresh } = useAdminStats();
   const modelMetrics = stats?.model_metrics || {};
-  const latencyMs =
-    typeof window !== "undefined" ? window.__safedmLastApiMs ?? null : null;
   const maxDay = useMemo(
     () =>
       Math.max(
@@ -28,7 +26,7 @@ export default function StatsPage() {
   if (error && !stats) {
     return (
       <div>
-        <PageHeader title="Statistiques" subtitle="Indicateurs SafeDM" />
+        <PageHeader title="Vue d’ensemble" subtitle="L’activité de SafeDM en un coup d’œil." />
         <Alert tone="error">{error}</Alert>
         <button type="button" className="btn primary" onClick={() => refresh()}>
           Réessayer
@@ -40,7 +38,7 @@ export default function StatsPage() {
   if (loading && !stats) {
     return (
       <div>
-        <PageHeader title="Statistiques" subtitle="Indicateurs SafeDM" />
+        <PageHeader title="Vue d’ensemble" subtitle="L’activité de SafeDM en un coup d’œil." />
         <Spinner label="Chargement…" />
         <SkeletonCards count={8} />
       </div>
@@ -50,7 +48,7 @@ export default function StatsPage() {
   if (!stats) {
     return (
       <div>
-        <PageHeader title="Statistiques" subtitle="Indicateurs SafeDM" />
+        <PageHeader title="Vue d’ensemble" subtitle="L’activité de SafeDM en un coup d’œil." />
         <Alert tone="error">
           Les statistiques sont indisponibles. Vérifiez votre connexion et vos droits administrateur.
         </Alert>
@@ -91,7 +89,7 @@ export default function StatsPage() {
   return (
     <div>
       <PageHeader
-        title="Statistiques"
+        title="Vue d’ensemble"
         subtitle="Activité, providers et tendances (7 jours)."
         actions={
           <>
@@ -103,9 +101,6 @@ export default function StatsPage() {
           </>
         }
       />
-      {latencyMs != null ? (
-        <p className="req-meta">Dernière requête stats : {latencyMs} ms</p>
-      ) : null}
       <Alert tone="error">{error}</Alert>
 
       <div className="stat-grid">

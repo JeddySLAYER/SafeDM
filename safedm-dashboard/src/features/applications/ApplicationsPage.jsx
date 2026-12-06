@@ -5,7 +5,7 @@ import {
   deleteApplication,
   getApplications,
   updateApplication,
-} from "../services/adminApi";
+} from "../../services/adminApi";
 import {
   Alert,
   CheckboxField,
@@ -17,7 +17,7 @@ import {
   PageHeader,
   Skeleton,
   Spinner,
-} from "../components/ui";
+} from "../../components/ui";
 
 export default function ApplicationsPage() {
   const [items, setItems] = useState([]);

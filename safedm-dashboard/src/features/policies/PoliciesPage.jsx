@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { PageHeader, Spinner, Alert, Field } from "../components/ui";
-import { getLegalDocuments, updateLegalDocument } from "../services/adminApi";
+import { PageHeader, Spinner, Alert, Field } from "../../components/ui";
+import { getLegalDocuments, updateLegalDocument } from "../../services/adminApi";
 
 export default function PoliciesPage() {
   const [docs, setDocs] = useState([]);
@@ -55,8 +55,8 @@ export default function PoliciesPage() {
   return (
     <div>
       <PageHeader
-        title="Politiques"
-        subtitle="Texte affiché dans l'application au moment du consentement."
+        title="Textes légaux"
+        subtitle="Confidentialité et conditions, lues dans l’app avant toute analyse en ligne."
       />
       {error ? <Alert tone="error">{error}</Alert> : null}
       {message ? <Alert tone="ok">{message}</Alert> : null}
