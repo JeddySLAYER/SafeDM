@@ -124,7 +124,7 @@ fun SafeDmNavHost(
         )
         fileScreen(onClose = back)
         checkedScreen(onBack = back, onOpenAlert = { navController.navigateToResult(it) })
-        reportScreens(navController, onGoHome = { appState.navigateTo(TopLevelDestination.HOME) })
+        reportScreens(navController, onGoHome = appState::goHome)
         guideScreens(navController)
         communityScreen(onBack = back)
         newsScreens(navController, onOpenSource = openExternal)

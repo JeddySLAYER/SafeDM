@@ -15,6 +15,9 @@
     <string name="news_empty_body">Quand l’équipe SafeDM repère une arnaque qui circule, elle apparaît ici.</string>
     <string name="news_empty_offline_title">Pas de connexion</string>
     <string name="news_empty_offline_body">Les actualités n’ont pas encore pu être récupérées. Elles restent ensuite lisibles hors ligne.</string>
+    <string name="news_failed_note">Le serveur SafeDM ne répond pas correctement : voici les dernières actualités reçues.</string>
+    <string name="news_empty_failed_title">Actualités indisponibles</string>
+    <string name="news_empty_failed_body">Le problème vient du serveur SafeDM, pas de votre connexion. La protection sur votre téléphone continue.</string>
     <string name="news_retry">Réessayer</string>
     <string name="news_missing_title">Actualité indisponible</string>
     <string name="news_missing_body">Elle n’est pas encore arrivée sur ce téléphone, ou l’équipe SafeDM l’a retirée.</string>

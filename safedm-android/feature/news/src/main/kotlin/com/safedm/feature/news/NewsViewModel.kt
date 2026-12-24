@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.safedm.core.domain.NewsRepository
+import com.safedm.core.domain.NewsSync
 import com.safedm.core.model.Bulletin
 import com.safedm.feature.news.navigation.NewsDetailRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,6 +18,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+enum class NewsProblem { OFFLINE, SERVER }
+
 data class NewsUiState(val loading: Boolean = true, val items: List<Bulletin> = emptyList())
 
 @HiltViewModel
@@ -28,9 +31,9 @@ class NewsViewModel @Inject constructor(private val news: NewsRepository) : View
     private val _refreshing = MutableStateFlow(false)
     val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
 
-    /** Dernière synchronisation impossible (hors ligne) : la liste gardée sur le téléphone reste affichée. */
-    private val _offline = MutableStateFlow(false)
-    val offline: StateFlow<Boolean> = _offline.asStateFlow()
+    /** Dernière synchronisation ratée, et pourquoi : la liste gardée sur le téléphone reste affichée. */
+    private val _problem = MutableStateFlow<NewsProblem?>(null)
+    val problem: StateFlow<NewsProblem?> = _problem.asStateFlow()
 
     init { refresh() }
 
@@ -38,7 +41,11 @@ class NewsViewModel @Inject constructor(private val news: NewsRepository) : View
         if (_refreshing.value) return
         viewModelScope.launch {
             _refreshing.value = true
-            _offline.value = news.refresh() == null
+            _problem.value = when (news.refresh()) {
+                is NewsSync.Done -> null
+                NewsSync.Offline -> NewsProblem.OFFLINE
+                NewsSync.Failed -> NewsProblem.SERVER
+            }
             _refreshing.value = false
         }
     }

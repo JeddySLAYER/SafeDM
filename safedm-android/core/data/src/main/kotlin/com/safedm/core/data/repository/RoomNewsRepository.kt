@@ -4,6 +4,7 @@ import com.safedm.core.database.BulletinDao
 import com.safedm.core.database.toEntity
 import com.safedm.core.database.toModel
 import com.safedm.core.domain.NewsRepository
+import com.safedm.core.domain.NewsSync
 import com.safedm.core.model.Bulletin
 import com.safedm.core.model.BulletinLevel
 import com.safedm.core.network.api.SafeDmApi
@@ -24,14 +25,15 @@ internal class RoomNewsRepository @Inject constructor(
 
     override fun observe(id: Int): Flow<Bulletin?> = dao.observe(id).map { it?.toModel() }
 
-    override suspend fun refresh(): List<Bulletin>? {
+    override suspend fun refresh(): NewsSync {
         val remote = when (val r = call { api.bulletins() }) {
             is Call.Ok -> r.value.mapNotNull { it.toModel() }
-            else -> return null
+            Call.Offline -> return NewsSync.Offline
+            else -> return NewsSync.Failed
         }
         val known = dao.ids().toSet()
         dao.replaceAll(remote.map { it.toEntity() })
-        return remote.filter { it.id !in known }
+        return NewsSync.Done(remote.filter { it.id !in known })
     }
 
     override suspend fun markRead(id: Int) = dao.markRead(id)

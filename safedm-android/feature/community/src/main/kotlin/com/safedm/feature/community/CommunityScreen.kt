@@ -58,7 +58,7 @@ internal fun CommunityScreen(state: CommunityUiState, refreshing: Boolean, onBac
                     StatusScreen(
                         SafeDmIcons.Wifi,
                         stringResource(if (state == CommunityUiState.Offline) R.string.community_offline_title else R.string.community_failed_title),
-                        stringResource(R.string.community_offline_body),
+                        stringResource(if (state is CommunityUiState.Failed) R.string.community_failed_body else R.string.community_offline_body),
                     ) {
                         SafeDmButton(stringResource(R.string.community_retry), onRefresh, variant = ButtonVariant.Ink, loading = refreshing)
                     }

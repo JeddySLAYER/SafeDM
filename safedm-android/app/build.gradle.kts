@@ -21,7 +21,7 @@ android {
         // Même identifiant que l'app React Native : la V2 se met à jour par-dessus.
         applicationId = "com.safedmmobile"
         // L'app RN est en 1.1.5 (versionCode 10105) : la V2 repart au-dessus.
-        versionCode = 20001
+        versionCode = 20002
         versionName = "2.0.0"
     }
 
@@ -57,7 +57,7 @@ android {
             initWith(getByName("release"))
             matchingFallbacks += "release"
             applicationIdSuffix = ".dev"
-            versionNameSuffix = "-test"
+            versionNameSuffix = "-test.2"
             signingConfig = signingConfigs.getByName("debug")
         }
     }
@@ -76,6 +76,7 @@ android {
     }
 
     buildFeatures { buildConfig = true }
+    testOptions.unitTests.isIncludeAndroidResources = true
 
     // Push (Firebase Cloud Messaging) : local.properties, puis propriété Gradle, puis variable d'environnement.
     // Tous vides = push désactivé, l'app relève alors les actualités toutes les 6 h (voir README).
@@ -125,4 +126,5 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
 }

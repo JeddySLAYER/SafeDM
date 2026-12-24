@@ -15,6 +15,7 @@
     <string name="community_offline_title">Pas de connexion</string>
     <string name="community_failed_title">Tendances indisponibles</string>
     <string name="community_offline_body">Les tendances viennent du serveur SafeDM. Réessayez une fois connecté.</string>
+    <string name="community_failed_body">Le problème vient du serveur SafeDM, pas de votre connexion. Réessayez plus tard.</string>
     <string name="community_retry">Réessayer</string>
     <string name="community_privacy">Seules des tendances sont affichées. Aucun message ni numéro n’est jamais montré.</string>
 </resources>

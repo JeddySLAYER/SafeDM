@@ -11,6 +11,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.safedm.core.domain.NewsRepository
+import com.safedm.core.domain.NewsSync
 import com.safedm.core.domain.UserPreferencesRepository
 import com.safedm.core.notifications.NewsNotifier
 import dagger.assisted.Assisted
@@ -32,7 +33,7 @@ class NewsSyncWorker @AssistedInject constructor(
     private val notifier: NewsNotifier,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val fresh = news.refresh() ?: return if (runAttemptCount < 3) Result.retry() else Result.success()
+        val fresh = (news.refresh() as? NewsSync.Done)?.fresh ?: return if (runAttemptCount < 3) Result.retry() else Result.success()
         val p = prefs.preferences.first()
         // Après une installation, tout est « nouveau » : on ne notifie que ce qui est récent, pas l'historique.
         val recent = fresh.filter { it.publishedAtEpochMillis > System.currentTimeMillis() - RECENT_MS }

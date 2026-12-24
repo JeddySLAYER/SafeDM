@@ -35,15 +35,15 @@ import com.safedm.core.ui.relativeTime
 @Composable
 internal fun NewsRoute(onBack: () -> Unit, onOpen: (Int) -> Unit, viewModel: NewsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val offline by viewModel.offline.collectAsStateWithLifecycle()
+    val problem by viewModel.problem.collectAsStateWithLifecycle()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
-    NewsScreen(state, offline, refreshing, onBack, onOpen, viewModel::refresh)
+    NewsScreen(state, problem, refreshing, onBack, onOpen, viewModel::refresh)
 }
 
 @Composable
 internal fun NewsScreen(
     state: NewsUiState,
-    offline: Boolean,
+    problem: NewsProblem?,
     refreshing: Boolean,
     onBack: () -> Unit,
     onOpen: (Int) -> Unit,
@@ -53,13 +53,13 @@ internal fun NewsScreen(
     Column(Modifier.fillMaxSize().background(c.background)) {
         SafeDmTopBar(stringResource(R.string.news_bar), Modifier.statusBarsPadding(), onNavigate = onBack)
         PullToRefreshBox(refreshing, onRetry, Modifier.weight(1f)) {
-            NewsBody(state, offline, refreshing, onOpen, onRetry)
+            NewsBody(state, problem, refreshing, onOpen, onRetry)
         }
     }
 }
 
 @Composable
-private fun NewsBody(state: NewsUiState, offline: Boolean, refreshing: Boolean, onOpen: (Int) -> Unit, onRetry: () -> Unit) {
+private fun NewsBody(state: NewsUiState, problem: NewsProblem?, refreshing: Boolean, onOpen: (Int) -> Unit, onRetry: () -> Unit) {
     val c = SafeDmTheme.colors
     Column(Modifier.fillMaxSize()) {
         if (!state.loading && state.items.isEmpty()) {
@@ -67,10 +67,10 @@ private fun NewsBody(state: NewsUiState, offline: Boolean, refreshing: Boolean, 
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 StatusScreen(
                     SafeDmIcons.Bell,
-                    stringResource(if (offline) R.string.news_empty_offline_title else R.string.news_empty_title),
-                    stringResource(if (offline) R.string.news_empty_offline_body else R.string.news_empty_body),
+                    stringResource(when (problem) { NewsProblem.OFFLINE -> R.string.news_empty_offline_title; NewsProblem.SERVER -> R.string.news_empty_failed_title; null -> R.string.news_empty_title }),
+                    stringResource(when (problem) { NewsProblem.OFFLINE -> R.string.news_empty_offline_body; NewsProblem.SERVER -> R.string.news_empty_failed_body; null -> R.string.news_empty_body }),
                 ) {
-                    if (offline) SafeDmButton(stringResource(R.string.news_retry), onRetry, variant = ButtonVariant.Ink, loading = refreshing)
+                    if (problem != null) SafeDmButton(stringResource(R.string.news_retry), onRetry, variant = ButtonVariant.Ink, loading = refreshing)
                 }
             }
             return@Column
@@ -83,7 +83,10 @@ private fun NewsBody(state: NewsUiState, offline: Boolean, refreshing: Boolean, 
         ) {
             DisplayTitle(stringResource(R.string.news_title), style = SafeDmTheme.type.headline)
             Text(stringResource(R.string.news_intro), style = SafeDmTheme.type.bodySmall, color = c.textBody)
-            if (offline) InfoNote(stringResource(R.string.news_offline_note), icon = SafeDmIcons.Wifi)
+            if (problem != null) {
+                val offline = problem == NewsProblem.OFFLINE
+                InfoNote(stringResource(if (offline) R.string.news_offline_note else R.string.news_failed_note), icon = if (offline) SafeDmIcons.Wifi else SafeDmIcons.Info)
+            }
             Column {
                 state.items.forEachIndexed { i, b ->
                     RuleRow(
@@ -137,4 +140,4 @@ internal val PreviewBulletins = listOf(
 
 @Preview(widthDp = 390, heightDp = 844)
 @Composable
-private fun NewsPreview() = SafeDmTheme { NewsScreen(NewsUiState(false, PreviewBulletins), false, false, {}, {}, {}) }
+private fun NewsPreview() = SafeDmTheme { NewsScreen(NewsUiState(false, PreviewBulletins), null, false, {}, {}, {}) }

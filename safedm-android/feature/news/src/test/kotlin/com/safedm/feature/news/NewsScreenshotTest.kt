@@ -34,7 +34,7 @@ class NewsScreenshotTest {
 
     @Composable
     private fun Screen() {
-        NewsScreen(NewsUiState(false, PreviewBulletins.map { it.copy(publishedAtEpochMillis = 0) }), false, false, {}, {}, {})
+        NewsScreen(NewsUiState(false, PreviewBulletins.map { it.copy(publishedAtEpochMillis = 0) }), null, false, {}, {}, {})
     }
 
     @Test fun normal() = snap("news") { Screen() }

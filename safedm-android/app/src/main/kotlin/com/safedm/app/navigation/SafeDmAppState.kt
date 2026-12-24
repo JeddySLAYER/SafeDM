@@ -45,6 +45,14 @@ class SafeDmAppState(val navController: NavHostController) {
             restoreState = true
         }
     }
+
+    /**
+     * Fin d'un parcours (signalement envoyé) : retour à l'Accueil sans garder la pile de l'onglet quitté.
+     * Avec [navigateTo], l'onglet rouvrirait à chaque fois sur l'écran de fin, sans la barre du bas.
+     */
+    fun goHome() {
+        if (!navController.popBackStack<HomeRoute>(inclusive = false)) navigateTo(TopLevelDestination.HOME)
+    }
 }
 
 @Composable
