@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="verify_sheet_label">Vérifier un contenu</string>
+    <string name="verify_title">Que voulez-vous vérifier ?</string>
+    <string name="verify_field_label">Message ou lien</string>
+    <string name="verify_field_placeholder">Collez le message reçu</string>
+    <plurals name="verify_links_found">
+        <item quantity="one">%d lien trouvé</item>
+        <item quantity="other">%d liens trouvés</item>
+    </plurals>
+    <string name="verify_paste">Coller</string>
+    <string name="verify_action">Vérifier</string>
+    <string name="verify_scan_qr">Scanner un QR</string>
+    <string name="verify_file">Un fichier</string>
+    <string name="verify_local_note">Vérifié sur votre téléphone, rien n’est envoyé</string>
+
+    <string name="analyzing_cancel">Annuler</string>
+    <string name="analyzing_title">Vérification…</string>
+    <string name="analyzing_step_reading">Lecture du message</string>
+    <string name="analyzing_step_traps">Recherche de pièges connus</string>
+    <string name="analyzing_step_link">Vérification du lien</string>
+    <string name="analyzing_step_conclusion">Conclusion</string>
+    <string name="analyzing_local">Tout se passe sur votre téléphone</string>
+
+    <string name="error_bar_title">Vérification</string>
+    <string name="error_title">La vérification n’a pas abouti.</string>
+    <string name="error_empty">Le texte collé est vide ou illisible (par exemple une image). Collez le message lui-même, pas une capture d’écran.</string>
+    <string name="error_network">Le lien n’a pas pu être vérifié sans connexion. L’analyse du texte, elle, est faite sur votre téléphone.</string>
+    <string name="error_internal">Un problème interne a interrompu la vérification. Vos données n’ont pas quitté le téléphone.</string>
+    <string name="error_reflex_title">En attendant, gardez ce réflexe</string>
+    <string name="error_reflex_text">Ne payez rien et ne donnez aucun code tant que vous n’êtes pas sûr de l’expéditeur.</string>
+    <string name="error_retry">Réessayer</string>
+    <string name="error_report">Signaler un problème</string>
+
+    <string name="qr_close">Fermer</string>
+    <string name="qr_flash">Allumer la lampe</string>
+    <string name="qr_flash_off">Éteindre la lampe</string>
+    <string name="qr_title_image">Choisissez une image.</string>
+    <string name="qr_camera_needed">SafeDM a besoin de la caméra pour lire le QR code. L’image reste sur votre téléphone.</string>
+    <string name="qr_camera_blocked">L’accès à la caméra est refusé. Autorisez-le dans les réglages, ou choisissez une image.</string>
+    <string name="qr_no_camera">Ce téléphone n’a pas de caméra utilisable. Choisissez une image qui contient le QR code.</string>
+    <string name="qr_allow_camera">Autoriser la caméra</string>
+    <string name="qr_open_settings">Ouvrir les réglages</string>
+    <string name="qr_image_none">Aucun QR code lisible dans cette image. Essayez une image plus nette.</string>
+    <string name="qr_title">Visez le QR code.</string>
+    <string name="qr_body">Le contenu est vérifié avant d’être ouvert. Vous pouvez aussi choisir une capture d’écran reçue par message.</string>
+    <string name="qr_gallery">Choisir une image de la galerie</string>
+</resources>

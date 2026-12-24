@@ -1,5 +1,3 @@
-import { DEFAULT_API_BASE } from "./config.js";
-
 /**
  * Convertit une base d'API en motif d'origine Chrome.
  * `https://api.exemple.fr/api/v1` -> `https://api.exemple.fr/*`
@@ -53,11 +51,4 @@ export async function isOriginAllowed(baseUrl) {
   } catch {
     return false;
   }
-}
-
-/**
- * Base d'API reellement utilisee : celle enregistree, sinon celle par defaut.
- */
-export async function resolveConfiguredBase(storedBase) {
-  return (storedBase || DEFAULT_API_BASE).trim().replace(/\/+$/, "");
 }

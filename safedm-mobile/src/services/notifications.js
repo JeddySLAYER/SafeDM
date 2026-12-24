@@ -215,12 +215,18 @@ export async function notify(type, { title, body, data } = {}) {
     if (!prefs[type]) return false;
     if (!(await areNotificationsEnabled())) return false;
     await ensureNotificationChannels();
+    let finalBody = body || "";
+    if (data?.isOtp && type === NOTIFICATION_TYPES.THREAT_DETECTED) {
+      finalBody = finalBody
+        ? `${finalBody} — Ne donnez ce code à personne, même à un agent de l’opérateur.`
+        : "Ne donnez ce code à personne, même à un agent de l’opérateur.";
+    }
     const payload = JSON.stringify({ type, ...(data || {}) });
     await notifier.postNotification({
       notificationId: notificationIdFor(data?.id || `${type}:${data?.id || "default"}`),
       channel: spec.channel,
       title: title || "SafeDM",
-      body: body || "",
+      body: finalBody,
       data: payload,
     });
     return true;

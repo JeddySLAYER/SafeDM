@@ -143,9 +143,16 @@ module.exports = {
     plugins: [
       ...(isProduction ? [] : ["expo-dev-client"]),
       "expo-asset",
+      "expo-document-picker",
       "expo-font",
       "expo-secure-store",
       "expo-splash-screen",
+      [
+        "expo-camera",
+        {
+          cameraPermission: "SafeDM utilise la caméra pour scanner un QR code avant de l'ouvrir.",
+        },
+      ],
       "react-native-fast-tflite",
       [
         "expo-build-properties",

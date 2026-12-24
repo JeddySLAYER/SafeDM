@@ -28,7 +28,12 @@ import PermissionsScreen from "../screens/PermissionsScreen";
 import PoliciesScreen from "../screens/PoliciesScreen";
 import RegisterScreen from "../screens/RegisterScreen";
 import ReportsScreen from "../screens/ReportsScreen";
+import SecurityCenterScreen from "../screens/SecurityCenterScreen";
 import SettingsScreen from "../screens/SettingsScreen";
+import UrlAnalysisScreen from "../screens/UrlAnalysisScreen";
+import QrScannerScreen from "../screens/QrScannerScreen";
+import FileAnalysisScreen from "../screens/FileAnalysisScreen";
+import DnsProtectionScreen from "../screens/DnsProtectionScreen";
 import { colors } from "../theme/tokens";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -44,6 +49,7 @@ function Tabs() {
         headerShown: false,
         tabBarActiveTintColor: colors.bluePrimary,
         tabBarInactiveTintColor: colors.textSecondary,
+        tabBarHideOnKeyboard: true,
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.borderSubtle,
@@ -144,6 +150,11 @@ export default function AppStack() {
       <Stack.Screen name="Diagnostics" component={DiagnosticsScreen} />
       <Stack.Screen name="ModelDiagnostics" component={ModelDiagnosticsScreen} />
       <Stack.Screen name="NotificationsSettings" component={NotificationsSettingsScreen} />
+      <Stack.Screen name="SecurityCenter" component={SecurityCenterScreen} />
+      <Stack.Screen name="UrlAnalysis" component={UrlAnalysisScreen} />
+      <Stack.Screen name="QrScanner" component={QrScannerScreen} />
+      <Stack.Screen name="FileAnalysis" component={FileAnalysisScreen} />
+      <Stack.Screen name="DnsProtection" component={DnsProtectionScreen} />
       <Stack.Screen name="ManualAnalysis" component={ManualAnalysisScreen} />
       <Stack.Screen name="DirectReport" component={DirectReportScreen} />
       <Stack.Screen name="AnalysisResult" component={AnalysisResultScreen} />

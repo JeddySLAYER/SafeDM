@@ -33,6 +33,7 @@ import {
 import { getHideSensitivePreview } from "../utils/storage";
 import { getDailyTip } from "../content/guideContent";
 import { colors, radii, shadow } from "../theme/tokens";
+import { getWeeklyDigest, shouldShowWeeklyDigest, markWeeklyDigestSeen } from "../services/weeklyDigest";
 
 const MAX = 1000;
 const MIN_ANALYZE = 8;
@@ -64,6 +65,8 @@ export default function HomeScreen({ navigation }) {
   const [hidePreview, setHidePreview] = useState(false);
   const [appsOpen, setAppsOpen] = useState(false);
   const [tip] = useState(() => getDailyTip());
+  const [weeklyDigest, setWeeklyDigest] = useState(null);
+  const [showWeekly, setShowWeekly] = useState(false);
 
   const refreshAlerts = useCallback(async () => {
     const items = await listAlerts();
@@ -74,9 +77,6 @@ export default function HomeScreen({ navigation }) {
     useCallback(() => {
       let active = true;
       (async () => {
-        // L'etat local d'abord : l'accueil s'affiche sans attendre le reseau.
-        // Le serveur ne sert qu'a resynchroniser la liste des applications
-        // surveillees, et son absence ne doit pas retarder le premier ecran.
         const [packages, enabled, hide] = await Promise.all([
           getEnabledPackageNames(),
           isNotificationAccessEnabled(),
@@ -88,6 +88,21 @@ export default function HomeScreen({ navigation }) {
         setAccessChecked(true);
         setHidePreview(hide);
         await refreshAlerts();
+
+        try {
+          const digest = await getWeeklyDigest();
+          if (!active) return;
+          if (digest && digest.total > 0) {
+            setWeeklyDigest(digest);
+            const show = await shouldShowWeeklyDigest();
+            if (active && show) {
+              setShowWeekly(true);
+              await markWeeklyDigestSeen();
+            }
+          }
+        } catch {
+          /* ignore */
+        }
 
         try {
           const prefs = await usersApi.getMonitoring();
@@ -198,9 +213,6 @@ export default function HomeScreen({ navigation }) {
         ]}
       >
         <View style={styles.heroHeader}>
-          <View style={styles.heroIconWrap}>
-            <IconBadge name="shield" size={48} />
-          </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.heroTitle}>
               {accessOn ? "Protection active" : "Protection en configuration"}
@@ -209,22 +221,6 @@ export default function HomeScreen({ navigation }) {
               {enabledApps.length === 0
                 ? "Sélectionnez les apps à surveiller"
                 : "Analyse locale prioritaire, contenu non envoyé par défaut"}
-            </Text>
-          </View>
-          <View
-            style={[
-              styles.statusPill,
-              { backgroundColor: accessOn ? colors.successSoft : colors.slate100 },
-            ]}
-          >
-            <View
-              style={[
-                styles.statusDot,
-                { backgroundColor: accessOn ? colors.success : colors.textMuted },
-              ]}
-            />
-            <Text style={[styles.statusPillText, { color: accessOn ? colors.successText : colors.textTertiary }]}>
-              {accessOn ? "Actif" : "À configurer"}
             </Text>
           </View>
         </View>
@@ -245,9 +241,10 @@ export default function HomeScreen({ navigation }) {
               ) : null}
             </View>
           ) : null}
+          <Text style={styles.protectionMeta}>
+            {accessOn ? "Surveillance active sur cet appareil" : "Surveillance à configurer"}
+          </Text>
         </View>
-      </View>
-
       <Modal
         visible={appsOpen}
         transparent
@@ -361,6 +358,42 @@ export default function HomeScreen({ navigation }) {
         </Pressable>
       </View>
 
+      <Pressable
+        style={styles.securityEntry}
+        onPress={() => navigation.navigate("SecurityCenter")}
+        accessibilityRole="button"
+      >
+        <View style={styles.securityEntryIcon}>
+          <IconBadge name="shield" size={40} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.securityEntryTitle}>Centre de sécurité</Text>
+          <Text style={styles.securityEntryBody}>Scanner, analyser un lien, un fichier ou un APK</Text>
+        </View>
+        <IconGlyph name="chevron" color={colors.indigo600} size={20} />
+      </Pressable>
+
+      {showWeekly && weeklyDigest && weeklyDigest.total > 0 ? (
+        <View style={styles.weeklyCard}>
+          <View style={styles.weeklyHeader}>
+            <View style={styles.weeklyIcon}>
+              <IconGlyph name="shield" color={colors.indigo600} size={18} />
+            </View>
+            <Text style={styles.weeklyTitle}>Bilan hebdomadaire</Text>
+            <Pressable onPress={() => setShowWeekly(false)} hitSlop={10}>
+              <IconGlyph name="close" color={colors.textMuted} size={18} />
+            </Pressable>
+          </View>
+          <Text style={styles.weeklyBody}>
+            Cette semaine : {weeklyDigest.total} message{weeklyDigest.total > 1 ? "s" : ""} à risque
+            {weeklyDigest.high > 0 ? `, dont ${weeklyDigest.high} à risque élevé` : ""}.
+            {weeklyDigest.topScenario && weeklyDigest.topScenario !== "unknown"
+              ? ` Le scénario le plus fréquent était lié à ce type de menace.`
+              : ""}
+          </Text>
+        </View>
+      ) : null}
+
       <Text style={styles.sectionTitle}>Accès rapide</Text>
       <View style={styles.quickRow}>
         <QuickCard
@@ -455,6 +488,43 @@ export default function HomeScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  heroCard: {
+    borderRadius: radii["2xl"],
+    padding: 18,
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+  },
+  heroOn: {
+    backgroundColor: colors.blueSoft,
+    borderColor: colors.blue200,
+  },
+  heroOff: {
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+  },
+  heroHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  heroTitle: {
+    color: colors.textPrimary,
+    fontSize: 18,
+    fontWeight: "800",
+    letterSpacing: -0.2,
+  },
+  heroSub: {
+    color: colors.textSecondary,
+    fontSize: 13,
+    lineHeight: 19,
+    marginTop: 4,
+  },
+  protectionMeta: {
+    color: colors.blue800,
+    fontSize: 12,
+    fontWeight: "700",
+    marginTop: 12,
+  },
   topBar: {
     flexDirection: "row",
     alignItems: "center",
@@ -587,6 +657,37 @@ const styles = StyleSheet.create({
   },
   counter: { fontSize: 12, color: colors.textMuted },
   captureError: { color: colors.danger, marginTop: 10, fontSize: 13 },
+  securityEntry: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+    borderRadius: radii.xl,
+    padding: 14,
+    marginBottom: 22,
+    ...shadow.soft,
+  },
+  securityEntryIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: radii.xl,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.indigo50,
+  },
+  securityEntryTitle: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: colors.textPrimary,
+  },
+  securityEntryBody: {
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.textTertiary,
+    marginTop: 3,
+  },
   expandLink: { alignItems: "center", marginTop: 12 },
   sectionHeader: {
     flexDirection: "row",
@@ -723,5 +824,38 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: colors.textPrimary,
     textAlign: "center",
+  },
+  weeklyCard: {
+    backgroundColor: colors.indigo50,
+    borderRadius: radii.xl,
+    padding: 14,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: colors.indigo100,
+  },
+  weeklyHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 6,
+  },
+  weeklyIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: radii.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.white,
+  },
+  weeklyTitle: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: "800",
+    color: colors.textPrimary,
+  },
+  weeklyBody: {
+    fontSize: 13,
+    color: colors.textTertiary,
+    lineHeight: 19,
   },
 });

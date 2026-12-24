@@ -5,6 +5,7 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from app.api.v1 import api_router
+from app.api.v2 import api_router as api_v2_router
 from app.core.config import get_settings
 from app.core.logging_setup import configure_logging
 
@@ -44,6 +45,9 @@ app.add_middleware(
 )
 
 app.include_router(api_router, prefix=settings.api_v1_prefix)
+# Keep V1 stable while exposing the same contracts under the new versioned
+# prefix; new V2-only behavior can be added without changing old clients.
+app.include_router(api_v2_router, prefix=settings.api_v2_prefix)
 
 
 @app.get("/")

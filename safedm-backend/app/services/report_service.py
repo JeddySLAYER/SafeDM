@@ -95,6 +95,8 @@ class ReportService:
         existing = self.reports.get_by_user_threat(user.id, threat.id)
         if existing and existing.status == ReportStatus.ACTIVE:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Vous avez déjà signalé cette menace")
+        if payload.category and payload.category != "UNKNOWN" and threat.category is None:
+            threat.category = payload.category
         report = (
             self.reports.reactivate(existing, payload.source)
             if existing and existing.status == ReportStatus.WITHDRAWN

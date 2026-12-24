@@ -244,6 +244,24 @@ class AdminFalsePositiveRequest(BaseModel):
     value: bool = True
 
 
+class SecurityOfficialAppRequest(BaseModel):
+    package_name: str = Field(min_length=3, max_length=255)
+    name: str = Field(min_length=1, max_length=128)
+    certificate_sha256: str = Field(min_length=64, max_length=64)
+
+
+class SecurityFileHashRequest(BaseModel):
+    sha256: str = Field(min_length=64, max_length=64)
+    label: str = Field(min_length=1, max_length=128)
+    file_type: Optional[str] = Field(default=None, max_length=32)
+
+
+class SecurityRulesPublishRequest(BaseModel):
+    version: str = Field(min_length=1, max_length=128)
+    rollout_percentage: int = Field(default=0, ge=0, le=100)
+    rollout_stage: str = Field(default="canary", min_length=1, max_length=32)
+
+
 class AdminAggregationRunResponse(BaseModel):
     id: int
     status: str

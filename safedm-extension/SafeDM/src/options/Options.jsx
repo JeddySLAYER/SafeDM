@@ -1,170 +1,91 @@
 import { useEffect, useState } from "react";
+import { parseApiBase } from "../shared/api.js";
 import { DEFAULT_API_BASE } from "../shared/config.js";
 import { ensureOriginAllowed } from "../shared/permissions.js";
-import {
-  clearSession,
-  getApiBase,
-  getUsername,
-  setApiBase,
-} from "../shared/storage.js";
-
-function isAllowedApi(value) {
-  let parsed;
-  try {
-    parsed = new URL(value.trim().replace(/\/+$/, ""));
-  } catch {
-    return false;
-  }
-  const local = ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
-  return parsed.protocol === "https:" || local;
-}
+import { clearAll, getApiBase, setApiBase } from "../shared/storage.js";
 
 export default function Options() {
-  const [apiBase, setApiBaseValue] = useState(DEFAULT_API_BASE);
-  const [username, setUsername] = useState("");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [checking, setChecking] = useState(false);
-  const [connection, setConnection] = useState("");
+  const [apiBase, setValue] = useState(DEFAULT_API_BASE);
+  const [notice, setNotice] = useState(null); // { tone: "success" | "failure", text }
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    Promise.all([getApiBase(), getUsername()]).then(([base, name]) => {
-      setApiBaseValue(base || DEFAULT_API_BASE);
-      setUsername(name || "");
-    });
+    getApiBase().then((base) => setValue(base || DEFAULT_API_BASE));
   }, []);
 
   async function save(event) {
     event.preventDefault();
-    const value = apiBase.trim().replace(/\/+$/, "");
-    setMessage("");
-    setError("");
-    if (!isAllowedApi(value)) {
-      setError("Utilisez une URL HTTPS, ou localhost/127.0.0.1 pour le développement.");
-      return;
-    }
-    setSaving(true);
+    const base = parseApiBase(apiBase);
+    if (!base) return setNotice({ tone: "failure", text: "Utilisez une adresse HTTPS, ou localhost pour le développement." });
+    setBusy(true);
     try {
-      if (value !== DEFAULT_API_BASE) {
-        // Chrome bloque les requetes vers un hote non declare : il faut la
-        // permission avant d'enregistrer, sinon l'analyse echoue sans motif.
-        const granted = await ensureOriginAllowed(value);
-        if (!granted) {
-          setError(
-            "Chrome n’a pas autorisé cette adresse. Autorisez l’accès à l’hôte dans la demande de permission, puis réessayez.",
-          );
-          return;
-        }
+      // Chrome bloque les requêtes vers un hôte non déclaré : la permission se demande ici, sur un clic.
+      if (base !== DEFAULT_API_BASE && !(await ensureOriginAllowed(base))) {
+        return setNotice({ tone: "failure", text: "Chrome n’a pas autorisé ce serveur. Acceptez la demande de permission, puis réessayez." });
       }
-      await setApiBase(value === DEFAULT_API_BASE ? "" : value);
-      setMessage("Paramètres enregistrés.");
-    } catch {
-      setError("Impossible d’enregistrer les paramètres.");
+      await setApiBase(base === DEFAULT_API_BASE ? "" : base);
+      setNotice({ tone: "success", text: "Paramètres enregistrés." });
     } finally {
-      setSaving(false);
+      setBusy(false);
     }
   }
 
-  async function resetApi() {
-    setApiBaseValue(DEFAULT_API_BASE);
+  async function test() {
+    const base = parseApiBase(apiBase);
+    if (!base) return setNotice({ tone: "failure", text: "Adresse invalide." });
+    setBusy(true);
+    try {
+      if (!(await ensureOriginAllowed(base))) return setNotice({ tone: "failure", text: "Chrome n’a pas autorisé ce serveur : test impossible." });
+      const response = await fetch(`${base}/health`, { signal: AbortSignal.timeout(8000) });
+      setNotice(response.ok ? { tone: "success", text: "Serveur joignable." } : { tone: "failure", text: "Le serveur répond mais signale un problème." });
+    } catch {
+      setNotice({ tone: "failure", text: "Serveur inaccessible ou délai dépassé." });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function reset() {
+    setValue(DEFAULT_API_BASE);
     await setApiBase("");
-    setMessage("API officielle restaurée.");
-    setError("");
+    setNotice({ tone: "success", text: "Serveur officiel restauré." });
   }
 
-  async function disconnect() {
-    await clearSession();
-    setUsername("");
-    setMessage("Session locale effacée.");
-  }
-
-  async function checkConnection() {
-    const value = apiBase.trim().replace(/\/+$/, "");
-    setConnection("");
-    setError("");
-    if (!isAllowedApi(value)) {
-      setError("Enregistrez d’abord une URL HTTPS ou une adresse locale valide.");
-      return;
-    }
-    setChecking(true);
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000);
-    try {
-      const granted = await ensureOriginAllowed(value);
-      if (!granted) {
-        setConnection("Chrome n’a pas autorisé cet hôte : le test est impossible.");
-        return;
-      }
-      const response = await fetch(`${value}/health`, { signal: controller.signal });
-      if (!response.ok) throw new Error("health check failed");
-      setConnection("API joignable.");
-    } catch {
-      setConnection("API inaccessible ou délai dépassé.");
-    } finally {
-      clearTimeout(timeout);
-      setChecking(false);
-    }
+  async function wipe() {
+    await clearAll();
+    setValue(DEFAULT_API_BASE);
+    setNotice({ tone: "success", text: "Données de l’extension effacées." });
   }
 
   return (
-    <main className="options-page">
-      <header className="options-header">
-        <div>
-          <p className="options-eyebrow">SafeDM</p>
-          <h1>Paramètres de l’extension</h1>
-          <p className="options-muted">
-            Réglez ici la connexion à l’API d’analyse.
-          </p>
-        </div>
+    <main>
+      <header className="options-hero">
+        <h1>Paramètres de SafeDM</h1>
+        <p>L’extension vérifie les liens, sans compte et sans rien enregistrer.</p>
       </header>
 
       <section className="options-card">
-        <h2>Serveur d’analyse</h2>
-        <p className="options-muted">
-          Les analyses lancées depuis la fenêtre SafeDM ou le menu contextuel partent
-          vers cette API. SafeDM n’enregistre pas le texte.
-        </p>
-        <form onSubmit={save}>
-          <label className="options-label" htmlFor="api-base">Adresse de l’API</label>
-          <input
-            id="api-base"
-            className="options-input"
-            value={apiBase}
-            onChange={(event) => setApiBaseValue(event.target.value)}
-            spellCheck="false"
-            required
-          />
-          <p className="options-help">
-            HTTPS obligatoire à distance. HTTP est accepté uniquement pour localhost et 127.0.0.1.
-          </p>
-          <div className="options-actions">
-            <button className="options-button primary" type="submit" disabled={saving}>
-              {saving ? "Enregistrement…" : "Enregistrer"}
-            </button>
-            <button className="options-button" type="button" onClick={resetApi}>
-              Restaurer l’API officielle
-            </button>
-            <button className="options-button" type="button" onClick={checkConnection} disabled={checking}>
-              {checking ? "Vérification…" : "Tester la connexion"}
-            </button>
+        <h2>Serveur de vérification</h2>
+        <p className="muted">Quand vous vérifiez un lien, son adresse est envoyée à ce serveur pour être comparée à plusieurs sources. Votre navigation n’est jamais transmise.</p>
+        <form onSubmit={save} className="field">
+          <label htmlFor="api">Adresse du serveur</label>
+          <input id="api" value={apiBase} onChange={(e) => setValue(e.target.value)} spellCheck="false" required />
+          <span className="hint">HTTPS obligatoire à distance ; HTTP seulement pour localhost.</span>
+          <div className="actions">
+            <button className="btn primary" type="submit" disabled={busy}>Enregistrer</button>
+            <button className="btn" type="button" onClick={test} disabled={busy}>Tester</button>
+            <button className="btn" type="button" onClick={reset} disabled={busy}>Serveur officiel</button>
           </div>
-          {connection ? <p className="options-help" role="status">{connection}</p> : null}
         </form>
       </section>
 
       <section className="options-card">
-        <h2>Session</h2>
-        <p className="options-muted">
-          {username ? `Compte actuellement mémorisé : ${username}` : "Aucun compte mémorisé."}
-        </p>
-        <button className="options-button danger" type="button" onClick={disconnect}>
-          Effacer la session locale
-        </button>
+        <h2>Données locales</h2>
+        <p className="muted">L’extension ne garde que l’adresse du serveur choisie ci-dessus.</p>
+        <div className="actions"><button className="btn danger" type="button" onClick={wipe}>Tout effacer</button></div>
       </section>
 
-      {message ? <p className="options-status success" role="status">{message}</p> : null}
-      {error ? <p className="options-status failure" role="alert">{error}</p> : null}
+      {notice ? <p className={`status ${notice.tone}`} role={notice.tone === "failure" ? "alert" : "status"}>{notice.text}</p> : null}
     </main>
   );
 }

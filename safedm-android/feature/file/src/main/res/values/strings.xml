@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_close">Fermer</string>
+    <string name="file_analysing">Analyse du fichier…</string>
+    <string name="file_title_safe">Rien de suspect dans ce fichier.</string>
+    <string name="file_title_unsure">Quelques indices à vérifier.</string>
+    <string name="file_title_danger">Ce fichier n’est pas sûr.</string>
+    <string name="file_about">Le fichier</string>
+    <string name="file_name">Nom</string>
+    <string name="file_type">Type réel</string>
+    <string name="file_size">Taille</string>
+    <string name="file_fingerprint">Empreinte</string>
+    <string name="file_why">Pourquoi</string>
+    <string name="file_what_to_do">Que faire</string>
+    <string name="file_online_idle">SafeDM peut chercher cette empreinte auprès de plusieurs sources de sécurité. Seule l’empreinte est envoyée : ni le fichier, ni son nom.</string>
+    <string name="file_done">Terminé</string>
+    <string name="file_dont_open">Ne pas l’ouvrir</string>
+    <string name="file_unreadable_title">Impossible de lire ce fichier.</string>
+    <string name="file_unreadable_body">Le fichier n’est plus accessible. Choisissez-le à nouveau.</string>
+    <string name="file_toolarge_title">Ce fichier est trop volumineux.</string>
+    <string name="file_toolarge_body">SafeDM analyse les fichiers jusqu’à 1 Go.</string>
+    <string name="file_size_kb">%1$d Ko</string>
+    <string name="file_size_mb">%1$.1f Mo</string>
+</resources>

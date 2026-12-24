@@ -75,7 +75,8 @@ function formatDetail(detail) {
 }
 
 const STATUS_MESSAGE = {
-  401: "Session expirée. Reconnectez-vous.",  403: "Accès refusé pour cette action.",
+  401: "Session expirée. Reconnectez-vous.",
+  403: "Accès refusé pour cette action.",
   404: "Élément introuvable — il a peut-être été supprimé.",
 };
 
@@ -123,11 +124,6 @@ export async function apiRequest(
     // Aide à distinguer latence réseau/DB vs UI
     console.debug(`[api] ${method} ${path} → ${res.status} in ${ms}ms`);
   }
-  // Expose last latency for optional UI (stats)
-  if (typeof window !== "undefined") {
-    window.__safedmLastApiMs = ms;
-  }
-
   if (res.status === 204) return null;
 
   const text = await res.text();
@@ -148,4 +144,24 @@ export async function apiRequest(
     throw new ApiError(apiErrorMessage(res.status, detail, path), res.status, detail);
   }
   return data;
+}
+
+/** Télécharge un fichier protégé : un simple lien n'enverrait pas le jeton. */
+export async function apiDownload(path, filename) {
+  let res;
+  try {
+    res = await fetch(`${resolveApiBase()}${path}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+  } catch (error) {
+    throw new ApiError(apiErrorMessage(0, ""), 0, error?.message);
+  }
+  if (!res.ok) {
+    if (res.status === 401) clearSession();
+    throw new ApiError(apiErrorMessage(res.status, "Téléchargement impossible.", path), res.status);
+  }
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
 }

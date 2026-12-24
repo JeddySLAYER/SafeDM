@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     app_env: str = "development"
     debug: bool = True
     api_v1_prefix: str = "/api/v1"
+    # V2 starts as a compatibility surface; individual domains can diverge
+    # without forcing a breaking migration for existing mobile clients.
+    api_v2_prefix: str = "/api/v2"
 
     # Pas de defaut : un secret JWT doit venir de l'environnement. Un defaut
     # code en dur finirait en production et signerait des jetons avec une cle
@@ -48,12 +51,28 @@ class Settings(BaseSettings):
     virustotal_api_key: str = ""
     virustotal_base_url: str = "https://www.virustotal.com/api/v3"
     virustotal_timeout_seconds: int = 30
+    # Vérification de lien (couches « réputation » et « page »). Les sources sans clé sont ignorées.
+    safe_browsing_api_key: str = ""
+    urlhaus_auth_key: str = ""
+    openphish_feed_url: str = "https://openphish.com/feed.txt"
+    link_check_cache_seconds: int = 900
+    link_check_page_inspection: bool = True
+
+    # Notifications push (Firebase Cloud Messaging, API HTTP v1). Vide = push désactivé : les actualités
+    # restent relevées par l'app toutes les 6 h. Le compte de service est un JSON encodé en base64,
+    # jamais dans le dépôt. Les messages ne contiennent aucun texte : l'app va chercher l'actualité elle-même.
+    fcm_service_account_json_b64: str = ""
+    fcm_news_topic: str = "news"
     fingerprint_private_key_pem_b64: str = ""
     model_patch_manifest_path: str = "artifacts/weekly/latest.json"
     weekly_aggregation_manifest_path: str = "artifacts/weekly/aggregation/latest.json"
     model_patch_url: str = ""
     model_patch_artifact_sha256: str = ""
     model_patch_signing_key_pem_b64: str = ""
+    # Mises à jour de détection (paquet « intel ») : clé privée ECDSA P-256, PEM en base64.
+    # Jamais dans le dépôt ; seule la clé publique est embarquée dans l'app.
+    intel_signing_key_pem_b64: str = ""
+    intel_dir: str = "artifacts/intel"
     ml_patch_signing_private_key_pem_b64: str = ""
 
     # Firebase Auth (optionnel). Vide = login username/password uniquement.

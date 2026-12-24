@@ -1,4 +1,4 @@
-import { apiRequest, clearSession, setSession } from "./api";
+import { apiDownload, apiRequest, clearSession, setSession } from "./api";
 
 export async function login(username, password) {
   const data = await apiRequest("/auth/login", {
@@ -19,6 +19,30 @@ export function logout() {
 
 export function getStats(options) {
   return apiRequest("/admin/stats", options);
+}
+
+export function getSecurityRules(options) {
+  return apiRequest("/admin/security/rules", options);
+}
+
+export function addSecurityOfficialApp(payload) {
+  return apiRequest("/admin/security/rules/apps", { method: "POST", body: payload });
+}
+
+export function removeSecurityOfficialApp(packageName) {
+  return apiRequest(`/admin/security/rules/apps/${encodeURIComponent(packageName)}`, { method: "DELETE" });
+}
+
+export function addSecurityFileHash(payload) {
+  return apiRequest("/admin/security/rules/hashes", { method: "POST", body: payload });
+}
+
+export function removeSecurityFileHash(sha256) {
+  return apiRequest(`/admin/security/rules/hashes/${encodeURIComponent(sha256)}`, { method: "DELETE" });
+}
+
+export function publishSecurityRules(payload) {
+  return apiRequest("/admin/security/rules/publish", { method: "POST", body: payload });
 }
 
 export function getOperationsOverview(options) {
@@ -178,6 +202,11 @@ export function getMlDataset(id) {
   return apiRequest(`/admin/ml/datasets/${id}`);
 }
 
+/** Une ligne JSON par message : le format lu par `safedm-backend/scripts/train_text_model.py`. */
+export function exportMlDataset(id) {
+  return apiDownload(`/admin/ml/datasets/${id}/export.jsonl`, `dataset-${id}.jsonl`);
+}
+
 export function deleteMlDataset(id) {
   return apiRequest(`/admin/ml/datasets/${id}`, { method: "DELETE" });
 }
@@ -186,8 +215,8 @@ export function createMlDataset(payload) {
   return apiRequest("/admin/ml/datasets", { method: "POST", body: payload });
 }
 
-export function createMlDatasetFromReports(payload) {
-  return apiRequest("/admin/ml/datasets/from-reports", { method: "POST", body: payload });
+export function appendMlDataset(datasetId, items) {
+  return apiRequest(`/admin/ml/datasets/${datasetId}/append`, { method: "POST", body: { items } });
 }
 
 export function listReportTrainingQueue() {
@@ -260,27 +289,6 @@ export function evaluateMlTflite(dataset_id, run_id = null, mobile_features = nu
   });
 }
 
-export function listMlArtifacts(options) {
-  return apiRequest("/admin/ml/artifacts", options);
-}
-
-export function listMlEvaluations(artifactId) {
-  const query = artifactId ? `?artifact_id=${Number(artifactId)}` : "";
-  return apiRequest(`/admin/ml/evaluations${query}`);
-}
-
-export function getMlMetrics(artifactId) {
-  return apiRequest(`/admin/ml/metrics?artifact_id=${Number(artifactId)}`);
-}
-
-export function getMlArtifact(id) {
-  return apiRequest(`/admin/ml/artifacts/${id}`);
-}
-
-export function evaluateMlArtifact(id) {
-  return apiRequest(`/admin/ml/artifacts/${id}/evaluate`, { method: "POST" });
-}
-
 export function reviewMlArtifact(id, status, note = null) {
   return apiRequest(`/admin/ml/artifacts/${id}/review`, {
     method: "PUT",
@@ -293,4 +301,34 @@ export function reviewMlRun(id, status, note = null) {
     method: "PUT",
     body: { status, note },
   });
+}
+
+export function getBulletins(options) {
+  return apiRequest("/admin/bulletins", options);
+}
+
+export function createBulletin(payload) {
+  return apiRequest("/admin/bulletins", { method: "POST", body: payload });
+}
+
+export function updateBulletin(id, payload) {
+  return apiRequest(`/admin/bulletins/${id}`, { method: "PUT", body: payload });
+}
+
+/** `push` : prévenir les téléphones tout de suite (FCM) au lieu d'attendre leur relevé de 6 h. */
+export function publishBulletin(id, { push = false } = {}) {
+  return apiRequest(`/admin/bulletins/${id}/publish${push ? "?push=true" : ""}`, { method: "POST" });
+}
+
+export function unpublishBulletin(id) {
+  return apiRequest(`/admin/bulletins/${id}/unpublish`, { method: "POST" });
+}
+
+export function deleteBulletin(id) {
+  return apiRequest(`/admin/bulletins/${id}`, { method: "DELETE" });
+}
+
+/** Vérification d'un lien (réputation + lecture de la page), la même que celle de l'app. Publique. */
+export function checkLink(url) {
+  return apiRequest("/links/check", { method: "POST", auth: false, body: { url } });
 }

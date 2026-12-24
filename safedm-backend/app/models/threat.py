@@ -27,6 +27,8 @@ class Threat(Base):
         server_default="0",
         nullable=False,
     )
+    # Famille d'arnaque déclarée par la personne qui signale (MOBILE_MONEY, CONTEST…). Sert aux tendances agrégées.
+    category: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
     severity: Mapped[ThreatSeverity] = mapped_column(
         Enum(ThreatSeverity, values_callable=lambda x: [e.value for e in x], native_enum=False),
         default=ThreatSeverity.LOW,

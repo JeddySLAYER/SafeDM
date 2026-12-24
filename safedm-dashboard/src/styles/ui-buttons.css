@@ -1,0 +1,136 @@
+.btn {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 9px 14px;
+  font-weight: 650;
+  cursor: pointer;
+  background: var(--surface);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+
+.btn.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--text-inverse);
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: var(--blue-hover);
+  border-color: var(--blue-hover);
+}
+
+.btn.primary.block {
+  width: 100%;
+}
+
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-secondary);
+}
+
+.btn.ghost:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+.btn.small {
+  padding: 5px 9px;
+  font-size: 0.78rem;
+  border-radius: var(--radius-sm);
+}
+
+.btn.danger {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+/* Disabled buttons read as unavailable (grey surface, muted text) rather than
+   a translucent copy that drops below contrast. Busy buttons keep their colour. */
+.btn:disabled:not(.is-busy) {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.btn.ghost:disabled:not(.is-busy) {
+  background: transparent;
+  border-color: transparent;
+}
+
+.btn.is-busy {
+  cursor: progress;
+}
+
+.btn .btn-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.icon-btn {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+}
+
+.icon-btn:hover {
+  color: var(--ink);
+}
+
+/* Actualités : titre cliquable et actions de ligne */
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.link-btn:hover, .link-btn:focus-visible {
+  color: var(--blue-hover);
+  text-decoration: underline;
+}
+
+.icon-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* ---------- Composants ---------- */
+.btn { border-radius: 999px; padding: 10px 18px; font-weight: 650; border-color: var(--line); }
+
+.btn.primary { background: var(--blue); border-color: var(--blue); }
+
+.btn.primary:hover:not(:disabled) { background: var(--blue-hover); border-color: var(--blue-hover); }
+
+.btn.small { padding: 6px 12px; border-radius: 999px; }
+
+.btn.danger { background: var(--danger-bg); color: var(--danger); border-color: transparent; }
+
+.btn.ghost { color: var(--blue); }
+
+.btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.segmented button.on.malicious { background: var(--danger); }
+
+.segmented button.on.legitimate { background: var(--ok); }
+
+.segmented button.on.ignore { background: #667085; }

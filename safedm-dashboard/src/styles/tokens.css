@@ -1,0 +1,85 @@
+/*
+ * Jetons de design SafeDM (DESIGN.md, V2). Deux couches :
+ *  1. primitives : les valeurs brutes de la marque (palette, rayons, ombres, polices) ;
+ *  2. sémantiques : ce que les composants utilisent (texte, surface, action, danger…).
+ * Un thème = une feuille qui redéfinit les jetons sémantiques sous [data-theme="…"] ; aucun composant ne change.
+ * Les composants n'écrivent jamais de couleur en dur : ils lisent un jeton.
+ */
+:root {
+  /* ---- primitives ---- */
+  --palette-ink: #0b2545;
+  --palette-blue-800: #14549e;
+  --palette-blue-600: #1d6fd1;
+  --palette-blue-500: #2f8af2; /* marque : points et barres sans texte */
+  --palette-sky: #dcebfd;
+  --palette-brume: #eff5fc;
+  --palette-brume-hover: #e4eefb;
+  --palette-white: #ffffff;
+  --palette-slate-900: #101828;
+  --palette-slate-700: #3d4a5c;
+  --palette-slate-600: #5b6676;
+  --palette-slate-400: #98a2b3;
+  --palette-slate-200: #e3e8ef;
+  --palette-red-700: #b42318;
+  --palette-red-100: #fecdca;
+  --palette-red-50: #fef3f2;
+  --palette-green-700: #027a48;
+  --palette-green-200: #abefc6;
+  --palette-green-50: #ecfdf3;
+  --palette-amber-700: #b54708;
+  --palette-amber-200: #fedf89;
+  --palette-amber-50: #fffaeb;
+  --palette-paper: #fbfaf7;
+  --palette-paper-line: #f1f0ec;
+  --palette-paper-ink: #29261f;
+
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 6px 20px rgba(11, 37, 69, 0.08);
+  --shadow-md: 0 10px 28px rgba(11, 37, 69, 0.12);
+  --shadow-lg: 0 18px 50px rgba(11, 37, 69, 0.18);
+
+  --font-body: "Inter Variable", Inter, "Segoe UI", system-ui, sans-serif;
+  --font-display: "Archivo Variable", Archivo, "Inter Variable", system-ui, sans-serif;
+
+  /* ---- sémantiques ---- */
+  --ink: var(--palette-ink);
+  --ink-2: var(--palette-blue-800);
+  --text: var(--palette-slate-900);
+  --text-secondary: var(--palette-slate-700);
+  --muted: var(--palette-slate-600);
+  --text-inverse: var(--palette-white);
+
+  --bg: var(--palette-white);
+  --surface: var(--palette-white);
+  --surface-2: var(--palette-brume);
+  --surface-hover: var(--palette-brume-hover);
+  --brume: var(--palette-brume);
+  --sky: var(--palette-sky);
+  --line: var(--palette-slate-200);
+  --line-strong: var(--palette-slate-400);
+
+  --blue: var(--palette-blue-600);
+  --blue-hover: var(--palette-blue-800);
+  --blue-tint: var(--palette-brume);
+  --blue-border: #c6dcf7;
+  --brand: var(--palette-blue-500);
+
+  --danger: var(--palette-red-700);
+  --danger-bg: var(--palette-red-50);
+  --danger-border: var(--palette-red-100);
+  --ok: var(--palette-green-700);
+  --ok-bg: var(--palette-green-50);
+  --ok-border: var(--palette-green-200);
+  --warn: var(--palette-amber-700);
+  --warn-bg: var(--palette-amber-50);
+  --warn-border: var(--palette-amber-200);
+
+  --paper: var(--palette-paper);
+  --paper-line: var(--palette-paper-line);
+  --paper-ink: var(--palette-paper-ink);
+}

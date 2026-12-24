@@ -1,0 +1,45 @@
+/*
+ * Jetons SafeDM (même palette que l'app et le tableau de bord, DESIGN.md V2).
+ * Les composants lisent les jetons sémantiques ; une couleur ne s'écrit en dur qu'ici.
+ */
+:root {
+  --palette-ink: #0b2545;
+  --palette-blue-800: #14549e;
+  --palette-blue-600: #1d6fd1;
+  --palette-sky: #dcebfd;
+  --palette-brume: #eff5fc;
+  --palette-white: #ffffff;
+  --palette-slate-900: #101828;
+  --palette-slate-600: #5b6676;
+  --palette-slate-200: #e3e8ef;
+  --palette-red-700: #b42318;
+  --palette-red-50: #fef3f2;
+  --palette-red-900: #7a271a;
+  --palette-amber-700: #b54708;
+  --palette-amber-50: #fffaeb;
+  --palette-green-700: #027a48;
+
+  --ink: var(--palette-ink);
+  --text: var(--palette-slate-900);
+  --muted: var(--palette-slate-600);
+  --bg: var(--palette-white);
+  --surface: var(--palette-white);
+  --brume: var(--palette-brume);
+  --sky: var(--palette-sky);
+  --line: var(--palette-slate-200);
+  --action: var(--palette-blue-600);
+  --action-hover: var(--palette-blue-800);
+  --danger: var(--palette-red-700);
+  --danger-bg: var(--palette-red-50);
+  --danger-ink: var(--palette-red-900);
+  --warn: var(--palette-amber-700);
+  --warn-bg: var(--palette-amber-50);
+  --ok: var(--palette-green-700);
+
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --shadow: 0 6px 20px rgba(11, 37, 69, 0.08);
+  --font-body: "Inter Variable", Inter, "Segoe UI", system-ui, sans-serif;
+  --font-display: "Archivo Variable", Archivo, "Inter Variable", system-ui, sans-serif;
+}

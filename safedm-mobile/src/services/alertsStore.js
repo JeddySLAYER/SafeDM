@@ -5,6 +5,7 @@ import { statusToLevel } from "../utils/risk";
 import { emitAlertsChanged } from "./alertsEvents";
 import { classifyLocalFeatures } from "./localThreatClassifier";
 import { NOTIFICATION_TYPES, notify, notifyProtectionDegraded } from "./notifications";
+import { recordAlertEvent } from "./weeklyDigest";
 
 const KEY = "safedm_local_alerts";
 const RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
@@ -363,6 +364,12 @@ export async function addAlertFromManualAnalysis({ content, result, sourceLabel 
     items.unshift(alert);
     await writeAll(items.slice(0, MAX_ALERTS));
   });
+  try {
+    await recordAlertEvent({ level: alert.level });
+  } catch {
+    /* ignore */
+  }
+  emitAlertsChanged();
 
   return alert;
 }
