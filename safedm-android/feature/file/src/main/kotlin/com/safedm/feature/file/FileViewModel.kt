@@ -8,12 +8,14 @@ import com.safedm.core.domain.FileInspection
 import com.safedm.core.domain.FileInspector
 import com.safedm.core.domain.FileReport
 import com.safedm.core.domain.FileReputationRepository
+import com.safedm.core.domain.UserPreferencesRepository
 import com.safedm.core.ui.OnlineCheckState
 import com.safedm.core.ui.toCheckState
 import com.safedm.feature.file.navigation.FileRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -29,6 +31,7 @@ internal class FileViewModel @Inject constructor(
     savedState: SavedStateHandle,
     inspector: FileInspector,
     private val reputation: FileReputationRepository,
+    prefs: UserPreferencesRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow<FileUiState>(FileUiState.Loading)
     val state: StateFlow<FileUiState> = _state
@@ -43,10 +46,11 @@ internal class FileViewModel @Inject constructor(
                 FileInspection.Unreadable -> FileUiState.Unreadable
                 is FileInspection.TooLarge -> FileUiState.TooLarge(r.limitBytes)
             }
+            if (prefs.preferences.first().onlineCheck) checkOnline()
         }
     }
 
-    /** Envoie l'empreinte (jamais le fichier), sur demande. */
+    /** Envoie l'empreinte (jamais le fichier), sur demande ou si « Vérification en ligne » est activée. */
     fun checkOnline() {
         val report = (_state.value as? FileUiState.Done)?.report ?: return
         if (_online.value == OnlineCheckState.Checking) return

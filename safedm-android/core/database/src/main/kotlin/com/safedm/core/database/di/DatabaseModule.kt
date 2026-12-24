@@ -33,15 +33,18 @@ object DatabaseModule {
             .addMigrations(SafeDmDatabase.MIGRATION_1_2, SafeDmDatabase.MIGRATION_2_3, SafeDmDatabase.MIGRATION_3_4)
             .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
             .build()
-        val db = open()
-        return try {
-            db.openHelper.writableDatabase
-            db
-        } catch (_: Exception) {
-            db.close()
-            context.deleteDatabase(SafeDmDatabase.NAME)
-            open()
+        // Deux essais : une erreur passagère (stockage occupé) ne doit pas effacer l'historique.
+        repeat(2) {
+            val db = open()
+            try {
+                db.openHelper.writableDatabase
+                return db
+            } catch (_: Exception) {
+                db.close()
+            }
         }
+        context.deleteDatabase(SafeDmDatabase.NAME)
+        return open()
     }
 
     @Provides

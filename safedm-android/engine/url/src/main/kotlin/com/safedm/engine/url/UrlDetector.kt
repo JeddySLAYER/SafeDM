@@ -49,7 +49,8 @@ class UrlDetector(private val intel: IntelSource = IntelSource.None) : Detector 
             if (extraLabels >= 3 && !IpHost.matches(host)) out += Signal(SignalType.DECEPTIVE_URL, 20, ev, detail = "depth")
             if (FreeHosts.any { host == it || host.endsWith(".$it") }) out += Signal(SignalType.DECEPTIVE_URL, 15, ev, detail = "freehost")
             val bait = BaitWords.filter { w -> host.split('.', '-', '_').contains(w) || url.path.lowercase().split('/', '-', '_', '.', '?', '=', '&').contains(w) }
-            if (bait.size >= 2 || (bait.isNotEmpty() && out.isNotEmpty())) out += Signal(SignalType.CREDENTIAL_BAIT, 15, ev, detail = bait.first())
+            val inHost = bait.any { w -> host.split('.', '-', '_').contains(w) }
+            if (inHost || bait.size >= 2 || (bait.isNotEmpty() && out.isNotEmpty())) out += Signal(SignalType.CREDENTIAL_BAIT, 15, ev, detail = bait.first())
         }
         if (url.explicitScheme == "http" && official == null && out.isEmpty()) out += Signal(SignalType.INSECURE_LINK, 5, ev, detail = host)
         return out
@@ -80,7 +81,7 @@ class UrlDetector(private val intel: IntelSource = IntelSource.None) : Detector 
 /** Marques souvent imitées : nom affiché, domaines officiels, mots qui les désignent dans une adresse. */
 internal typealias Brand = BrandSpec
 
-/** Marques embarquées, complétées par celles du paquet de détection (même nom : domaines et mots ajoutés). */
+/** Miroir dans l'extension : `src/links/brands.js`, à modifier ensemble. Marques embarquées, complétées par celles du paquet de détection (même nom : domaines et mots ajoutés). */
 internal class Brands private constructor(private val all: List<Brand>) {
     companion object {
         fun with(extra: List<BrandSpec>): Brands {
@@ -109,6 +110,7 @@ internal class Brands private constructor(private val all: List<Brand>) {
         Brand("Facebook", listOf("facebook.com", "fb.com", "fb.me", "messenger.com", "meta.com"), listOf("facebook", "fbook")),
         Brand("Telegram", listOf("telegram.org", "t.me", "telegram.me"), listOf("telegram")),
         Brand("Google", listOf("google.com", "google.tg", "youtube.com", "youtu.be", "android.com", "goo.gl", "forms.gle"), listOf("google", "gmail")),
+        Brand("Microsoft", listOf("microsoft.com", "live.com", "office.com", "outlook.com", "microsoftonline.com"), listOf("microsoft")),
         Brand("PayPal", listOf("paypal.com", "paypal.me"), listOf("paypal")),
         Brand("Jumia", listOf("jumia.com", "jumia.ci", "jumia.sn", "jumia.com.ng", "jumia.com.gh", "jumia.co.ke"), listOf("jumia")),
         Brand("DHL", listOf("dhl.com"), listOf("dhl")),
@@ -117,6 +119,12 @@ internal class Brands private constructor(private val all: List<Brand>) {
         Brand("Apple", listOf("apple.com", "icloud.com"), listOf("apple", "icloud")),
         )
         private val Default = Brands(Builtin)
+
+        /** Marques qui sont aussi des mots courants : acceptées comme mot entier seulement (« pineapple.com » n'imite pas Apple). */
+        private val CommonWords = setOf("orange", "wave", "amazon", "apple")
+
+        /** Mots courants à une lettre d'une marque (« flood » / « flooz », « julia » / « jumia »). */
+        private val Ordinary = setOf("flood", "floor", "julia", "goggle")
     }
 
     fun officialFor(host: String): Brand? = all.firstOrNull { b -> b.domains.any { host == it || host.endsWith(".$it") } }
@@ -127,21 +135,20 @@ internal class Brands private constructor(private val all: List<Brand>) {
      */
     fun mentionedIn(host: String): Brand? {
         val tokens = host.split('.', '-', '_').filter { it.isNotEmpty() }
-        val joined = host.replace(Regex("[.\\-_]"), "")
+        // Sans l'extension : « republicoftogo.com » ne contient pas « togocom ».
+        val joined = host.substringBeforeLast('.').replace(Regex("[.\\-_]"), "")
         return all.firstOrNull { b ->
-            b.keywords.any { k -> k in tokens || (k.length >= 5 && k in joined) || tokens.any { t -> t.length >= 5 && deLeet(t) == k } }
+            b.keywords.any { k ->
+                k in tokens || (k.length >= 5 && k !in CommonWords && k in joined) || tokens.any { t -> t.length >= 5 && deLeet(t) == k }
+            }
         }
     }
 
-    /** Faute de frappe volontaire (« fl0oz.com », « whatsap.com ») sur le nom du site. */
+    /** Faute de frappe volontaire (« whatsap.com », « jumla-livraison.com ») dans le nom du site : une lettre d'écart. */
     fun imitatedBy(registrable: String): Brand? {
-        val label = deLeet(registrable.substringBefore('.'))
-        if (label.length < 4) return null
+        val tokens = registrable.substringBefore('.').split('-', '_').map(::deLeet).filter { it.length >= 4 && it !in Ordinary }
         return all.firstOrNull { b ->
-            b.keywords.filter { it.length >= 5 }.any { k ->
-                val d = levenshtein(label, k)
-                (d in 1..(if (k.length >= 7) 2 else 1)) || (d == 0 && registrable.substringBefore('.') != k)
-            }
+            b.keywords.any { k -> k.length >= 5 && k !in CommonWords && tokens.any { levenshtein(it, k) == 1 } }
         }
     }
 

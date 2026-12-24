@@ -21,26 +21,31 @@ import javax.inject.Singleton
 /**
  * Prévient d'un message dangereux reçu. Le texte du message n'est jamais repris : seulement ce qu'il
  * faut faire et pourquoi. Écran verrouillé : une version publique sans détail.
- * Incertain : rien (visible dans l'historique). Moyen et Élevé : canal normal. Critique : canal prioritaire.
+ * [notify] avec `hideDetails` (réglage « Masquer le texte des alertes ») : cette version partout.
+ * Incertain : notification silencieuse. Moyen et plus : affichée en haut de l'écran, avec le son, pour être vue
+ * avant de répondre au message.
  */
 @Singleton
 class AlertNotifier @Inject constructor(@ApplicationContext private val context: Context) {
-    fun notify(alert: Alert, appName: String?) {
-        if (alert.severity < Severity.MEDIUM || !allowed()) return
+    fun notify(alert: Alert, appName: String?, hideDetails: Boolean = false) {
+        if (alert.severity < Severity.UNCERTAIN || !allowed()) return
         createChannels()
-        val critical = alert.severity == Severity.CRITICAL
-        val title = if (appName != null) context.getString(R.string.alert_title_from, appName) else context.getString(R.string.alert_title)
-        val public = NotificationCompat.Builder(context, if (critical) CHANNEL_CRITICAL else CHANNEL_WARNING)
+        val loud = alert.severity >= Severity.MEDIUM
+        val channel = if (loud) CHANNEL_SCAM else CHANNEL_UNCERTAIN
+        val publicText = context.getString(R.string.alert_public_text)
+        val publicTitle = context.getString(if (loud) R.string.alert_title else R.string.uncertain_title)
+        val title = if (appName != null && !hideDetails) context.getString(if (loud) R.string.alert_title_from else R.string.uncertain_title_from, appName) else publicTitle
+        val public = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification_alert)
-            .setContentTitle(context.getString(R.string.alert_title))
-            .setContentText(context.getString(R.string.alert_public_text))
+            .setContentTitle(publicTitle)
+            .setContentText(publicText)
             .build()
-        val notification = NotificationCompat.Builder(context, if (critical) CHANNEL_CRITICAL else CHANNEL_WARNING)
+        val notification = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification_alert)
             .setContentTitle(title)
-            .setContentText(alert.decision)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(listOf(alert.decision, alert.summary).filter { it.isNotBlank() }.joinToString("\n")))
-            .setPriority(if (critical) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
+            .setContentText(if (hideDetails) publicText else alert.decision)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(if (hideDetails) publicText else listOf(alert.decision, alert.summary).filter { it.isNotBlank() }.joinToString("\n")))
+            .setPriority(if (loud) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_LOW)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(public)
@@ -68,9 +73,9 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
         }
         createChannels()
         val text = context.resources.getQuantityString(R.plurals.alert_summary, count, count)
-        val summary = NotificationCompat.Builder(context, CHANNEL_WARNING)
+        val summary = NotificationCompat.Builder(context, CHANNEL_UNCERTAIN)
             .setSmallIcon(R.drawable.ic_notification_alert)
-            .setContentTitle(context.getString(R.string.alert_title))
+            .setContentTitle(context.getString(R.string.uncertain_title))
             .setContentText(text)
             .setStyle(NotificationCompat.InboxStyle().setSummaryText(text))
             .setGroup(GROUP)
@@ -103,15 +108,17 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_CRITICAL, context.getString(R.string.channel_alerts_critical), NotificationManager.IMPORTANCE_HIGH).apply {
+            NotificationChannel(CHANNEL_SCAM, context.getString(R.string.channel_alerts_critical), NotificationManager.IMPORTANCE_HIGH).apply {
                 description = context.getString(R.string.channel_alerts_critical_description)
             },
         )
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_WARNING, context.getString(R.string.channel_alerts_warning), NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = context.getString(R.string.channel_alerts_warning_description)
+            NotificationChannel(CHANNEL_UNCERTAIN, context.getString(R.string.channel_alerts_uncertain), NotificationManager.IMPORTANCE_LOW).apply {
+                description = context.getString(R.string.channel_alerts_uncertain_description)
             },
         )
+        // Ancien canal des alertes moyennes, qui ne s'affichaient pas en haut de l'écran.
+        manager.deleteNotificationChannel("alerts_warning")
     }
 
     /** Ouvre le détail de l'alerte (`safedm://alert/{id}`). */
@@ -123,8 +130,8 @@ class AlertNotifier @Inject constructor(@ApplicationContext private val context:
     companion object {
         /** Même valeur que ALERT_DEEP_LINK_BASE (feature:result). */
         const val ALERT_DEEP_LINK_BASE = "safedm://alert"
-        private const val CHANNEL_CRITICAL = "alerts_critical"
-        private const val CHANNEL_WARNING = "alerts_warning"
+        private const val CHANNEL_SCAM = "alerts_critical"
+        private const val CHANNEL_UNCERTAIN = "alerts_uncertain"
         private const val GROUP = "alerts"
         internal const val TAG = "alert"
         private const val SUMMARY_TAG = "alert_summary"

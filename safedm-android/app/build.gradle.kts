@@ -21,8 +21,20 @@ android {
         // Même identifiant que l'app React Native : la V2 se met à jour par-dessus.
         applicationId = "com.safedmmobile"
         // L'app RN est en 1.1.5 (versionCode 10105) : la V2 repart au-dessus.
-        versionCode = 20000
+        versionCode = 20001
         versionName = "2.0.0"
+    }
+
+    // Clé de publication, hors du dépôt. L'app 2.x remplace l'app React Native : ce DOIT être la même clé
+    // (celle d'EAS : `eas credentials`), sinon Android refuse la mise à jour. Absente : release non signée.
+    val storePath = config("safedm.release.storeFile", "SAFEDM_RELEASE_STORE_FILE")
+    if (storePath.isNotEmpty()) {
+        signingConfigs.create("release") {
+            storeFile = file(storePath)
+            storePassword = config("safedm.release.storePassword", "SAFEDM_RELEASE_STORE_PASSWORD")
+            keyAlias = config("safedm.release.keyAlias", "SAFEDM_RELEASE_KEY_ALIAS")
+            keyPassword = config("safedm.release.keyPassword", "SAFEDM_RELEASE_KEY_PASSWORD")
+        }
     }
 
     buildTypes {
@@ -31,12 +43,22 @@ android {
             versionNameSuffix = "-dev"
         }
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             // Seulement les processeurs des vrais téléphones : x86 ne sert qu'aux émulateurs (debug).
             // Divise par deux l'APK direct, téléchargé souvent sur données mobiles.
             ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+        // Version à donner aux testeurs : optimisée comme la release, mais sous l'identifiant `.dev` et la clé de
+        // debug. Elle s'installe à côté de l'app 1.x et par-dessus la version de développement.
+        create("preview") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-test"
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 

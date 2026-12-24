@@ -37,6 +37,37 @@ class NotificationReaderTest {
     }
 
     @Test
+    fun `messages précédents de la même personne, sans les siens ni les anciens`() {
+        val now = 100 * 60 * 1000L
+        val n = builder()
+            .setStyle(
+                NotificationCompat.MessagingStyle(me)
+                    .addMessage("Vieux message", 1, stranger)
+                    .addMessage("Service client Flooz", now - 2000, stranger)
+                    .addMessage("Oui ?", now - 1000, me)
+                    .addMessage("Envoyez le code reçu", now, stranger),
+            )
+            .build()
+        assertEquals(listOf("Service client Flooz"), NotificationReader.read("com.whatsapp", now, false, n).previous)
+    }
+
+    @Test
+    fun `dans une rafale, chaque message nouveau est rendu une fois, avec son contexte`() {
+        val n = builder()
+            .setStyle(
+                NotificationCompat.MessagingStyle(me).setConversationTitle("Famille").setGroupConversation(true)
+                    .addMessage("Déjà vérifié", 1_000, stranger)
+                    .addMessage("Donnez le code reçu par SMS", 2_000, stranger)
+                    .addMessage("Bonne nuit à tous", 3_000, Person.Builder().setName("Ami").build()),
+            )
+            .build()
+        val messages = NotificationReader.read("com.whatsapp", 3_000, false, n).messages(since = 1_500)
+        assertEquals(listOf("Donnez le code reçu par SMS", "Bonne nuit à tous"), messages.map { it.text })
+        assertEquals(listOf("Déjà vérifié"), messages.first().previous)
+        assertEquals("Famille : +228 90 00 00 00", messages.first().sender)
+    }
+
+    @Test
     fun `groupe, le nom du groupe et l'auteur`() {
         val n = builder()
             .setStyle(NotificationCompat.MessagingStyle(me).setConversationTitle("Famille").setGroupConversation(true).addMessage("Cliquez ici", 1, stranger))

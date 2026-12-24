@@ -1,5 +1,7 @@
 package com.safedm.feature.settings
 
+import android.content.Intent
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -31,12 +34,26 @@ import com.safedm.core.model.MessageSource
 @Composable
 internal fun StatusRoute(onBack: () -> Unit, onFixBattery: () -> Unit, onFixAccess: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    StatusScreen(state, onBack, onFixBattery, onFixAccess)
+    val crash by viewModel.crash.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val title = stringResource(R.string.status_crash_share)
+    StatusScreen(state, onBack, onFixBattery, onFixAccess, crashed = crash != null) {
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, crash)
+        // Seulement si l'envoi s'ouvre : sinon le rapport reste disponible.
+        if (runCatching { context.startActivity(Intent.createChooser(send, title)) }.isSuccess) viewModel.forgetCrash()
+    }
 }
 
 /** Dire honnêtement ce qui est protégé, ce qui ne l'est pas, et comment corriger (PRODUCT.md, principe 2). */
 @Composable
-internal fun StatusScreen(state: SettingsUiState, onBack: () -> Unit, onFixBattery: () -> Unit, onFixAccess: () -> Unit) {
+internal fun StatusScreen(
+    state: SettingsUiState,
+    onBack: () -> Unit,
+    onFixBattery: () -> Unit,
+    onFixAccess: () -> Unit,
+    crashed: Boolean = false,
+    onShareCrash: () -> Unit = {},
+) {
     val c = SafeDmTheme.colors
     val status = state.status
     val (title, body) = when {
@@ -83,6 +100,14 @@ internal fun StatusScreen(state: SettingsUiState, onBack: () -> Unit, onFixBatte
                     icon = SafeDmIcons.ShieldCheck,
                     tone = if (status.notificationAccess && monitored.isNotEmpty()) Tone.Safe else Tone.Caution,
                 )
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM && monitored.isNotEmpty()) {
+                    RuleRow(stringResource(R.string.status_hidden_codes), text = stringResource(R.string.status_hidden_codes_sub), icon = SafeDmIcons.Info, tone = Tone.Caution)
+                }
+                if (crashed) {
+                    RuleRow(stringResource(R.string.status_crash), text = stringResource(R.string.status_crash_sub), icon = SafeDmIcons.Activity, tone = Tone.Caution) {
+                        SafeDmButton(stringResource(R.string.status_crash_share), onShareCrash, variant = ButtonVariant.Ink, fullWidth = false, small = true)
+                    }
+                }
                 if (MessageSource.GMAIL in monitored) {
                     RuleRow(stringResource(R.string.status_gmail), text = stringResource(R.string.status_gmail_sub), icon = SafeDmIcons.Info, tone = Tone.Caution)
                 }

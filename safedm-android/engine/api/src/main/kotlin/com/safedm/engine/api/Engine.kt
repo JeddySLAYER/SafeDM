@@ -58,7 +58,8 @@ class PreparedText(
         if (range.isEmpty()) return range
         val start = originalIndex[range.first]
         val end = originalIndex[range.last]
-        return start..end
+        // « 𝑻 » ou « 😂 » occupent deux unités : les couper en deux rendrait le texte illisible une fois enregistré.
+        return start..if (original[end].isHighSurrogate() && end < original.lastIndex) end + 1 else end
     }
 
     fun originalText(range: IntRange): String = originalSpan(range).let { original.substring(it.first, it.last + 1) }
@@ -74,6 +75,8 @@ enum class SignalType {
     ADVANCE_FEE,
     ACCOUNT_THREAT,
     CREDENTIALS,
+    /** Colis bloqué, paiement refusé, amende, remboursement : un « problème » inattendu à régler par un lien. */
+    SERVICE_LURE,
     PRIZE,
     JOB_OFFER,
     INVESTMENT,

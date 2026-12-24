@@ -11,6 +11,7 @@ import com.safedm.core.model.Reason
 import com.safedm.core.model.ReasonKind
 import com.safedm.core.model.Severity
 import com.safedm.core.model.ThreatCategory
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
@@ -54,6 +55,19 @@ private val Strings = ListSerializer(String.serializer())
 private val Reasons = ListSerializer(ReasonJson.serializer())
 private val Facts = ListSerializer(FactJson.serializer())
 
+/** Une ligne abîmée perd un détail ; elle ne doit jamais empêcher l'app de s'ouvrir. */
+private fun <T> decodeOrEmpty(serializer: KSerializer<List<T>>, value: String): List<T> =
+    runCatching { json.decodeFromString(serializer, value) }.getOrDefault(emptyList())
+
+/** Retire les moitiés de caractère (emoji coupé en deux) : SQLite les écrit mal et le JSON devient illisible. */
+internal fun wellFormed(text: String): String = text.filterIndexed { i, c ->
+    when {
+        c.isHighSurrogate() -> text.getOrNull(i + 1)?.isLowSurrogate() == true
+        c.isLowSurrogate() -> text.getOrNull(i - 1)?.isHighSurrogate() == true
+        else -> true
+    }
+}
+
 /** Une valeur d'énumération inconnue (base écrite par une version plus récente) retombe sur un défaut sûr. */
 private inline fun <reified E : Enum<E>> enumOr(name: String, fallback: E): E = enumValues<E>().firstOrNull { it.name == name } ?: fallback
 
@@ -67,19 +81,19 @@ fun Alert.toEntity() = AlertEntity(
     message = message,
     decision = decision,
     summary = summary,
-    highlights = json.encodeToString(Strings, highlights),
+    highlights = json.encodeToString(Strings, highlights.map(::wellFormed)),
     sender = sender,
     senderNote = senderNote,
     url = url,
     urlEmphasis = urlEmphasis,
-    reasons = json.encodeToString(Reasons, reasons.map { ReasonJson(it.kind.name, it.title, it.detail) }),
+    reasons = json.encodeToString(Reasons, reasons.map { ReasonJson(it.kind.name, wellFormed(it.title), it.detail?.let(::wellFormed)) }),
     advice = json.encodeToString(Strings, advice),
     note = note,
     riskScore = riskScore,
     similarCount = similarCount,
     sourcePackage = sourcePackage,
     sourceLabel = sourceLabel,
-    facts = json.encodeToString(Facts, facts.map { FactJson(it.kind.name, it.value) }),
+    facts = json.encodeToString(Facts, facts.map { FactJson(it.kind.name, wellFormed(it.value)) }),
 )
 
 fun AlertEntity.toModel() = Alert(
@@ -92,18 +106,18 @@ fun AlertEntity.toModel() = Alert(
     message = message,
     decision = decision,
     summary = summary,
-    highlights = json.decodeFromString(Strings, highlights),
+    highlights = decodeOrEmpty(Strings, highlights),
     sender = sender,
     senderNote = senderNote,
     url = url,
     urlEmphasis = urlEmphasis,
-    reasons = json.decodeFromString(Reasons, reasons).map { Reason(enumOr(it.kind, ReasonKind.entries.first()), it.title, it.detail) },
-    advice = json.decodeFromString(Strings, advice),
+    reasons = decodeOrEmpty(Reasons, reasons).map { Reason(enumOr(it.kind, ReasonKind.entries.first()), it.title, it.detail) },
+    advice = decodeOrEmpty(Strings, advice),
     note = note,
     riskScore = riskScore,
     similarCount = similarCount,
     sourcePackage = sourcePackage,
     sourceLabel = sourceLabel,
     // Un type inconnu (base écrite par une version plus récente) est ignoré plutôt que mal affiché.
-    facts = json.decodeFromString(Facts, facts).mapNotNull { f -> FactKind.entries.firstOrNull { it.name == f.kind }?.let { Fact(it, f.value) } },
+    facts = decodeOrEmpty(Facts, facts).mapNotNull { f -> FactKind.entries.firstOrNull { it.name == f.kind }?.let { Fact(it, f.value) } },
 )

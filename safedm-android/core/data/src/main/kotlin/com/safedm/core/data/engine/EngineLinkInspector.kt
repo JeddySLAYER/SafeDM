@@ -18,7 +18,8 @@ internal class EngineLinkInspector @Inject constructor(private val engine: Threa
         val host = found?.host ?: url.substringAfter("://").substringBefore('/').lowercase()
         val a = engine.analyze(AnalysisInput(url, MessageSource.MANUAL))
         val linkSignals = a.signals.filter { it.type in LinkTypes && it.weight > 0 }
-        val dangerous = a.severity >= Severity.MEDIUM || linkSignals.any { it.weight >= 20 }
+        // Un indice net, ou plusieurs petits (hébergement gratuit + « connexion »), suffisent pour prévenir avant d'ouvrir.
+        val dangerous = a.severity >= Severity.MEDIUM || linkSignals.any { it.weight >= 20 } || linkSignals.sumOf { it.weight } >= 30
         return LinkCheck(
             host = host,
             deceptivePart = a.urlEmphasis?.takeIf { it in host } ?: found?.registrableDomain?.takeIf { dangerous },

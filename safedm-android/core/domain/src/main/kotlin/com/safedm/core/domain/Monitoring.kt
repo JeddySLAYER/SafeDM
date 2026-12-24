@@ -12,6 +12,8 @@ data class IncomingMessage(
     val receivedAtEpochMillis: Long,
     val sender: String? = null,
     val appLabel: String? = null,
+    /** Messages précédents de la même personne dans la conversation, du plus ancien au plus récent. */
+    val previous: List<String> = emptyList(),
 )
 
 /** Analyse un message reçu. Renvoie l'alerte à signaler, ou null si le message est sûr (il est quand même consigné dans l'historique). */

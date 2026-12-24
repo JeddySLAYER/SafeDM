@@ -8,6 +8,7 @@ import android.service.notification.StatusBarNotification
 import android.util.Log
 import com.safedm.core.domain.IncomingMessage
 import com.safedm.core.domain.IncomingMessageAnalyzer
+import com.safedm.core.domain.MonitoringActivityRepository
 import com.safedm.core.domain.ProtectionStatusRepository
 import com.safedm.core.domain.UserPreferencesRepository
 import com.safedm.core.notifications.AlertNotifier
@@ -39,6 +40,7 @@ class SafeDmNotificationListener : NotificationListenerService() {
     @Inject lateinit var prefs: UserPreferencesRepository
     @Inject lateinit var analyzer: IncomingMessageAnalyzer
     @Inject lateinit var notifier: AlertNotifier
+    @Inject lateinit var activity: MonitoringActivityRepository
     @Inject lateinit var protectionNotifier: ProtectionNotifier
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -47,9 +49,12 @@ class SafeDmNotificationListener : NotificationListenerService() {
     private val queue = Channel<RawNotification>(capacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     private val recent = RecentMessages()
 
+    /** Les messages d'avant ont été vérifiés avant la dernière coupure de l'écoute (ou précèdent l'installation). */
+    @Volatile private var since = Long.MAX_VALUE
+
     override fun onCreate() {
         super.onCreate()
-        scope.launch { for (n in queue) runCatching { process(n) }.onFailure { Log.w(TAG, "analyse impossible : ${it.javaClass.simpleName}") } }
+        scope.launch { for (n in queue) for (m in n.messages(since)) runCatching { process(m) }.onFailure { Log.w(TAG, "analyse impossible : ${it.javaClass.simpleName}") } }
     }
 
     override fun onDestroy() {
@@ -61,6 +66,15 @@ class SafeDmNotificationListener : NotificationListenerService() {
         protectionStatus.refresh()
         // L'écoute est revenue : l'avertissement « SafeDM ne vous protège plus » n'a plus lieu d'être.
         protectionNotifier.update(accessGranted = true)
+        // Rattrape les messages arrivés pendant une coupure (redémarrage, mise à jour, mémoire).
+        val waiting = runCatching { activeNotifications?.toList() }.getOrNull().orEmpty()
+        val connectedAt = System.currentTimeMillis()
+        scope.launch {
+            val from = activity.activity.first().lastCheckedAtEpochMillis ?: connectedAt
+            since = from
+            waiting.filter { it.packageName != packageName && it.postTime > from }.sortedBy { it.postTime }
+                .forEach { sbn -> runCatching { NotificationReader.read(sbn) }.getOrNull()?.let(queue::trySend) }
+        }
     }
 
     override fun onListenerDisconnected() {
@@ -83,10 +97,10 @@ class SafeDmNotificationListener : NotificationListenerService() {
         val source = SourceResolver.resolve(n.packageName, p.monitoredSources, p.otherApps, smsPackages()) ?: return
         if (!NotificationGate.accept(n, packageName)) return
         val text = n.text?.trim() ?: return
-        if (!recent.firstTime(n.packageName, n.sender, text, n.postTime)) return
+        if (!recent.firstTime(n.packageName, n.sender, text, n.postTime, n.messageTime)) return
         val appLabel = appLabel(n.packageName)
-        val alert = analyzer.analyze(IncomingMessage(source, n.packageName, text, n.postTime, n.sender, appLabel)) ?: return
-        notifier.notify(alert, appLabel)
+        val alert = analyzer.analyze(IncomingMessage(source, n.packageName, text, n.postTime, n.sender, appLabel, n.previous)) ?: return
+        notifier.notify(alert, appLabel, hideDetails = p.hideAlertText)
     }
 
     private fun smsPackages(): Set<String> =

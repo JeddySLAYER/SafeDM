@@ -29,9 +29,16 @@ class SecretStore @Inject constructor(
 
     /** Phrase de passe de la base : 32 octets aléatoires créés au premier lancement. */
     fun databasePassphrase(): ByteArray {
-        get(DB_KEY)?.let { return Base64.decode(it, Base64.NO_WRAP) }
+        // Le Keystore échoue parfois un instant (téléphone chargé, démarrage) : une nouvelle clé rendrait
+        // l'historique illisible, on insiste donc un peu avant de conclure que l'ancienne est perdue.
+        for (attempt in 0 until if (prefs.contains(DB_KEY)) DB_KEY_ATTEMPTS else 0) {
+            if (attempt > 0) Thread.sleep(100)
+            get(DB_KEY)?.let { return Base64.decode(it, Base64.NO_WRAP) }
+        }
         val fresh = ByteArray(32).also(SecureRandom()::nextBytes)
-        put(DB_KEY, Base64.encodeToString(fresh, Base64.NO_WRAP))
+        val stored = Base64.encodeToString(cipher.encrypt(Base64.encode(fresh, Base64.NO_WRAP)), Base64.NO_WRAP)
+        // commit : la clé doit être sur le disque avant la base qu'elle chiffre.
+        prefs.edit().putString(DB_KEY, stored).commit()
         return fresh
     }
 
@@ -39,5 +46,6 @@ class SecretStore @Inject constructor(
         const val FILE = "safedm_secrets"
         const val ACCESS_TOKEN = "access_token"
         private const val DB_KEY = "database_passphrase"
+        private const val DB_KEY_ATTEMPTS = 3
     }
 }

@@ -51,6 +51,22 @@ class NotificationFiltersTest {
     }
 
     @Test
+    fun `le même texte envoyé deux fois est vérifié deux fois, pas une notification republiée`() {
+        val recent = RecentMessages()
+        assertTrue(recent.firstTime("com.whatsapp", "Ami", "Salut", 0, messageTime = 1))
+        assertFalse(recent.firstTime("com.whatsapp", "Ami", "Salut", 60_000, messageTime = 1))
+        assertTrue(recent.firstTime("com.whatsapp", "Ami", "Salut", 120_000, messageTime = 119_000))
+        assertFalse("republiée avec une autre heure", recent.firstTime("com.whatsapp", "Ami", "Salut", 121_000, messageTime = 121_000))
+    }
+
+    @Test
+    fun `une arnaque qui commence par Appel n'est pas prise pour un appel`() {
+        assertTrue(NotificationGate.accept(raw("Appel à tous, gagnez 50 000 F par jour"), "x"))
+        assertTrue(NotificationGate.accept(raw("Call 90000000 now to claim your prize"), "x"))
+        assertFalse(NotificationGate.accept(raw("Missed voice call"), "x"))
+    }
+
+    @Test
     fun `seules les sources choisies sont surveillées`() {
         val sms = setOf("com.google.android.apps.messaging")
         val monitored = setOf(MessageSource.WHATSAPP, MessageSource.SMS)

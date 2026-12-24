@@ -22,7 +22,7 @@ private data class ModelCard(
     val validation: Validation,
 ) {
     @Serializable
-    data class Validation(val threshold: Float)
+    data class Validation(val threshold: Float, @SerialName("alert_threshold") val alertThreshold: Float = Float.MAX_VALUE)
 }
 
 /**
@@ -48,7 +48,7 @@ internal class AssetTextModel @Inject constructor(@ApplicationContext private va
         if (card.fixture && !debuggable) return null
         val bytes = assets.open("$DIR/$MODEL_FILE").use { it.readBytes() }
         val buffer = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).put(bytes).also { it.rewind() }
-        return TextModel(LiteRtScorer(Interpreter(buffer, Interpreter.Options().setNumThreads(1))), card.validation.threshold)
+        return TextModel(LiteRtScorer(Interpreter(buffer, Interpreter.Options().setNumThreads(1))), card.validation.threshold, card.validation.alertThreshold)
     }
 
     private companion object {

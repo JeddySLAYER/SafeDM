@@ -12,7 +12,7 @@
     <string name="settings_link_check_on">Chaque lien touché est vérifié par SafeDM</string>
     <string name="settings_link_check_off">SafeDM devient l’application qui ouvre les liens</string>
     <string name="settings_online">Vérification en ligne</string>
-    <string name="settings_online_sub">Facultatif · désactivée par défaut</string>
+    <string name="settings_online_sub">Automatique avant d’ouvrir un lien ou un fichier. Seule l’adresse ou l’empreinte est envoyée.</string>
     <string name="settings_privacy">Confidentialité</string>
     <string name="settings_news">Notifier les actualités</string>
     <string name="settings_news_sub">Arnaques en cours et mises à jour urgentes, au plus quelques fois par mois</string>
@@ -61,6 +61,11 @@
     <string name="status_sources_off">Non protégées pour l’instant</string>
     <string name="status_gmail">Gmail</string>
     <string name="status_gmail_sub">Android cache souvent le contenu des e-mails : seuls les liens visibles sont vérifiés</string>
+    <string name="status_hidden_codes">Messages qui contiennent un code</string>
+    <string name="status_hidden_codes_sub">Android les cache à toutes les applications, SafeDM compris. Si quelqu’un vous demande un code, partagez son message vers SafeDM.</string>
+    <string name="status_crash">SafeDM s’est arrêté tout seul</string>
+    <string name="status_crash_sub">Le rapport dit seulement où est l’erreur. Il ne contient aucun de vos messages.</string>
+    <string name="status_crash_share">Partager le rapport</string>
     <string name="status_alerts">Alertes SafeDM</string>
     <string name="status_alerts_ok">SafeDM peut vous prévenir.</string>
     <string name="status_alerts_missing">Les alertes sont bloquées : SafeDM ne peut pas vous prévenir.</string>

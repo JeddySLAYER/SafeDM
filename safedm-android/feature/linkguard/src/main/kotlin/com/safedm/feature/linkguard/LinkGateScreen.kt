@@ -49,6 +49,7 @@ import androidx.navigation.toRoute
 import com.safedm.core.domain.LinkCheck
 import com.safedm.core.domain.LinkInspector
 import com.safedm.core.domain.LinkReputationRepository
+import com.safedm.core.domain.UserPreferencesRepository
 import com.safedm.core.domain.OnlineLinkCheck
 import com.safedm.core.domain.OnlineVerdict
 import androidx.compose.foundation.layout.size
@@ -62,6 +63,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -105,6 +107,7 @@ internal class LinkGateViewModel @Inject constructor(
     savedState: SavedStateHandle,
     inspector: LinkInspector,
     private val reputation: LinkReputationRepository,
+    prefs: UserPreferencesRepository,
 ) : ViewModel() {
     private val url = savedState.toRoute<LinkGateRoute>().url
     private val local: LinkVerdict = inspector.inspect(url).toVerdict()
@@ -113,6 +116,11 @@ internal class LinkGateViewModel @Inject constructor(
     val state: StateFlow<LinkGateState> = online
         .map { LinkGateState(local.mergedWith(it), it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, LinkGateState(local, OnlineCheckState.Idle))
+
+    init {
+        // Réglage « Vérification en ligne » : sans attendre le bouton. Désactivé par défaut.
+        viewModelScope.launch { if (prefs.preferences.first().onlineCheck) checkOnline() }
+    }
 
     fun checkOnline() {
         if (online.value == OnlineCheckState.Checking) return

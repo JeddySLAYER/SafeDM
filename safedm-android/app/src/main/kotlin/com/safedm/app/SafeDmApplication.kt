@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.safedm.app.push.PushRegistrar
+import com.safedm.core.domain.CrashReports
 import com.safedm.core.model.MessageSource
 import com.safedm.engine.api.AnalysisInput
 import com.safedm.engine.api.ThreatEngine
@@ -18,12 +19,14 @@ class SafeDmApplication : Application(), Configuration.Provider {
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var pushRegistrar: PushRegistrar
     @Inject lateinit var engine: ThreatEngine
+    @Inject lateinit var crashReports: CrashReports
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
 
     override fun onCreate() {
         super.onCreate()
+        crashReports.install()
         DetectionUpdateWorker.schedule(this)
         NewsSyncWorker.schedule(this)
         ProtectionHealthWorker.schedule(this)

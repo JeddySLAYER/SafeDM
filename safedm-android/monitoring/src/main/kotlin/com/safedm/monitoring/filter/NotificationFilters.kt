@@ -13,7 +13,19 @@ data class RawNotification(
     val text: String?,
     /** Le dernier message vient de la personne elle-même (réponse envoyée depuis la notification). */
     val fromSelf: Boolean = false,
-)
+    /** Messages précédents du même expéditeur, encore visibles dans la notification. */
+    val previous: List<String> = emptyList(),
+    /** Heure d'envoi du message, quand l'application la donne : deux envois du même texte restent distincts. */
+    val messageTime: Long? = null,
+    /** Les autres messages de la notification, du plus ancien au plus récent. */
+    val earlier: List<RawNotification> = emptyList(),
+) {
+    /**
+     * Les messages à examiner : dans une rafale, Android ne livre parfois que la dernière version de la
+     * notification. Ceux d'avant [since] ont déjà été vus.
+     */
+    fun messages(since: Long): List<RawNotification> = earlier.filter { (it.messageTime ?: 0) > since } + this
+}
 
 /** Notifications qui ne sont pas un message reçu : jamais analysées. */
 object NotificationGate {
@@ -23,7 +35,8 @@ object NotificationGate {
         Regex("""^\d+\s+new\s+messages?(\s+from\s+\d+\s+chats?)?$""", RegexOption.IGNORE_CASE),
         Regex("""^\d+\s+messages?\s+from\s+\d+\s+chats?$""", RegexOption.IGNORE_CASE),
         Regex("""^(checking for new messages|recherche de nouveaux messages|vérification des nouveaux messages)\W*$""", RegexOption.IGNORE_CASE),
-        Regex("""^(appel|call|missed call|appel manqué|appel vocal|appel vidéo|incoming (voice|video) call)\b.*""", RegexOption.IGNORE_CASE),
+        // Court et sans chiffre : « Appel vocal entrant », mais pas « Appel à tous, gagnez 50 000 F ».
+        Regex("""^(appel|call|missed (voice |video )?call|incoming (voice|video) call)\b[^.!?,:\d]{0,30}$""", RegexOption.IGNORE_CASE),
         // Android 15 masque le contenu sensible (codes) aux applications d'écoute.
         Regex("""^(sensitive notification content hidden|contenu (de notification )?sensible masqué)\W*$""", RegexOption.IGNORE_CASE),
     )
@@ -42,6 +55,7 @@ object NotificationGate {
 /**
  * Les messageries republient la même notification à chaque nouveau message de la conversation
  * (le dernier message reste le même pendant un moment) : un message n'est analysé qu'une fois.
+ * Avec l'heure d'envoi, un même texte renvoyé plus tard est un nouveau message ; sans elle, on attend [windowMillis].
  */
 class RecentMessages(private val windowMillis: Long = 10 * 60 * 1000L, private val capacity: Int = 300) {
     private val seen = object : LinkedHashMap<Int, Long>(capacity, 0.75f, true) {
@@ -49,11 +63,22 @@ class RecentMessages(private val windowMillis: Long = 10 * 60 * 1000L, private v
     }
 
     @Synchronized
-    fun firstTime(packageName: String, sender: String?, text: String, now: Long): Boolean {
+    fun firstTime(packageName: String, sender: String?, text: String, now: Long, messageTime: Long? = null): Boolean {
         val key = listOf(packageName, sender.orEmpty(), text.trim()).hashCode()
+        if (messageTime != null) {
+            val sent = 31 * key + messageTime.hashCode()
+            if (seen.put(sent, now) != null) return false
+            // Certaines applications changent l'heure en republiant : deux textes égaux coup sur coup n'en font qu'un.
+            val last = seen.put(key, now)
+            return last == null || now - last > REPOST_MILLIS
+        }
         val last = seen[key]
         seen[key] = now
         return last == null || now - last > windowMillis
+    }
+
+    private companion object {
+        const val REPOST_MILLIS = 5_000L
     }
 }
 

@@ -23,6 +23,11 @@ class TextModelIntegrationTest {
         assertTrue(a.severity <= Severity.UNCERTAIN)
     }
 
+    @Test fun `un modele presque certain alerte seul, mais jamais plus que Moyen`() {
+        val sure = EngineModule.threatEngineWith(IntelSource.None) { TextModel({ 0.99f }, 0.5f, alertThreshold = 0.98f) }
+        assertEquals(Severity.MEDIUM, sure.analyze(AnalysisInput(plain, MessageSource.WHATSAPP)).severity)
+    }
+
     @Test fun `un modele confiant ne rend pas un message innocent critique`() {
         assertTrue(analyze(1f, plain).riskScore <= 25)
     }

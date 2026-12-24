@@ -42,6 +42,12 @@ class SafeDmApiTest {
         assertEquals("""{"username":"ama","password":"secret"}""", req.body?.utf8())
     }
 
+    @Test fun `seuls les signalements portent le jeton du compte`() {
+        val base = server.url("/api/v1/")
+        listOf("reports/fingerprint", "reports/fingerprint/envelope", "reports/12").forEach { assertTrue(it, needsAccount(base.resolve(it)!!)) }
+        listOf("links/check", "files/check", "intel/latest", "bulletins", "threats/trends", "auth/login").forEach { assertTrue(it, !needsAccount(base.resolve(it)!!)) }
+    }
+
     @Test fun `empreinte sans champ nul`() = runTest {
         server.enqueue(MockResponse.Builder().code(201).body("""{"report":{"id":12,"threat_id":7,"user_id":3,"source":"NOTIFICATION","status":"ACTIVE","created_at":"2026-01-01T00:00:00"},"threat_id":7,"created_threat":true,"content_stored":false}""").build())
         assertEquals(12, api.reportFingerprint(FingerprintReportDto("43672ef9b9ededd9", "NOTIFICATION", "HIGH")).report.id)

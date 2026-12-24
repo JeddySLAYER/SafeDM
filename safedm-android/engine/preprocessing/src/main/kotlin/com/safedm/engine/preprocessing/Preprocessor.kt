@@ -16,6 +16,8 @@ object Preprocessor {
         'а' to 'a', 'е' to 'e', 'о' to 'o', 'р' to 'p', 'с' to 'c', 'у' to 'y', 'х' to 'x', 'і' to 'i', 'ј' to 'j',
         'ѕ' to 's', 'ԁ' to 'd', 'ӏ' to 'l', 'ο' to 'o', 'α' to 'a', 'ν' to 'v',
     )
+    /** Lettres « mathématiques » (𝑻𝒓𝒂𝒗𝒂𝒊𝒍, 𝐅𝐥𝐨𝐨𝐳) : lisibles pour l'œil, invisibles pour un filtre naïf. */
+    private val StyledLetters = 0x1D400..0x1D7FF
     private val Apostrophes = setOf('’', '‘', 'ʼ', '`', '´')
     private val Spaces = setOf(' ', ' ', ' ', ' ', '\t', '\n', '\r')
 
@@ -38,6 +40,7 @@ object Preprocessor {
                 ch in Apostrophes -> { folded.append('\''); index.add(i) }
                 ch in Spaces -> { folded.append(' '); index.add(i) }
                 else -> {
+                    if (cp in StyledLetters) obfuscated = true
                     val decomposed = Normalizer.normalize(String(Character.toChars(cp)), Normalizer.Form.NFKD)
                     for (d in decomposed) {
                         if (Character.getType(d) == Character.NON_SPACING_MARK.toInt()) continue

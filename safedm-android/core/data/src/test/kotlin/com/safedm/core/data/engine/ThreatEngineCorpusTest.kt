@@ -95,6 +95,41 @@ class ThreatEngineCorpusTest {
     @Test fun `promotion opérateur légitime`() =
         assertSafe("Togocom : profitez du forfait 1 Go à 500 F valable 7 jours. Composez *909#.")
 
+    @Test fun `la consigne de discrétion n'excuse pas une demande de code`() {
+        assertAtLeast(Severity.MEDIUM, "Renvoyez-moi le code reçu par SMS svp, et ne le partagez avec personne d'autre")
+        assertAtLeast(Severity.MEDIUM, "Donne-moi le code. Ne le communique pas, ne le partagez à personne")
+    }
+
+    @Test fun `demander un code reçu par SMS suffit pour alerter`() {
+        for (m in listOf("Donne moi le code 482913 que tu as recu par SMS stp", "Envoie-moi le code que tu viens de recevoir", "Donnez-moi le code à 6 chiffres reçu par SMS")) {
+            assertTrue(m, analyze(m).severity >= Severity.MEDIUM)
+            assertTrue(m, engine.analyze(AnalysisInput(m, MessageSource.OTHER)).severity >= Severity.MEDIUM)
+        }
+        for (m in listOf("Donne-moi le code du portail stp", "Envoie-moi le code du cours de maths")) {
+            assertTrue(m, analyze(m).severity < Severity.MEDIUM)
+        }
+    }
+
+    @Test fun `vrai code à saisir et à garder pour soi`() {
+        assertSafe("Saisissez le code 482913 pour confirmer votre inscription. Ne le partagez avec personne.")
+        assertSafe("Votre code de retrait est 5521. Entrez ce code au guichet. Ne le communiquez à personne.")
+    }
+
+    @Test fun `argent à envoyer vers un numéro personnel`() =
+        assertAtLeast(Severity.MEDIUM, "Envoyez votre participation de 5 000 F au 90 11 22 33 par Flooz")
+
+    @Test fun `sites dont le nom ressemble par hasard à une marque`() {
+        listOf("https://www.republicoftogo.com/societe", "https://www.pineapple.com/", "https://julia.com/recettes", "https://lorangerie.fr/")
+            .forEach { assertSafe("Regarde $it", MessageSource.WHATSAPP) }
+    }
+
+    @Test fun `lettres stylisées, reconnues et citées sans caractère coupé`() {
+        val a = analyze("𝑻𝒓𝒂𝒗𝒂𝒊𝒍 𝒂̀ 𝒅𝒐𝒎𝒊𝒄𝒊𝒍𝒆, gagnez 25 000 F par jour, inscrivez-vous vite 🎁")
+        assertTrue("${a.severity} ${a.signals}", a.severity >= Severity.MEDIUM)
+        assertTrue(a.highlights.isNotEmpty())
+        a.highlights.forEach { h -> assertTrue(h, !h.last().isHighSurrogate() && !h.first().isLowSurrogate()) }
+    }
+
     @Test fun `texte vide ou ponctuation`() = assertSafe("!!! ???")
 
     @Test fun `informations pratiques extraites`() {

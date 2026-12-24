@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.safedm.core.domain.AlertRepository
 import com.safedm.core.domain.AuthRepository
+import com.safedm.core.domain.CrashReports
 import com.safedm.core.domain.DetectionRules
 import com.safedm.core.domain.DetectionUpdates
 import com.safedm.core.domain.ProtectionStatus
@@ -12,6 +13,7 @@ import com.safedm.core.domain.UserPreferences
 import com.safedm.core.domain.UserPreferencesRepository
 import com.safedm.core.model.MessageSource
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -43,8 +45,19 @@ class SettingsViewModel @Inject constructor(
     private val alerts: AlertRepository,
     private val auth: AuthRepository,
     private val protection: ProtectionStatusRepository,
+    private val crashReports: CrashReports,
     updates: DetectionUpdates,
 ) : ViewModel() {
+    private val _crash = MutableStateFlow(crashReports.last())
+
+    /** Rapport du dernier plantage, à partager ou à effacer. */
+    val crash: StateFlow<String?> = _crash
+
+    fun forgetCrash() {
+        crashReports.clear()
+        _crash.value = null
+    }
+
     /** Relit l'état réel (retour d'une demande Android). */
     fun refreshStatus() = protection.refresh()
 

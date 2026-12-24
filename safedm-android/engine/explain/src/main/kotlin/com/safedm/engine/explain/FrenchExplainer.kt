@@ -81,7 +81,8 @@ class FrenchExplainer(private val engineVersion: String = ENGINE_VERSION) : Expl
             SignalType.ADVANCE_FEE -> Reason(ReasonKind.MONEY_REQUEST, "Il demande des frais d’avance", "Un vrai gain ou un vrai emploi ne se paie jamais à l’avance.")
             SignalType.ACCOUNT_THREAT -> Reason(ReasonKind.URGENCY, "Il menace de bloquer votre compte", "La menace sert à vous faire agir sans réfléchir.")
             SignalType.CREDENTIALS -> Reason(ReasonKind.SECRET_CODE, "Il demande vos identifiants", "Ne saisissez jamais vos informations depuis un lien reçu par message.")
-            SignalType.PRIZE -> Reason(ReasonKind.MONEY_REQUEST, "Un gain que vous n’attendiez pas", "Vous n’avez participé à aucun concours.")
+            SignalType.SERVICE_LURE -> Reason(ReasonKind.URGENCY, "Un colis, un paiement ou une amende à régler", "Vérifiez dans l’application ou sur le site officiel, jamais avec le lien du message.")
+            SignalType.PRIZE -> Reason(ReasonKind.MONEY_REQUEST, "Un gain que vous n’attendiez pas", "Personne n’offre une grosse somme à un inconnu, et vous n’avez participé à aucun concours.")
             SignalType.JOB_OFFER -> Reason(ReasonKind.MONEY_REQUEST, "Un emploi trop facile", "Gagner beaucoup sans effort ni entretien est un piège classique.")
             SignalType.INVESTMENT -> Reason(ReasonKind.MONEY_REQUEST, "Un gain garanti", "Aucun placement honnête ne promet de doubler votre argent.")
             SignalType.NEW_NUMBER -> Reason(ReasonKind.PERSONAL_NUMBER, "« J’ai changé de numéro »", "Appelez la personne sur son ancien numéro avant de répondre.")
@@ -165,7 +166,7 @@ class FrenchExplainer(private val engineVersion: String = ENGINE_VERSION) : Expl
     }
 
     companion object {
-        const val ENGINE_VERSION = "2.0.0-rules"
+        const val ENGINE_VERSION = "2.1.0-rules"
         private val LinkTypes = setOf(
             SignalType.SHORT_LINK, SignalType.LOOKALIKE_DOMAIN, SignalType.BRAND_IN_LINK, SignalType.IP_LINK,
             SignalType.PUNYCODE, SignalType.SUSPICIOUS_TLD, SignalType.APK_LINK, SignalType.KNOWN_BAD_LINK,

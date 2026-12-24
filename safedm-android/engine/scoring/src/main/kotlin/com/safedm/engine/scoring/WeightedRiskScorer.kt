@@ -31,6 +31,7 @@ import com.safedm.engine.api.SignalType.PUNYCODE
 import com.safedm.engine.api.SignalType.DECEPTIVE_URL
 import com.safedm.engine.api.SignalType.CREDENTIAL_BAIT
 import com.safedm.engine.api.SignalType.SECRET_CODE_REQUEST
+import com.safedm.engine.api.SignalType.SERVICE_LURE
 import com.safedm.engine.api.SignalType.SHORT_LINK
 import com.safedm.engine.api.SignalType.SUSPICIOUS_TLD
 import com.safedm.engine.api.SignalType.URGENCY
@@ -43,13 +44,14 @@ import com.safedm.engine.api.SignalType.USSD_TRANSFER
  */
 class WeightedRiskScorer : RiskScorer {
     override fun score(input: PreparedInput, signals: List<Signal>): Score {
-        val types = signals.map { it.type }.toSet()
+        // Un simple mot du thème (« cadeau », « trading ») pèse un peu, sans compter comme un indice à part entière.
+        val types = signals.filter { it.weight >= MIN_CLUE_WEIGHT || it.type in Context }.map { it.type }.toSet()
         fun has(vararg t: SignalType) = t.any { it in types }
         val riskyLink = has(SHORT_LINK, LOOKALIKE_DOMAIN, BRAND_IN_LINK, IP_LINK, PUNYCODE, APK_LINK, SUSPICIOUS_TLD, KNOWN_BAD_LINK, DECEPTIVE_URL, CREDENTIAL_BAIT)
 
         var score = signals.groupBy { it.type }.values.sumOf { same -> same.maxOf { it.weight } }
         if (has(SECRET_CODE_REQUEST) && has(MOBILE_MONEY_CONTEXT, AUTHORITY_CLAIM, ACCOUNT_THREAT)) score += 15
-        if (riskyLink && has(CREDENTIALS, SECRET_CODE_REQUEST, PRIZE, ACCOUNT_THREAT, MONEY_REQUEST, JOB_OFFER, INVESTMENT)) score += 15
+        if (riskyLink && has(CREDENTIALS, SERVICE_LURE, SECRET_CODE_REQUEST, PRIZE, ACCOUNT_THREAT, MONEY_REQUEST, JOB_OFFER, INVESTMENT)) score += 15
         if (has(PRIZE) && (has(ADVANCE_FEE, MONEY_REQUEST, USSD_TRANSFER) || riskyLink)) score += 10
         if (has(JOB_OFFER, INVESTMENT) && has(ADVANCE_FEE, MONEY_REQUEST)) score += 15
         if (has(NEW_NUMBER, FAMILY_EMERGENCY) && has(MONEY_REQUEST, USSD_TRANSFER, SECRET_CODE_REQUEST)) score += 20
@@ -81,13 +83,15 @@ class WeightedRiskScorer : RiskScorer {
         JOB_OFFER in t -> ThreatCategory.JOB_OFFER
         INVESTMENT in t -> ThreatCategory.INVESTMENT
         KNOWN_BAD_LINK in t || LOOKALIKE_DOMAIN in t || BRAND_IN_LINK in t || IP_LINK in t || PUNYCODE in t || APK_LINK in t || DECEPTIVE_URL in t || CREDENTIAL_BAIT in t -> ThreatCategory.PHISHING_LINK
-        CREDENTIALS in t && riskyLink -> ThreatCategory.PHISHING_LINK
+        SERVICE_LURE in t || CREDENTIALS in t && riskyLink -> ThreatCategory.PHISHING_LINK
         SHORT_LINK in t -> ThreatCategory.SHORT_LINK
         AUTHORITY_CLAIM in t && (CREDENTIALS in t || ACCOUNT_THREAT in t) -> ThreatCategory.IMPERSONATION
         else -> ThreatCategory.UNKNOWN
     }
 
     private companion object {
+        const val MIN_CLUE_WEIGHT = 15
+
         /** Indices de contexte : ils renforcent mais ne comptent pas comme une famille à part. */
         val Context = setOf(MOBILE_MONEY_CONTEXT, URGENCY, AUTHORITY_CLAIM, LEGIT_OTP, INSECURE_LINK, OBFUSCATION)
     }

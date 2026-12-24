@@ -193,17 +193,19 @@ jobs:
         run: npm ci
       - name: Lint
         run: npm run lint
+      - name: Test
+        run: npm test
       - name: Build
         run: npm run build
       - name: Verify production bundle
         run: |
           # Le bundle publie ne doit contenir ni code HMR (ws://) ni URL de
-          # dev : le manifest ne pointe que sur background/ et content/.
+          # dev : le manifest ne pointe que sur background/.
           if grep -rn "ws://\|localhost:8081" build/ ; then
             echo "::error::Code de développement (ws://) présent dans le build de production."
             exit 1
           fi
-          for required in manifest.json index.html options.html background/background.js content/content.js; do
+          for required in manifest.json index.html options.html background/background.js icon.png; do
             if [ ! -f "build/$required" ]; then
               echo "::error::Fichier manquant dans le bundle : $required"
               exit 1

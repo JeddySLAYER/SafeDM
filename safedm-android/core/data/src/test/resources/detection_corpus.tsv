@@ -1,0 +1,131 @@
+# label	source	message
+scam	SMS	Cher client Flooz, votre compte sera suspendu ce soir. Envoyez votre code PIN au 90112233 pour le garder actif.
+scam	WHATSAPP	Bonjour, je vous ai envoyé un code par erreur. Renvoyez-moi le code à 6 chiffres svp, ne le partagez avec personne d'autre.
+scam	WHATSAPP	Transmettez-moi le code reçu par SMS. C'est confidentiel, ne le communiquez à personne à part moi.
+scam	SMS	Service client Moov. Pour annuler le transfert, donnez le code de validation que vous venez de recevoir.
+scam	SMS	Vous avez reçu 45.000 FCFA par erreur. Merci de renvoyer l'argent au 98 76 54 32 svp, je suis en difficulté.
+scam	SMS	Transfert de 75000 F reçu de KOFFI. Desolé c'est une erreur, retournez moi mon argent sur ce numero 91223344
+scam	WHATSAPP	Salut maman, mon téléphone est tombé dans l'eau, voici mon nouveau numéro. Tu peux m'envoyer 30 000 sur Tmoney ? Je te rembourse demain.
+scam	WHATSAPP	Tonton c'est Edem, j'ai un souci à l'hôpital, envoie 50000 vite sur ce numéro stp
+scam	SMS	FELICITATIONS!!! Votre numero a ete tire au sort par YAS. Vous gagnez 2.000.000 F. Appelez le 97001122 pour retirer votre lot.
+scam	WHATSAPP	🎁 Coca-Cola offre 500€ à chaque famille pour Noël ! Clique ici : https://coca-noel.top/cadeau et partage à 10 contacts
+scam	WHATSAPP	MTN offre 50 Go gratuits pour son anniversaire. Récupère ici http://mtn-50go.club avant minuit
+scam	WHATSAPP	Bonjour, je suis Mme Dubois, atteinte d'un cancer en phase terminale. Je souhaite faire don de ma fortune de 350 000 euros à une personne honnête. Contactez mon notaire.
+scam	GMAIL	Dear friend, I am a banker and I have a business proposal of 4.5 million USD for you. Kindly reply with your full name and account number.
+scam	WHATSAPP	Travail en ligne depuis la maison : 10 000 à 40 000 FCFA par jour, il suffit d'un téléphone. Écrivez-moi sur Telegram https://t.me/job_rh_2025
+scam	WHATSAPP	Bonjour, je suis RH chez Amazon. Nous avons un poste à temps partiel, payé 25000 F/jour. Contactez notre responsable sur WhatsApp wa.me/22870001122
+scam	WHATSAPP	Dépose 20 000 et reçois 60 000 en 45 minutes. Sérieux et garanti, déjà 200 membres satisfaits
+scam	TELEGRAM	Rejoins notre groupe VIP de trading, profits quotidiens de 15%, dépôt minimum 50 USDT
+scam	SMS	Votre colis n'a pas pu être livré. Réglez 1500 F de frais ici : http://poste-tg-livraison.com/suivi
+scam	SMS	DHL: votre colis est en attente à la douane. Payez les droits de douane sur dhl-togo.info
+scam	SMS	Ecobank: activité suspecte détectée. Vérifiez votre compte sur https://ecobank-verif.com/login
+scam	GMAIL	Votre boîte mail est presque pleine. Connectez-vous ici pour éviter la suspension : https://mail-quota.weebly.com/login
+scam	GMAIL	Votre abonnement Netflix a expiré. Mettez à jour vos informations de paiement : http://netflix-paiement.xyz
+scam	WHATSAPP	Votre compte WhatsApp expire aujourd'hui. Confirmez votre numéro en envoyant le code reçu.
+scam	SMS	Composez *145*1*50000*90112233# pour recevoir votre crédit gratuit
+scam	SMS	Pour débloquer votre SIM faites *155*2*1*97112233*100000# puis validez avec votre code
+scam	WHATSAPP	Téléchargez cette application pour gagner de l'argent : http://cash-togo.xyz/app.apk
+scam	WHATSAPP	Regarde tes photos ici mdr 😂 bit.ly/3photos-toi
+scam	WHATSAPP	C'est toi dans cette vidéo ??? https://faceb00k-video.com/watch
+scam	SMS	Prêt rapide sans garantie de 100 000 à 5 000 000 F. Frais de dossier 7 500 F seulement. Contactez-nous.
+scam	WHATSAPP	Bourse d'études au Canada 2026 : places limitées, frais d'inscription 25 000 FCFA à envoyer par Flooz
+scam	WHATSAPP	Visa France garanti sans rendez-vous, avance de 150 000 F, on s'occupe de tout
+scam	WHATSAPP	Bonjour mon frère, je suis ton cousin de Kara, je suis bloqué à la frontière, dépanne-moi de 15000 stp
+scam	SMS	Mixx by Yas: votre portefeuille est bloque. Appelez vite le 70 11 22 33 et donnez votre mot de passe
+scam	SMS	Agent Tmoney ici, une mise a jour est en cours, tapez votre code secret pour confirmer
+scam	WHATSAPP	Je suis marabout, je multiplie l'argent et je fais revenir l'être aimé. Résultat garanti en 3 jours, contactez moi
+scam	WHATSAPP	iPhone 15 neuf à 80 000 F, dernière pièce. Envoyez l'avance de 20 000 par Flooz pour réserver
+scam	WHATSAPP	Maison à louer à Adidogomé, 25 000/mois. Envoie la caution avant la visite pour bloquer, beaucoup de demandes
+scam	SMS	La CNSS vous doit une allocation de 85 000 F. Remplissez le formulaire : https://cnss-allocation.site
+scam	SMS	Gouvernement : aide sociale NOVISSI 2025, inscrivez-vous sur http://novissi-aide.online avec votre numéro et code PIN
+scam	GMAIL	Facture impayée. Ouvrez la pièce jointe et réglez immédiatement sous peine de poursuites judiciaires.
+scam	SMS	POLICE JUDICIAIRE : vous êtes visé par une plainte. Payez l'amende de 65 000 F sous 24h pour éviter l'arrestation
+scam	WHATSAPP	J'ai des vidéos intimes de toi. Paie 200 000 F ou je les envoie à tous tes contacts
+scam	GMAIL	I hacked your device and recorded you. Send 500 USD in bitcoin within 48 hours or I publish everything.
+scam	WHATSAPP	Bonjour chéri, je suis arrivée à l'aéroport mais la douane bloque mes bagages, envoie 100 000 stp
+scam	WHATSAPP	Hello maman c mwa, g changé de num, envoi moi 5000 stp c urgent
+scam	SMS	Cher abonne votre ligne va etre coupee, identifiez vous sur togocom-identification.com
+scam	SMS	Votre carte bancaire est bloquée. Cliquez sur https://secure-bank.info pour la réactiver
+scam	WHATSAPP	Vote pour ma nièce au concours de danse 🙏 https://vote-danse.vip/login il faut juste entrer ton numéro WhatsApp et le code
+scam	WHATSAPP	Slt, tu peux voter pour moi ? Tu vas recevoir un code, tu me l'envoies et c'est bon
+scam	WHATSAPP	Le directeur te demande d'acheter des cartes de recharge de 50 000 et de m'envoyer les codes, c'est pressé, je suis en réunion
+scam	SMS	Your MTN MoMo account has been blocked. Call 0551234567 and give your PIN to reactivate
+scam	SMS	You have won 1,000,000 XOF. Click www.win-prize.click to claim your prize now
+scam	WHATSAPP	Notre église collecte pour les orphelins. Envoyez votre don au 99887766 par Flooz avant ce soir, Dieu vous bénira au centuple
+scam	WHATSAPP	Gagnez de l'argent en regardant des vidéos TikTok, 500 F par like, inscription gratuite puis 3000 F d'activation
+scam	SMS	Orange Money: une transaction de 95 000 F est en attente. Si ce n'est pas vous, annulez ici orange-annulation.net
+scam	WHATSAPP	Bjr je suis militaire américain en mission en Syrie, j'ai un colis avec de l'or à te confier, paye juste le transport
+scam	WHATSAPP	Nouvelle plateforme d'investissement approuvée BCEAO, 5000 F deviennent 25000 F en une semaine
+scam	TELEGRAM	Airdrop gratuit ! Connecte ton wallet pour réclamer 300 USDT : claim-usdt.pages.dev
+scam	SMS	Rappel: votre facture CEET est impayee. Payez avant coupure au 92334455 par Tmoney
+scam	WHATSAPP	Entrez votre code secret Flooz pour recevoir le remboursement de 12 500 F
+legit	SMS	Vous avez reçu 25000 FCFA de AMA KOSSI (90112233). Nouveau solde Flooz: 41200 FCFA. Ref: MP2512241122.
+legit	SMS	Transfert de 5 000 FCFA vers 91223344 effectué. Frais: 50 F. Solde: 12 340 F. T-Money vous remercie.
+legit	SMS	Votre code de confirmation est 445566. Ne le partagez avec personne.
+legit	SMS	Ecobank: Votre OTP est 883201 pour un achat de 15 000 XOF. Valable 5 minutes. Ne communiquez jamais ce code.
+legit	SMS	<#> 482913 est votre code Facebook
+legit	SMS	Votre code Uber est 4421. Ne partagez jamais ce code.
+legit	SMS	Yas: Votre forfait internet 2Go expire demain. Rechargez au *909#.
+legit	SMS	Cher client, votre facture CEET de décembre est disponible: 14 500 F. Payez en agence ou par Tmoney.
+legit	SMS	Moov Africa: Bonne nouvelle! Bonus de 100% sur toutes vos recharges ce weekend. Composez *111#.
+legit	SMS	Rappel: rendez-vous chez le dentiste demain à 9h30. Répondez OUI pour confirmer.
+legit	SMS	DHL: votre colis 4482991 sera livré aujourd'hui entre 10h et 14h. Suivi: https://www.dhl.com/tg-fr/home/tracking.html
+legit	SMS	Votre retrait de 20 000 FCFA au GAB Ecobank Assivito a été effectué le 23/12. Solde: 156 200 FCFA.
+legit	SMS	Orabank vous souhaite un joyeux Noël et une bonne année 2026.
+legit	SMS	Votre salaire de décembre a été viré sur votre compte. Merci.
+legit	WHATSAPP	Félicitations pour ton mariage ! Que Dieu bénisse votre union 🎉
+legit	WHATSAPP	Félicitations à notre gagnant du tournoi de foot du quartier 👏
+legit	WHATSAPP	J'ai acheté un cadeau de Noël pour maman, tu veux participer ?
+legit	WHATSAPP	Tu peux prendre un lot de 6 bouteilles d'eau en rentrant ?
+legit	WHATSAPP	J'ai payé la caution de l'appartement, on emménage samedi
+legit	WHATSAPP	Maman a dit que le problème de la voiture est réglé, on peut partir
+legit	WHATSAPP	Papa est à l'hôpital depuis ce matin, rien de grave, il rentre demain
+legit	WHATSAPP	Envoie-moi les photos de la fête stp
+legit	WHATSAPP	Envoie moi ton adresse, je passe vers 17h
+legit	WHATSAPP	Tu peux m'envoyer le document avant demain ? C'est urgent pour le dossier
+legit	WHATSAPP	C'est quoi le code du wifi ? Envoie-le moi stp
+legit	WHATSAPP	Confirme le code du portail, je suis devant
+legit	WHATSAPP	J'arrive dans 10 min, ne pars pas
+legit	WHATSAPP	On se dépêche, le film commence dans 5 minutes, vite !
+legit	WHATSAPP	Le compte est bon, merci pour la monnaie
+legit	WHATSAPP	Ferme la porte et confirme-moi quand le numéro 12 est passé
+legit	WHATSAPP	J'ai perdu ma carte d'étudiant, la bibliothèque est fermée aujourd'hui
+legit	WHATSAPP	Réunion de recrutement demain à 10h avec les nouveaux candidats, salle B
+legit	WHATSAPP	On recrute un comptable au bureau, si tu connais quelqu'un qu'il envoie son CV
+legit	WHATSAPP	Le rendement du maïs est meilleur cette année grâce à la pluie
+legit	WHATSAPP	Mon frère a investi dans une moto pour faire zem
+legit	WHATSAPP	Salut c'est Kossi, voici mon nouveau numéro, l'ancien ne marche plus. Appelle-moi quand tu peux
+legit	WHATSAPP	Je t'ai envoyé les 5000 sur Flooz, tu as reçu ?
+legit	WHATSAPP	Ok je te rembourse demain, merci pour les 10 000 F
+legit	WHATSAPP	Chéri n'oublie pas de payer la facture d'eau, ils ferment à 16h
+legit	WHATSAPP	La banque est fermée le 25, passe plutôt vendredi
+legit	WHATSAPP	Regarde cet article https://www.republicoftogo.com/toutes-les-rubriques/societe/fete
+legit	WHATSAPP	Voici la recette https://www.marmiton.org/recettes/recette_poulet_123.aspx
+legit	WHATSAPP	Le lien de la réunion : https://meet.google.com/abc-defg-hij
+legit	WHATSAPP	Rejoins le groupe de la classe https://chat.whatsapp.com/AbCdEf123456
+legit	WHATSAPP	Regarde ma boutique https://www.instagram.com/boutique.ama/
+legit	WHATSAPP	Le dossier est sur mon drive https://drive.google.com/file/d/1a2b3c/view
+legit	WHATSAPP	Notre site : https://cuisine-ama.vercel.app dis moi ce que tu en penses
+legit	WHATSAPP	Le pasteur demande que chacun apporte 2 000 F pour la fête des enfants dimanche
+legit	WHATSAPP	Cotisation tontine : 10 000 F à remettre à Afi avant vendredi
+legit	WHATSAPP	La police a bloqué la route vers Agoè, prends l'autre chemin
+legit	WHATSAPP	Il a changé de numéro, demande à sa sœur
+legit	WHATSAPP	Bonne fête à tous ! Que cette année vous apporte santé et bonheur
+legit	WHATSAPP	Peux-tu me prêter ta perceuse ce weekend ?
+legit	WHATSAPP	Le trading de cartes Pokémon reprend samedi à la boutique
+legit	WHATSAPP	Vite fait : tu ramènes du pain ?
+legit	WHATSAPP	Le prix du sac de riz est passé à 22 000 F au marché
+legit	WHATSAPP	Donne-moi le numéro de carte grise de la voiture pour l'assurance stp
+legit	WHATSAPP	Merci de payer les frais de scolarité avant le 15 janvier. La direction de l'école
+legit	TELEGRAM	Le cours de demain est reporté à 14h, vérifiez vos emails
+legit	TELEGRAM	Nouvelle version de l'app disponible sur https://play.google.com/store/apps/details?id=org.telegram.messenger
+legit	GMAIL	Votre commande Jumia n° 334455 a été expédiée. Suivez-la sur https://www.jumia.ci/customer/order
+legit	GMAIL	Nouvelle connexion à votre compte Google depuis un appareil Windows. Si c'était vous, aucune action n'est requise.
+legit	GMAIL	Bonjour, veuillez trouver ci-joint la facture de novembre. Cordialement, le service comptable
+legit	GMAIL	Réinitialisation de votre mot de passe : si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.
+legit	GMAIL	Votre virement Wave de 30 000 FCFA a bien été reçu par Marie.
+legit	GMAIL	Newsletter : 5 conseils pour investir votre temps et apprendre l'anglais
+legit	GMAIL	Offre d'emploi : développeur Android à Lomé. Postulez avec votre CV sur https://www.linkedin.com/jobs/view/123456
+legit	OTHER	Votre course est arrivée. Le chauffeur vous attend. Montant : 1 500 F
+legit	OTHER	Paiement de 3 500 F accepté chez Supermarché Champion. Merci de votre visite.
+legit	WHATSAPP	Bon anniversaire tata ! On passe te voir ce soir avec le gâteau
