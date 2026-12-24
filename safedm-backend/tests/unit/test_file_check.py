@@ -22,7 +22,9 @@ def test_virustotal_file_states():
         client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(status, json=body or {})))
         return svc.virustotal_file(Settings(virustotal_api_key="k"), H, client).status
 
-    stats = lambda m, s, h: {"data": {"attributes": {"last_analysis_stats": {"malicious": m, "suspicious": s, "harmless": h}}}}
+    def stats(m, s, h):
+        return {"data": {"attributes": {"last_analysis_stats": {"malicious": m, "suspicious": s, "harmless": h}}}}
+
     assert run(200, stats(12, 0, 50)) == SourceStatus.MALICIOUS
     assert run(200, stats(1, 0, 60)) == SourceStatus.SUSPICIOUS  # un seul moteur : méfiance, pas condamnation
     assert run(200, stats(0, 0, 60)) == SourceStatus.CLEAN
