@@ -47,6 +47,12 @@ def reset_cache_for_tests() -> None:
         _cache.clear()
 
 
+def cache_key(url: str) -> str:
+    """Le nom du site ignore la casse, pas le reste : « bit.ly/AbC » et « bit.ly/abc » sont deux liens différents."""
+    parts = urlsplit(url)
+    return parts._replace(scheme=parts.scheme.lower(), netloc=parts.netloc.lower(), fragment="").geturl().rstrip("/")
+
+
 def decide(sources: list[LinkSource], findings: list[page_inspector.Finding], page_ok: bool) -> tuple[LinkVerdict, int]:
     """Fusion pure (testable sans réseau). Renvoie (verdict, confiance 0-100)."""
     answered = [s for s in sources if s.status != SourceStatus.UNAVAILABLE]
@@ -84,7 +90,7 @@ class LinkCheckService:
         self.vt = vt or VirusTotalService(self.settings)
 
     def check(self, url: str) -> LinkCheckResponse:
-        key = url.rstrip("/").lower()
+        key = cache_key(url)
         ttl = self.settings.link_check_cache_seconds
         with _cache_lock:
             hit = _cache.get(key)

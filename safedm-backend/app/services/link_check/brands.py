@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 BRANDS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "Flooz (Moov Africa)": (("moov-africa.tg", "moov-africa.bj", "moov-africa.ci", "moov.tg"), ("flooz", "moov")),
     "T-Money (Togocom)": (("togocom.tg", "yas.tg", "tmoney.tg"), ("tmoney", "togocom")),
@@ -33,9 +35,17 @@ def is_official(host: str, brand: str) -> bool:
     return any(host == d or host.endswith("." + d) for d in domains)
 
 
+# Marques qui sont aussi des mots courants : « pineapple » ou « microwave » ne les citent pas.
+_COMMON_WORDS = {"orange", "wave", "apple"}
+
+
 def brand_mentioned(text: str) -> str | None:
+    """Marque citée dans un nom d'hôte ou un titre de page : mot entier si le nom est court ou courant."""
     low = text.lower()
+    tokens = set(re.split(r"[^a-z0-9]+", low))
+    if re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", low):  # hôte : sans l'extension (« republicoftogo.com » ≠ Togocom)
+        low = low.rsplit(".", 1)[0].replace(".", "").replace("-", "")
     for name, (_, words) in BRANDS.items():
-        if any(w in low for w in words if len(w) >= 4):
+        if any(w in tokens or (len(w) >= 5 and w not in _COMMON_WORDS and w in low) for w in words):
             return name
     return None

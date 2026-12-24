@@ -73,3 +73,19 @@ def test_internal_hosts_never_leave_the_server():
         assert _is_internal(host), host
     for host in ("example.com", "8.8.8.8", "flooz-secure.verif-tg.com"):
         assert not _is_internal(host), host
+
+
+def test_cache_keeps_case_sensitive_short_links_apart():
+    from app.services.link_check.service import cache_key
+
+    assert cache_key("https://bit.ly/AbC") != cache_key("https://bit.ly/abc")
+    assert cache_key("HTTPS://Bit.LY/AbC/#x") == cache_key("https://bit.ly/AbC")
+
+
+def test_brand_names_match_whole_words_when_ordinary():
+    from app.services.link_check.brands import brand_mentioned
+
+    for host in ("flooz-secure.verif-tg.com", "moneyflooz.example.com", "orange-money.verif.net", "whatsapp-verify.xyz"):
+        assert brand_mentioned(host), host
+    for host in ("pineapple.com", "lorangerie.fr", "microwave.net", "republicoftogo.com"):
+        assert brand_mentioned(host) is None, host

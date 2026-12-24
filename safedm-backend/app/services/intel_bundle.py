@@ -29,7 +29,7 @@ MAX_BUNDLE_BYTES = 2 * 1024 * 1024
 SIGNAL_TYPES = {
     "SECRET_CODE_REQUEST", "USSD_TRANSFER", "MONEY_REQUEST", "ADVANCE_FEE", "ACCOUNT_THREAT",
     "CREDENTIALS", "PRIZE", "JOB_OFFER", "INVESTMENT", "NEW_NUMBER", "FAMILY_EMERGENCY",
-    "AUTHORITY_CLAIM", "URGENCY",
+    "AUTHORITY_CLAIM", "URGENCY", "SERVICE_LURE",
 }
 DOMAIN_RE = re.compile(r"^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
 # Domaines qu'un paquet ne doit jamais bloquer : une erreur ici casserait le téléphone de tout le monde.

@@ -1,7 +1,8 @@
 """Entraîne le petit modèle de texte (LiteRT) et l'exporte avec sa fiche et ses vecteurs de référence.
 
 Usage :
-    python scripts/train_text_model.py --data messages.csv --out artifacts/text_model/v1
+    python scripts/train_text_model.py --data data/text_model/train --eval data/text_model/eval --out artifacts/text_model/v1
+    # données publiques : scripts/build_text_dataset.py ; vos messages : ajouter leurs fichiers dans train/
     # formats : .csv .tsv .txt (séparateur détecté), .json, .jsonl ; un dossier = tous ses fichiers fusionnés
     # colonnes : message, label  (label : malicious|legitimate, ou 1|0) ; export du dashboard : export.jsonl
 
@@ -34,6 +35,7 @@ from app.ml.text_tokenizer import BUCKETS, MAX_NGRAMS, TOKENIZER_VERSION, tokeni
 
 MIN_PER_CLASS = 500
 TARGET_FPR = 0.02
+ALERT_FPR = 0.0025
 EMBED_DIM = 16
 MALICIOUS = {"malicious", "phishing", "scam", "scam_financial", "social_engineering", "1", "true", "arnaque", "dangereux"}
 LEGITIMATE = {"legitimate", "benign", "benign_marketing", "safe", "0", "false", "sain", "legitime", "légitime"}
@@ -100,7 +102,17 @@ def dataset_hash(path: Path) -> str:
     return digest.hexdigest()
 
 
-def split(rows, seed=7, val=0.2):
+def groups(path: Path) -> dict[str, str]:
+    """Champ facultatif `group` : les variantes d'un même message restent du même côté du découpage."""
+    out: dict[str, str] = {}
+    for file in sorted(p for p in path.iterdir() if p.is_file()) if path.is_dir() else [path]:
+        for record in _records(file):
+            if record.get("group"):
+                out[_first(record, MESSAGE_COLUMNS).strip()] = str(record["group"])
+    return out
+
+
+def split(rows, seed=7, val=0.2, group_of=None):
     rng = random.Random(seed)
     rows = rows[:]
     rng.shuffle(rows)
@@ -108,7 +120,7 @@ def split(rows, seed=7, val=0.2):
     seen: dict[str, bool] = {}
     train, valid = [], []
     for text, y in rows:
-        key = " ".join(text.lower().split())
+        key = (group_of or {}).get(text) or " ".join(text.lower().split())
         side = seen.setdefault(key, rng.random() < val)
         (valid if side else train).append((text, y))
     return train, valid
@@ -134,13 +146,13 @@ def build_model():
     return tf.keras.Model(ids, out)
 
 
-def pick_threshold(probs, labels):
+def pick_threshold(probs, labels, target=TARGET_FPR):
     """Plus petit seuil dont le taux de faux positifs reste sous TARGET_FPR : le rappel maximal à confiance gardée."""
     legit = sorted(p for p, y in zip(probs, labels) if y == 0)
     if not legit:
         return 0.5
-    cutoff = legit[min(len(legit) - 1, int(len(legit) * (1 - TARGET_FPR)))]
-    return float(min(0.99, max(0.5, cutoff + 1e-6)))
+    cutoff = legit[min(len(legit) - 1, int(len(legit) * (1 - target)))]
+    return float(min(0.999, max(0.5, cutoff + 1e-6)))
 
 
 def metrics(probs, labels, threshold):
@@ -159,6 +171,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--eval", type=Path, help="dossier de jeux de contrôle : mesurés un par un, jamais utilisés pour régler")
     ap.add_argument("--epochs", type=int, default=40)
     ap.add_argument("--batch-size", type=int, default=64)
     ap.add_argument("--fixture", action="store_true", help="modèle de test (peu de données) : jamais à distribuer")
@@ -175,7 +188,7 @@ def main() -> int:
               "Un modèle entraîné sur si peu apprend vos exemples par cœur, pas à reconnaître une arnaque.", file=sys.stderr)
         return 2
 
-    train, valid = split(rows)
+    train, valid = split(rows, group_of=groups(args.data))
     if not valid or len({y for _, y in valid}) < 2:
         print("Validation inutilisable (une seule classe).", file=sys.stderr)
         return 2
@@ -205,6 +218,10 @@ def main() -> int:
     probs = model.predict(x_va, verbose=0).ravel().tolist()
     threshold = pick_threshold(probs, y_va.tolist())
     result = metrics(probs, y_va.tolist(), threshold)
+    # Second seuil, bien plus strict : au-dessus, l'app peut alerter (« Moyen ») sur l'avis du modèle seul.
+    alert_threshold = max(pick_threshold(probs, y_va.tolist(), ALERT_FPR), threshold)
+    result["alert_threshold"] = round(alert_threshold, 5)
+    result["alert"] = metrics(probs, y_va.tolist(), alert_threshold)
     print("Validation :", json.dumps(result, ensure_ascii=False))
 
     converter = tf.lite.TFLiteConverter.from_keras_model(model)
@@ -228,6 +245,15 @@ def main() -> int:
         print("Export refusé : le modèle converti ne se comporte plus comme l'original.", file=sys.stderr)
         return 3
 
+    # Le seuil est choisi sur la validation : seuls ces jeux jamais vus disent ce que vaut vraiment le modèle.
+    held_out = {}
+    for file in sorted(args.eval.iterdir()) if args.eval else []:
+        cases = load(file)
+        scores = model.predict(to_x(cases), verbose=0).ravel().tolist()
+        truth = [y for _, y in cases]
+        held_out[file.stem] = metrics(scores, truth, threshold) | {"alert": metrics(scores, truth, alert_threshold)}
+        print(f"Contrôle {file.stem} :", json.dumps(held_out[file.stem]))
+
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "safedm_text.tflite").write_bytes(blob)
     golden = [{"text": t, "ids": tokenize(t), "probability": round(lite(tokenize(t)), 5)} for t, _ in valid[:20]]
@@ -236,7 +262,7 @@ def main() -> int:
         "fixture": args.fixture,
         "tokenizer_version": TOKENIZER_VERSION, "buckets": BUCKETS, "max_ngrams": MAX_NGRAMS,
         "samples": {"train": len(train), "validation": len(valid), "malicious": pos, "legitimate": neg},
-        "validation": result, "size_bytes": len(blob),
+        "validation": result, "held_out": held_out, "size_bytes": len(blob),
         "sha256": hashlib.sha256(blob).hexdigest(), "dataset_sha256": dataset_hash(args.data),
     }
     (args.out / "model_card.json").write_text(json.dumps(card, indent=2, ensure_ascii=False), encoding="utf-8")
