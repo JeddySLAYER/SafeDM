@@ -1,66 +1,43 @@
-# SafeDM — extension navigateur (MVP)
+# SafeDM – extension navigateur
 
-Extension Chrome MV3 pour analyser des **liens** et **textes** via l’API SafeDM.
+Extension Chrome (Manifest V3) qui vérifie **un lien avant de l'ouvrir**. Sans compte, sans suivi de navigation.
 
-## Fonctionnalités
+## Ce qu'elle fait
 
-- Popup : connexion (JWT) + analyse URL/texte
-- Page **Paramètres** : configuration API, statut de session et effacement local
-- Menu contextuel : **Vérifier avec SafeDM** (lien ou sélection) → bannière ALLOW / WARN / BLOCK
-- Branding SafeDM (bleu `#1769d4`)
+- **Fenêtre** : collez un lien (ou partez de l'onglet courant) → verdict, raisons en clair, sources consultées.
+- **Clic droit** sur un lien, ou sur un texte sélectionné (ses liens sont extraits, avec ou sans `https://`) → bannière dans la page.
+- **Paramètres** : choisir le serveur (développement), effacer les données locales.
+
+## Comment elle conclut (comme l'app Android)
+
+1. **Analyse de l'adresse, hors ligne** (`src/links/local.js`) : adresse déguisée (`@`), numérique, lettres imitées, raccourci, sous-domaines en cascade, imitation de marque, programme à télécharger…
+2. **Serveur SafeDM** (`POST /links/check`) : réputation de plusieurs sources (communauté, VirusTotal, Safe Browsing, URLhaus, OpenPhish, âge du domaine) et lecture de la page sans que personne ne l'ouvre.
+
+Règles (`src/links/verdict.js`, testées) : on ne dit jamais « sûr ». « Aucun signal » exige que le serveur ait conclu ainsi **et** que l'adresse n'ait rien de piégé ; sans réponse du serveur : « je ne peux pas confirmer ». Le serveur peut aggraver un verdict local, jamais l'effacer.
+
+## Vie privée et permissions
+
+- Seule l'**adresse** du lien vérifié est envoyée (sans la partie après « # »), sur action de l'utilisateur ; jamais le contenu des pages ni l'historique.
+- Permissions : `activeTab` (l'onglet courant, à l'ouverture de la fenêtre ou au clic droit), `scripting` (afficher la bannière à ce moment-là), `contextMenus`, `storage` (adresse du serveur). **Aucun script n'est injecté en permanence dans les pages.**
+
+## Organisation
+
+```
+extension/           manifest + icône, recopiés à la racine du paquet
+src/shared/          config, storage, permissions d'hôte, appel API
+src/links/           extraction, analyse locale, fusion des verdicts, vérification
+src/background/      service worker (menus) + bannière injectée (Shadow DOM)
+src/popup/           fenêtre         src/options/   paramètres
+src/styles/          tokens.css (palette V2) → base.css → popup.css / options.css
+tests/               node --test
+```
 
 ## Développement
 
 ```shell
-cd safedm-extension/SafeDM
 npm install
-npm run dev
+npm run dev      # reconstruit à chaque changement dans build/
+npm test && npm run lint && npm run build
 ```
 
-1. Ouvrir `chrome://extensions/`
-2. Activer le mode développeur
-3. **Charger l’extension non empaquetée** → dossier `dev/`
-
-> Ne pas modifier le code entre `HMR-START` et `HMR-END` (rechargé auto en dev, retiré en build prod).
-
-## Production
-
-```shell
-npm run build
-```
-
-Charger le dossier `build/` dans Chrome.
-
-## API
-
-Par défaut : `https://safedmnew-back.fastapicloud.dev/api/v1`
-
-Endpoints utilisés :
-
-- `POST /auth/login`
-- `POST /analysis`
-- `POST /analysis/link` (puis `/analysis/url`, puis fallback message)
-
-Une analyse lancée explicitement depuis le popup ou le menu contextuel transmet
-le contenu à l’API avec `consent_external: true`. Le backend refuse par défaut
-les analyses qui n’expriment pas ce consentement.
-
-Pour un backend local : dans le popup → **API avancée** →  
-`http://127.0.0.1:8000/api/v1`  
-(ou stocker la clé `safedm_api_base` dans `chrome.storage.local`).
-
-La page **Paramètres** est accessible depuis le popup connecté ou depuis le menu
-des extensions Chrome. Elle accepte uniquement HTTPS pour les serveurs distants ;
-les adresses localhost restent autorisées pour le développement. Le JWT n’est
-jamais affiché dans cette page : « Effacer la session locale » supprime le token
-et le nom d’utilisateur mémorisés.
-
-Les requêtes expirent après 15 secondes. Une API distante doit utiliser HTTPS ;
-`localhost` et `127.0.0.1` restent autorisés pour le développement local.
-
-## Test rapide
-
-1. Se connecter avec un compte SafeDM
-2. Coller une URL → **Analyser**
-3. Sur une page web : clic droit sur un lien → **Vérifier avec SafeDM**
-4. Vérifier la bannière (vert / ambre / rouge)
+`chrome://extensions` → mode développeur → **Charger l'extension non empaquetée** → dossier `build/`. Après une modification, rechargez l'extension.

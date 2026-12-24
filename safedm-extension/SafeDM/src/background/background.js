@@ -1,155 +1,58 @@
-// HMR-START
-import handleReload from "./handleReload.js";
-handleReload();
-// HMR-END
-
-import {
-  analyzeContent,
-  ApiError,
-  normalizeResult,
-} from "../shared/api.js";
-import { getToken } from "../shared/storage.js";
+import { checkLink } from "../links/check.js";
+import { extractLinks } from "../links/extract.js";
+import { Verdict } from "../links/verdict.js";
+import { showBanner } from "./banner.js";
 
 const MENU_LINK = "safedm-check-link";
 const MENU_SELECTION = "safedm-check-selection";
+const WORST = [Verdict.DANGEROUS, Verdict.SUSPICIOUS, Verdict.UNKNOWN, Verdict.NO_SIGNAL];
 
 function createMenus() {
   chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({
-      id: MENU_LINK,
-      title: "Vérifier avec SafeDM",
-      contexts: ["link"],
-    });
-    chrome.contextMenus.create({
-      id: MENU_SELECTION,
-      title: "Vérifier avec SafeDM",
-      contexts: ["selection"],
-    });
+    chrome.contextMenus.create({ id: MENU_LINK, title: "Vérifier ce lien avec SafeDM", contexts: ["link"] });
+    chrome.contextMenus.create({ id: MENU_SELECTION, title: "Vérifier les liens du texte avec SafeDM", contexts: ["selection"] });
   });
 }
 
-chrome.runtime.onInstalled.addListener(() => {
-  createMenus();
-});
+chrome.runtime.onInstalled.addListener(createMenus);
+chrome.runtime.onStartup.addListener(createMenus);
 
-chrome.runtime.onStartup?.addListener?.(() => {
-  createMenus();
-});
-
-async function ensureAuth() {
-  const token = await getToken();
-  if (!token) {
-    throw new ApiError(
-      "Connectez-vous depuis la fenêtre SafeDM pour analyser.",
-      401,
-      null,
-    );
-  }
-}
-
-async function runAnalysis(text) {
-  await ensureAuth();
-  return analyzeContent(text);
-}
-
-async function pushBannerToTab(tabId, payload) {
+async function show(tabId, payload) {
   if (!tabId) return;
   try {
-    await chrome.tabs.sendMessage(tabId, {
-      action: "safedmShowResult",
-      payload,
-    });
+    await chrome.scripting.executeScript({ target: { tabId }, func: showBanner, args: [payload] });
   } catch {
-    // Page may block content scripts (chrome://, Web Store, etc.)
+    // Pages internes de Chrome, boutique d'extensions… : aucune injection possible, on ne fait rien.
   }
+}
+
+function describe(result) {
+  return {
+    state: result.verdict,
+    headline: result.headline,
+    reasons: result.reasons.slice(0, 3).map((r) => r.title),
+    url: result.url,
+  };
 }
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const tabId = tab?.id;
-  let text = "";
-
-  if (info.menuItemId === MENU_LINK) {
-    text = info.linkUrl || "";
-  } else if (info.menuItemId === MENU_SELECTION) {
-    text = info.selectionText || "";
-  } else {
+  const links = info.menuItemId === MENU_LINK ? [info.linkUrl] : extractLinks(info.selectionText);
+  if (!links.filter(Boolean).length) {
+    await show(tabId, { state: Verdict.UNKNOWN, headline: "Aucun lien dans ce texte.", reasons: ["SafeDM vérifie les liens : sélectionnez-en un ou faites un clic droit dessus."] });
     return;
   }
-
-  if (!text.trim()) {
-    await pushBannerToTab(tabId, {
-      decision: "WARN",
-      headline: "Rien à analyser",
-      summary: "Aucun lien ou texte sélectionné.",
-      can_open: true,
-    });
-    return;
-  }
-
-  await pushBannerToTab(tabId, {
-    decision: "PENDING",
-    headline: "Analyse SafeDM en cours…",
-    summary: text.slice(0, 120),
-    can_open: true,
-  });
-
+  await show(tabId, { state: "PENDING", headline: "Vérification en cours…", url: links[0] });
   try {
-    const result = await runAnalysis(text);
-    await pushBannerToTab(tabId, result);
-  } catch (err) {
-    await pushBannerToTab(tabId, {
-      decision: "WARN",
-      headline: err?.message || "L’analyse n’a pas abouti.",
-      summary: err?.status === 401 ? "Ouvrez la fenêtre SafeDM pour vous connecter." : null,
-      can_open: true,
-      error: true,
-    });
+    // Un lien illisible ne doit pas faire perdre le résultat des autres.
+    const settled = await Promise.allSettled(links.map((link) => checkLink(link)));
+    const results = settled.filter((r) => r.status === "fulfilled").map((r) => r.value);
+    if (!results.length) throw settled[0].reason;
+    const worst = results.sort((a, b) => WORST.indexOf(a.verdict) - WORST.indexOf(b.verdict))[0];
+    const payload = describe(worst);
+    if (results.length > 1) payload.headline = `${results.length} liens vérifiés. Le plus risqué : ${payload.headline.toLowerCase()}`;
+    await show(tabId, payload);
+  } catch (error) {
+    await show(tabId, { state: Verdict.UNKNOWN, headline: error?.message || "La vérification n’a pas abouti." });
   }
-});
-
-chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
-  if (request?.action === "getTabInfo") {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      const t = tabs[0];
-      if (t) {
-        sendResponse({ url: t.url, title: t.title, id: t.id });
-      } else {
-        sendResponse(null);
-      }
-    });
-    return true;
-  }
-
-  if (request?.action === "analyze") {
-    (async () => {
-      try {
-        const text = request.text || "";
-        const result = await runAnalysis(text);
-        sendResponse({ ok: true, result });
-
-        if (request.showOnPage && request.tabId) {
-          await pushBannerToTab(request.tabId, result);
-        }
-      } catch (err) {
-        sendResponse({
-          ok: false,
-          error: err?.message || "L’analyse n’a pas abouti.",
-          status: err?.status,
-        });
-      }
-    })();
-    return true;
-  }
-
-  if (request?.action === "showResultOnPage") {
-    (async () => {
-      const tabId = request.tabId;
-      const payload = normalizeResult(request.result, request.text || "");
-      await pushBannerToTab(tabId, payload);
-      sendResponse({ ok: true });
-    })();
-    return true;
-  }
-
-  return false;
 });

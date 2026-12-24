@@ -1,0 +1,19 @@
+html, body { width: 380px; }
+.popup-hero { background: var(--sky); border-radius: 0 0 var(--radius-lg) var(--radius-lg); padding: 18px 20px 20px; display: grid; gap: 6px; }
+.popup-hero .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--ink); }
+.popup-hero .brand img { width: 24px; height: 24px; }
+.popup-hero p.muted { color: #1d3557; }
+.popup-main { padding: 16px 20px 20px; display: grid; gap: 14px; }
+.card { background: var(--brume); border-radius: var(--radius-lg); padding: 16px; display: grid; gap: 10px; }
+.card.dangerous { background: var(--danger-bg); color: var(--danger-ink); }
+.card.suspicious { background: var(--warn-bg); }
+.card .headline { font-family: var(--font-display); font-weight: 800; font-stretch: 90%; font-size: 1.2rem; line-height: 1.15; color: var(--ink); }
+.card.dangerous .headline { color: var(--danger-ink); }
+.reasons { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.reasons li { border-top: 1px solid rgba(11, 37, 69, 0.1); padding-top: 8px; }
+.reasons strong { display: block; }
+.sources { display: grid; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+.sources div { display: flex; justify-content: space-between; gap: 8px; }
+.note { font-size: 0.8rem; color: var(--muted); }
+.error { background: var(--danger-bg); color: var(--danger-ink); border-radius: var(--radius-md); padding: 10px 14px; }
+.footer { display: flex; justify-content: space-between; align-items: center; }
