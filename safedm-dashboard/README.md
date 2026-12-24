@@ -1,33 +1,28 @@
-# SafeDM Dashboard
+# SafeDM – dashboard d'administration
 
-Interface d'administration React (**JavaScript**) — Sprint 8.
-
-## Setup
+React + Vite (JavaScript). Réservé aux comptes `is_admin=true`.
 
 ```bash
-cd safedm-dashboard
 npm install
-copy .env.example .env
-npm run dev
+cp .env.example .env
+npm run dev      # http://127.0.0.1:5173 ; /api est relayé vers http://127.0.0.1:8000
+npm run lint && npm test && npm run build
 ```
 
-Ouvrir http://127.0.0.1:5173 — compte avec `is_admin=true`.
+`VITE_API_BASE_URL` : adresse de l'API. Vide : `/api/v1` en développement, l'API de production sinon.
 
-En dev, Vite proxy `/api` → `http://127.0.0.1:8000` (évite les soucis CORS `localhost` vs `127.0.0.1`).
+## Pages (`src/features/<domaine>/`)
 
-## Fonctionnalités
+| Page | Rôle | Concerne l'app Android 2.x |
+| --- | --- | --- |
+| Actualités | Rédiger, publier, retirer un bulletin | oui |
+| Menaces, Signalements | Modération, relecture pour l'entraînement | oui |
+| Vérification de liens | La même vérification que l'app | oui |
+| Règles de détection | Empreintes de fichiers (oui), applications officielles (1.x seulement) | en partie |
+| Guide, Textes légaux, Applications, Utilisateurs | Contenu et comptes | textes légaux |
+| Entraînement, Opérations | Patch JSON à 50 caractéristiques et son déploiement | non, app 1.x seulement |
 
-- Login admin JWT (refus si non admin)
-- Stats (`GET /admin/stats`)
-- Menaces (liste + changement de statut)
-- Utilisateurs (`GET /admin/users`)
-- Guide CMS plein écran (rédaction, aperçu, organisation et publication)
-- Operations (état du pipeline, seuils globaux, demandes d'agrégation, déploiements et audit)
-- Sheets d'aide contextuelle pour expliquer chaque page et chaque action
-- Formulaires avec états de chargement, validation et présentation mobile
+Le modèle de texte de l'app 2.x s'entraîne hors du dashboard : Entraînement → Jeux → **Exporter**, puis
+`safedm-backend/scripts/train_text_model.py`. Ses règles à distance sont publiées par `scripts/publish_intel_bundle.py`.
 
-## Stack
-
-- React + Vite + react-router-dom
-- Tokens `#2F8AF2`
-- API : `VITE_API_BASE_URL` (défaut `/api/v1` via proxy Vite)
+Styles : voir [`src/styles/README.md`](src/styles/README.md).

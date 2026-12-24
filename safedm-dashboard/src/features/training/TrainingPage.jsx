@@ -1,15 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import {
   Activity,
   ArrowRight,
   BrainCircuit,
@@ -19,7 +10,6 @@ import {
   Play,
   RefreshCw,
   Rocket,
-  Trash2,
 } from "lucide-react";
 import {
   Alert,
@@ -27,19 +17,23 @@ import {
   CheckboxField,
   ConfirmDialog,
   DetailSheet,
-  EmptyState,
   Field,
   Freshness,
   PageHeader,
   Spinner,
+  Tabs,
 } from "../../components/ui";
 import { useToast } from "../../context/useToast";
-import { binaryLabel, mlStatus, reviewStatus } from "../../copy/glossary";
+import { mlStatus, reviewStatus } from "../../copy/glossary";
 import DatasetImport from "./DatasetImport";
+import { MetricsPanel, TryResultCard } from "./RunMetrics";
+import { TfliteDiagnostic } from "./TfliteDiagnostic";
+import { DatasetList, RunList, SamplePreview } from "./TrainingLists";
 import {
   deleteMlDataset,
   deleteMlRun,
   evaluateMlTflite,
+  exportMlDataset,
   getMlDataset,
   getMlRun,
   listMlDatasets,
@@ -53,7 +47,15 @@ import {
 } from "../../services/adminApi";
 import "./training.css";
 
-const TAB_IDS = ["data", "add", "train", "runs", "try", "tflite"];
+const TABS = [
+  { id: "data", icon: CloudUpload, title: "Jeux", hint: "Voir les exemples" },
+  { id: "add", icon: FlaskConical, title: "Ajouter", hint: "Importer un fichier" },
+  { id: "train", icon: BrainCircuit, title: "Entraîner", hint: "Calculer le modèle" },
+  { id: "runs", icon: Play, title: "Résultats", hint: "Métriques et déploiement" },
+  { id: "try", icon: MessageSquareText, title: "Tester", hint: "Message → verdict" },
+  { id: "tflite", icon: Activity, title: "Diagnostic TFLite", hint: "Vérifier le modèle" },
+];
+const TAB_IDS = TABS.map((entry) => entry.id);
 
 const TESTED_RUNS_KEY = "safedm.ml.testedRuns";
 
@@ -232,6 +234,14 @@ export default function TrainingPage() {
     }
   }
 
+  async function onExport(id) {
+    try {
+      await runAction("export", () => exportMlDataset(id), "Jeu téléchargé");
+    } catch {
+      /* toast already shown */
+    }
+  }
+
   async function confirmDelete() {
     if (!deleteTarget || deleteBusy) return;
     setDeleteBusy(true);
@@ -302,13 +312,17 @@ export default function TrainingPage() {
 
   async function onEvaluateTflite() {
     if (!datasetId) return;
-    const result = await runAction(
-      "tflite-evaluate",
-      () => evaluateMlTflite(datasetId, selectedRun?.id || null, mobileFeatures, mobileResults, mobileMessages, tfliteModelFile),
-      "Évaluation du fichier TFLite terminée",
-    );
-    setTfliteResult(result);
-    markTested(selectedRun?.id);
+    try {
+      const result = await runAction(
+        "tflite-evaluate",
+        () => evaluateMlTflite(datasetId, selectedRun?.id || null, mobileFeatures, mobileResults, mobileMessages, tfliteModelFile),
+        "Évaluation du fichier TFLite terminée",
+      );
+      setTfliteResult(result);
+      markTested(selectedRun?.id);
+    } catch {
+      /* toast already shown */
+    }
   }
 
   async function onReviewArtifact(status) {
@@ -350,22 +364,11 @@ export default function TrainingPage() {
   const summary = selectedRun?.metrics_summary;
   const fullMetrics = selectedRun?.metrics;
   const operational = fullMetrics?.at_operational_threshold || summary;
-  const tabIds = TAB_IDS;
   const testKey = selectedRun?.id ?? "adhoc";
   const hasTestResult = Boolean(tryResult || tfliteResult) || testedRuns.includes(testKey);
   const stages = buildStages({ datasets, runs, hasTestResult });
   const nextStage = stages.find((stage) => !stage.done);
   const tabState = Object.fromEntries(TAB_IDS.map((id) => [id, stageTabState(id, stages, nextStage)]));
-
-  function moveTab(event, currentId) {
-    const currentIndex = tabIds.indexOf(currentId);
-    if (currentIndex < 0 || !["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"].includes(event.key)) return;
-    event.preventDefault();
-    const offset = event.key === "Home" ? 0 : event.key === "End" ? tabIds.length - 1 : (currentIndex + (event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1) + tabIds.length) % tabIds.length;
-    const nextId = tabIds[offset];
-    selectTab(nextId);
-    document.getElementById(`tab-${nextId}`)?.focus();
-  }
 
   return (
     <div>
@@ -393,6 +396,10 @@ export default function TrainingPage() {
       />
 
       {error ? <Alert tone="error">{error}</Alert> : null}
+      <Alert tone="warn">
+        L’entraînement lancé ici ne sert qu’à l’ancienne app (1.x). Pour l’app Android 2.x : exportez un jeu (onglet Jeux), puis
+        lancez <code>scripts/train_text_model.py</code>. Il faut au moins 500 messages de chaque type.
+      </Alert>
 
       <div className="panel">
         <div className="stage-banner">
@@ -416,19 +423,17 @@ export default function TrainingPage() {
           </div>
           {selectedRun ? <span className="pill soft">Entraînement #{selectedRun.id}</span> : null}
         </div>
-        <div className="tabs" role="tablist" aria-label="Parcours d’entraînement">
-          <Tab id="data" current={tab} onSelect={selectTab} onKeyDown={moveTab} icon={CloudUpload} title="Jeux" hint="Voir les exemples" state={tabState.data} />
-          <Tab id="add" current={tab} onSelect={selectTab} onKeyDown={moveTab} icon={FlaskConical} title="Ajouter" hint="Importer un fichier" state={tabState.add} />
-          <Tab id="train" current={tab} onSelect={selectTab} onKeyDown={moveTab} icon={BrainCircuit} title="Entraîner" hint="Calculer le modèle" state={tabState.train} />
-          <Tab id="runs" current={tab} onSelect={selectTab} onKeyDown={moveTab} icon={Play} title="Résultats" hint="Métriques et déploiement" state={tabState.runs} />
-          <Tab id="try" current={tab} onSelect={selectTab} onKeyDown={moveTab} icon={MessageSquareText} title="Tester" hint="Message → verdict" state={tabState.try} />
-          <Tab id="tflite" current={tab} onSelect={selectTab} onKeyDown={moveTab} icon={Activity} title="Diagnostic TFLite" hint="Vérifier le modèle" state={tabState.tflite} />
-        </div>
+        <Tabs
+          label="Parcours d’entraînement"
+          tabs={TABS.map((entry) => ({ ...entry, state: tabState[entry.id] }))}
+          current={tab}
+          onSelect={selectTab}
+        />
 
         {loading ? <Spinner label="Chargement…" /> : null}
 
         {!loading && tab === "data" ? (
-          <div id="panel-data" role="tabpanel" tabIndex={0} aria-labelledby="tab-data"><DatasetList datasets={datasets} datasetId={datasetId} onOpen={openDataset} onDelete={(id, name) => setDeleteTarget({ type: "dataset", id, name })} /></div>
+          <div id="panel-data" role="tabpanel" tabIndex={0} aria-labelledby="tab-data"><DatasetList datasets={datasets} datasetId={datasetId} onOpen={openDataset} onExport={onExport} onDelete={(id, name) => setDeleteTarget({ type: "dataset", id, name })} /></div>
         ) : null}
 
         {!loading && tab === "add" ? (
@@ -445,7 +450,7 @@ export default function TrainingPage() {
         {!loading && tab === "train" ? (
           <div id="panel-train" className="form-grid" role="tabpanel" tabIndex={0} aria-labelledby="tab-train">
             <p className="panel-note">
-              L’entraînement produit un patch JSON à poids entiers — c’est ce que le téléphone utilise en OTA.
+              L’entraînement produit un patch JSON à poids entiers — c’est ce que l’ancienne app (1.x) télécharge.
               La case ci-dessous le copie vers le canary à <strong>0 %</strong> seulement s’il est <strong>publiable</strong> (seuils atteints : rappel ≥ 60 %, faux positifs ≤ 10 %) : aucun appareil ne change tant qu’Opérations n’a pas approuvé un pourcentage.
             </p>
             <Field label="Jeu">
@@ -794,250 +799,6 @@ export default function TrainingPage() {
   );
 }
 
-function MetricsPanel({ operational, metrics, publishable }) {
-  if (!operational && !metrics) {
-    return <p className="muted">Pas encore de métriques pour ce run.</p>;
-  }
-  const cards = [
-    {
-      label: "Rappel",
-      value: formatRate(operational?.recall),
-      hint: "Part des vrais messages malveillants correctement détectés. Objectif ≥ 60 % pour publier.",
-    },
-    {
-      label: "Faux positifs",
-      value: formatRate(operational?.false_positive_rate),
-      hint: "Part des messages bénins classés à tort comme menaces. Objectif ≤ 10 % pour publier.",
-    },
-    {
-      label: "Précision",
-      value: formatRate(operational?.precision),
-      hint: "Parmi les alertes, part qui sont vraiment malveillantes.",
-    },
-    {
-      label: "Faux négatifs",
-      value: formatRate(operational?.false_negative_rate),
-      hint: "Menaces manquées. Plus bas = mieux.",
-    },
-    {
-      label: "Publiable",
-      value: publishable ? "Oui" : "Non",
-      hint: "Seuils opérationnels atteints (rappel + faux positifs).",
-    },
-    {
-      label: "Validation croisée",
-      value: metrics?.cv_folds != null ? `${metrics.cv_folds} plis` : "—",
-      hint: "Nombre de plis de validation croisée utilisés pour estimer les métriques.",
-    },
-  ];
-  return (
-    <>
-      <div className="metrics-grid">
-        {cards.map((card) => (
-          <article className="metric-card" key={card.label}>
-            <span className="muted">{card.label}</span>
-            <strong>{card.value}</strong>
-            <small>{card.hint}</small>
-          </article>
-        ))}
-      </div>
-      {operational?.confusion ? (
-        <p className="muted">
-          Matrice (seuil opérationnel) — TN {operational.confusion.tn} · FP {operational.confusion.fp} · FN{" "}
-          {operational.confusion.fn} · TP {operational.confusion.tp}
-        </p>
-      ) : null}
-    </>
-  );
-}
-
-function TryResultCard({ result }) {
-  return (
-    <div className={`try-result ${result.malicious ? "is-bad" : "is-ok"}`}>
-      <p>
-        Verdict : <strong>{result.malicious ? "Malveillant" : "Bénin"}</strong>
-      </p>
-      <p className="muted">
-        Score {result.score} (seuil {result.threshold_score}) · source {result.source}
-      </p>
-      <p className="muted">{result.note}</p>
-      {result.top_features?.length ? (
-        <>
-          <h3 className="stack-top">Caractéristiques les plus influentes</h3>
-          <ul className="sample-list">
-            {result.top_features.map((f) => (
-              <li key={f.name} className="sample-row">
-                <span className="pill soft">{f.name}</span>
-                <p>
-                  valeur {f.value} · poids {f.weight} · contribution {f.contribution}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : null}
-    </div>
-  );
-}
-
-function TfliteDiagnostic({ result }) {
-  const summary = result.tflite || {};
-  const patch = result.patch;
-  const errors = (result.rows || []).filter((row) =>
-    (row.expected_binary === "BENIN" && row.tflite_decision === "DANGEREUX") ||
-    (row.expected_binary === "MALVEILLANT" && row.tflite_decision === "BENIN") ||
-    row.tflite_decision === "INCERTAIN" ||
-    (row.feature_differences?.length || 0) > 0 ||
-    row.tflite_mobile_decision_match === false ||
-    (row.tflite_mobile_score_delta != null && row.tflite_mobile_score_delta > 0.00001) ||
-    (row.patch_decision && (row.patch_decision === "MALVEILLANT") !== row.tflite_binary_dangerous)
-  );
-  const parityBlocked = (result.parity?.feature_value_mismatches || 0) > 0 ||
-    (result.parity?.patch_comparable_samples > 0 && result.parity.tflite_patch_same_binary_decision < result.parity.patch_comparable_samples) ||
-    (result.parity?.mobile_score_rows_compared > 0 && result.parity.mobile_score_exact_decisions < result.parity.mobile_score_rows_compared);
-  const blocked = Boolean(result.data_quality?.warning) || errors.length > 0 || parityBlocked;
-  return (
-    <section className="form-grid">
-      <div className={`diagnostic-decision ${blocked ? "is-blocked" : "is-pass"}`} role="status">
-        <strong>{blocked ? "DÉCISION : BLOQUÉ" : "DÉCISION : PASSÉ"}</strong>
-        <span>{blocked ? "Corrigez les divergences ou les exemples signalés avant toute promotion." : "Aucune divergence bloquante détectée sur le jeu évalué."}</span>
-      </div>
-      <div className="panel-note">
-        <strong>Modèle réellement exécuté :</strong> {result.model?.filename || result.model?.path || "fichier transmis"} · source {result.model?.source || "bundled"} · {result.model?.bytes} octets · entrée {result.model?.input_shape?.join("×")} {result.model?.input_dtype} · {result.sample_count} exemples.
-        {result.model?.sha256 ? <div>SHA-256 : <code>{result.model.sha256}</code></div> : null}
-      </div>
-      {result.data_quality?.warning ? <Alert tone="warn">{result.data_quality.warning}</Alert> : null}
-      <div className="metrics-grid">
-        <DiagnosticMetric label="Caractéristiques Android = Python" value={result.parity?.feature_rows_compared ? `${result.parity.feature_rows_exact}/${result.parity.feature_rows_compared}` : "À mesurer"} detail={`${result.parity?.feature_value_mismatches ?? 0} valeurs différentes`} />
-        <DiagnosticMetric label="Patch/TFLite identiques" value={result.parity?.patch_comparable_samples ? `${result.parity.tflite_patch_same_binary_decision}/${result.parity.patch_comparable_samples}` : "—"} detail="Comparaison de la décision binaire" />
-        <DiagnosticMetric label="Score mobile/Python cohérent" value={result.parity?.mobile_score_rows_compared ? `${result.parity.mobile_score_exact_decisions}/${result.parity.mobile_score_rows_compared}` : "À mesurer"} detail={`Écart max : ${result.parity?.mobile_score_max_delta == null ? "—" : Number(result.parity.mobile_score_max_delta).toFixed(6)}`} />
-        <DiagnosticMetric label="Bénins classés dangereux" value={summary.benign_dangerous} detail={`sur ${summary.benign} bénins`} />
-        <DiagnosticMetric label="Menaces classées sûres" value={summary.malicious_safe} detail={`sur ${summary.malicious} menaces`} />
-        <DiagnosticMetric label="Menaces incertaines" value={summary.malicious_uncertain} detail="Alerte non définitive" />
-        <DiagnosticMetric label="Bénins incertains" value={summary.benign_uncertain} detail="À examiner, pas dangereux" />
-        <DiagnosticMetric label="Exactitude TFLite" value={formatRate(result.metrics?.per_class?.BENIN?.accuracy != null && result.metrics?.per_class?.MALVEILLANT?.accuracy != null ? ((result.metrics.per_class.BENIN.correct + result.metrics.per_class.MALVEILLANT.correct) / result.sample_count) : null)} detail="Sur le jeu sélectionné" />
-      </div>
-      {result.metrics?.confusion_matrix ? (
-        <>
-          <p className="muted">
-            Matrice TFLite — TN {result.metrics.confusion_matrix.tn} · FP {result.metrics.confusion_matrix.fp} · FN {result.metrics.confusion_matrix.fn} · TP {result.metrics.confusion_matrix.tp}
-          </p>
-          <div style={{ width: "100%", height: 220 }}>
-            <ResponsiveContainer>
-              <BarChart
-                data={[
-                  { label: "TN", count: result.metrics.confusion_matrix.tn },
-                  { label: "FP", count: result.metrics.confusion_matrix.fp },
-                  { label: "FN", count: result.metrics.confusion_matrix.fn },
-                  { label: "TP", count: result.metrics.confusion_matrix.tp },
-                ]}
-              >
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="label" />
-                <YAxis allowDecimals={false} />
-                <Tooltip />
-                <Bar dataKey="count" className="chart-bar" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </>
-      ) : null}
-      {result.metrics?.production_comparison?.available ? (
-        <p className="muted">
-          Comparaison production — {result.metrics.production_comparison.same_decision}/{result.metrics.production_comparison.rows_compared} décisions identiques au modèle bundlé.
-        </p>
-      ) : null}
-      <p className="muted">
-        Décisions TFLite : sûr &lt; {result.model?.thresholds?.safe_below} · incertain de {result.model?.thresholds?.safe_below} à {result.model?.thresholds?.dangerous_from} · dangereux ≥ {result.model?.thresholds?.dangerous_from}.
-        {patch ? ` Comparaison patch : ${result.parity?.tflite_patch_same_binary_decision}/${result.parity?.patch_comparable_samples} décisions identiques (${patch.source}).` : " Aucun patch JSON scorable pour comparaison."}
-      </p>
-      <div className="table-wrap">
-        <table>
-          <thead><tr><th>Étiquette</th><th>Verdict TFLite</th><th>Verdict app</th><th>Score brut</th><th>Patch</th><th>Catégorie</th><th>Message</th></tr></thead>
-          <tbody>
-            {errors.map((row) => {
-              const categories = [];
-              if (row.expected_binary === "BENIN" && row.tflite_decision === "DANGEREUX") categories.push("Faux positif");
-              if (row.expected_binary === "MALVEILLANT" && row.tflite_decision === "BENIN") categories.push("Menace manquée");
-              if (row.tflite_decision === "INCERTAIN") categories.push("Incertitude");
-              if (row.feature_differences?.length) categories.push(`${row.feature_differences.length} caractéristiques différentes`);
-              if (row.tflite_mobile_decision_match === false) categories.push("Décision app/TFLite différente");
-              if (row.tflite_mobile_score_delta != null && row.tflite_mobile_score_delta > 0.00001) categories.push(`Score mobile écart ${Number(row.tflite_mobile_score_delta).toFixed(5)}`);
-              if (row.patch_decision && (row.patch_decision === "MALVEILLANT") !== row.tflite_binary_dangerous) categories.push("Divergence patch/TFLite");
-              const category = categories.join(" · ");
-              return (
-                <tr key={row.index}>
-                  <td>{binaryLabel(row.expected_binary)}</td>
-                  <td>{binaryLabel(row.tflite_decision)}</td>
-                  <td>{binaryLabel(row.mobile_decision)}</td>
-                  <td>{Number(row.tflite_probability).toFixed(4)}{row.mobile_probability != null ? ` · score app ${Number(row.mobile_probability).toFixed(4)}` : ""}</td>
-                  <td>{binaryLabel(row.patch_decision)}</td>
-                  <td>{category}</td>
-                  <td>
-                    {row.message}
-                    {row.feature_differences?.length ? (
-                      <details className="stack-top">
-                        <summary>Voir les caractéristiques divergentes</summary>
-                        <ul className="sample-list">
-                          {row.feature_differences.map((feature) => (
-                            <li key={feature.index} className="sample-row">
-                              <span className="pill soft">{feature.name}</span>
-                              <p>Python {feature.python} · Android {feature.android}</p>
-                            </li>
-                          ))}
-                        </ul>
-                      </details>
-                    ) : null}
-                  </td>
-                </tr>
-              );
-            })}
-            {!errors.length ? <tr><td colSpan="7">Aucune erreur ni incertitude sur ces exemples.</td></tr> : null}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
-}
-
-function DiagnosticMetric({ label, value, detail }) {
-  return (
-    <article className="metric-card">
-      <span className="muted">{label}</span>
-      <strong>{value ?? 0}</strong>
-      <small>{detail}</small>
-    </article>
-  );
-}
-
-function Tab({ id, current, onSelect, onKeyDown, icon: Icon, title, hint, state = "none" }) {
-  const active = current === id;
-  const stateLabel = state === "done" ? "terminée" : state === "next" ? "prochaine étape" : state === "todo" ? "à faire" : "";
-  return (
-    <button
-      id={`tab-${id}`}
-      type="button"
-      className={active ? "tab active" : "tab"}
-      role="tab"
-      aria-selected={active}
-      aria-controls={`panel-${id}`}
-      tabIndex={active ? 0 : -1}
-      onClick={() => onSelect(id)}
-      onKeyDown={(event) => onKeyDown(event, id)}
-    >
-      <span className="tab-icon" data-state={state}>
-        <Icon size={17} aria-hidden />
-        {state === "done" ? <span className="tab-check" aria-hidden>✓</span> : null}
-      </span>
-      <span className="tab-text">
-        <strong>{title}</strong>
-        <small>{hint}</small>
-      </span>
-      {stateLabel ? <span className="sr-only">{stateLabel}</span> : null}
-    </button>
-  );
-}
-
 const LIFECYCLE_TABS = new Set(["data", "train", "runs", "try"]);
 
 function buildStages({ datasets, runs, hasTestResult }) {
@@ -1057,97 +818,3 @@ function stageTabState(tabId, stages, nextStage) {
   if (nextStage && nextStage.tab === tabId) return "next";
   return "todo";
 }
-
-function DatasetList({ datasets, datasetId, onOpen, onDelete }) {
-  if (!datasets.length) {
-    return (
-      <EmptyState
-        title="Aucun jeu"
-        description="Ouvrez Ajouter pour importer un fichier, ou chargez le jeu intégré."
-      />
-    );
-  }
-  return (
-    <ul className="catalog-list">
-      {datasets.map((d) => (
-        <li className="training-list-row" key={d.id}>
-          <button
-            type="button"
-            className={String(d.id) === String(datasetId) ? "catalog-row is-selected" : "catalog-row"}
-            onClick={() => onOpen(d.id)}
-          >
-            <span>
-              #{d.id} {d.name}
-              <small>
-                {d.sample_count} exemples · {d.benign_count} bénins · {d.malicious_count} malveillants
-              </small>
-            </span>
-            <span className="pill soft">Aperçu</span>
-          </button>
-          <div className="training-row-actions">
-            <button type="button" className="btn small danger" aria-label={`Supprimer le jeu ${d.name}`} title="Supprimer ce jeu" onClick={() => onDelete(d.id, d.name)}><Trash2 size={15} aria-hidden /> Supprimer</button>
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function RunList({ runs, selectedId, onOpen, onDelete }) {
-  if (!runs.length) {
-    return <EmptyState title="Aucun entraînement" description="Lancez un entraînement pour voir les métriques ici." />;
-  }
-  return (
-    <ul className="catalog-list">
-      {runs.map((r) => (
-        <li className="training-list-row" key={r.id}>
-          <button
-            type="button"
-            className={selectedId === r.id ? "catalog-row is-selected" : "catalog-row"}
-            onClick={() => onOpen(r.id)}
-          >
-            <span>
-              Entraînement #{r.id} · {mlStatus(r.status)}
-              {r.publishable ? " · publiable" : ""}
-              {r.metrics_summary ? (
-                <small>
-                  Faux positifs {formatRate(r.metrics_summary.false_positive_rate)} · rappel{" "}
-                  {formatRate(r.metrics_summary.recall)}
-                </small>
-              ) : null}
-            </span>
-            <span className="pill soft">Détail</span>
-          </button>
-          <div className="training-row-actions">
-            <button type="button" className="btn small danger" aria-label={`Supprimer l’entraînement ${r.id}`} title="Supprimer cet entraînement" onClick={() => onDelete(r.id)}><Trash2 size={15} aria-hidden /> Supprimer</button>
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function SamplePreview({ rows, empty }) {
-  if (!rows.length) return <p className="muted">{empty}</p>;
-  return (
-    <div className="sample-list">
-      {rows.map((row, index) => (
-        <article className="sample-row" key={`${index}-${row.expected}`}>
-          <span className={`pill ${isBenign(row.expected) ? "soft" : "draft"}`}>{row.expected || "sans étiquette"}</span>
-          <p>{row.message}</p>
-        </article>
-      ))}
-    </div>
-  );
-}
-
-function formatRate(value) {
-  if (value == null || Number.isNaN(Number(value))) return "N/D";
-  return `${(Number(value) * 100).toFixed(1)}%`;
-}
-
-function isBenign(label) {
-  const value = String(label || "").toLowerCase();
-  return ["benign", "safe", "ham", "ok", "legit", "legitimate", "benign_marketing"].includes(value);
-}
-

@@ -1,4 +1,4 @@
-import { apiRequest, clearSession, setSession } from "./api";
+import { apiDownload, apiRequest, clearSession, setSession } from "./api";
 
 export async function login(username, password) {
   const data = await apiRequest("/auth/login", {
@@ -202,6 +202,11 @@ export function getMlDataset(id) {
   return apiRequest(`/admin/ml/datasets/${id}`);
 }
 
+/** Une ligne JSON par message : le format lu par `safedm-backend/scripts/train_text_model.py`. */
+export function exportMlDataset(id) {
+  return apiDownload(`/admin/ml/datasets/${id}/export.jsonl`, `dataset-${id}.jsonl`);
+}
+
 export function deleteMlDataset(id) {
   return apiRequest(`/admin/ml/datasets/${id}`, { method: "DELETE" });
 }
@@ -212,10 +217,6 @@ export function createMlDataset(payload) {
 
 export function appendMlDataset(datasetId, items) {
   return apiRequest(`/admin/ml/datasets/${datasetId}/append`, { method: "POST", body: { items } });
-}
-
-export function createMlDatasetFromReports(payload) {
-  return apiRequest("/admin/ml/datasets/from-reports", { method: "POST", body: payload });
 }
 
 export function listReportTrainingQueue() {
@@ -286,27 +287,6 @@ export function evaluateMlTflite(dataset_id, run_id = null, mobile_features = nu
     method: "POST",
     body: evaluation,
   });
-}
-
-export function listMlArtifacts(options) {
-  return apiRequest("/admin/ml/artifacts", options);
-}
-
-export function listMlEvaluations(artifactId) {
-  const query = artifactId ? `?artifact_id=${Number(artifactId)}` : "";
-  return apiRequest(`/admin/ml/evaluations${query}`);
-}
-
-export function getMlMetrics(artifactId) {
-  return apiRequest(`/admin/ml/metrics?artifact_id=${Number(artifactId)}`);
-}
-
-export function getMlArtifact(id) {
-  return apiRequest(`/admin/ml/artifacts/${id}`);
-}
-
-export function evaluateMlArtifact(id) {
-  return apiRequest(`/admin/ml/artifacts/${id}/evaluate`, { method: "POST" });
 }
 
 export function reviewMlArtifact(id, status, note = null) {

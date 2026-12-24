@@ -15,6 +15,7 @@ import {
   PageHeader,
   SkeletonTable,
   Spinner,
+  Tabs,
 } from "../../components/ui";
 import { useToast } from "../../context/useToast";
 import { useOperationsOverview } from "../../hooks/useOperationsOverview";
@@ -24,6 +25,7 @@ import {
   rollbackPatch,
   saveTenantPolicy,
 } from "../../services/adminApi";
+import { formatRate } from "../../utils/format";
 import "./operations.css";
 
 const STATUS_DISPLAY = {
@@ -57,17 +59,6 @@ export default function OperationsPage() {
   const { toast } = useToast();
   const { data, error, loading, refreshing, updatedAt, refresh } = useOperationsOverview();
   const [tab, setTab] = useState("model");
-  const tabIds = OPS_TABS.map((entry) => entry.id);
-  const selectTab = (id) => setTab(id);
-  function moveTab(event, currentId) {
-    const currentIndex = tabIds.indexOf(currentId);
-    if (currentIndex < 0 || !["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"].includes(event.key)) return;
-    event.preventDefault();
-    const offset = event.key === "Home" ? 0 : event.key === "End" ? tabIds.length - 1 : (currentIndex + (event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1) + tabIds.length) % tabIds.length;
-    const nextId = tabIds[offset];
-    setTab(nextId);
-    document.getElementById(`tab-${nextId}`)?.focus();
-  }
   const [actionError, setActionError] = useState("");
   const [actionBusy, setActionBusy] = useState(false);
   const [policy, setPolicy] = useState({
@@ -141,11 +132,12 @@ export default function OperationsPage() {
       <Alert>{actionError}</Alert>
       {data ? (
         <div className="panel">
-          <div className="tabs" role="tablist">
-            {OPS_TABS.map(({ id, icon, title, hint }) => (
-              <Tab key={id} id={id} current={tab} onSelect={selectTab} onKeyDown={moveTab} icon={icon} title={title} hint={typeof hint === "function" ? hint(data) : hint} />
-            ))}
-          </div>
+          <Tabs
+            label="Opérations"
+            tabs={OPS_TABS.map((entry) => ({ ...entry, hint: typeof entry.hint === "function" ? entry.hint(data) : entry.hint }))}
+            current={tab}
+            onSelect={setTab}
+          />
           <div id="panel-model" role="tabpanel" aria-labelledby="tab-model" tabIndex={0} hidden={tab !== "model"}>
             <PatchDetails patch={data.patch} busy={actionBusy} onAction={runAction} />
           </div>
@@ -174,31 +166,6 @@ export default function OperationsPage() {
         <EmptyState title="Opérations indisponibles" description={error || "Le serveur n’a pas renvoyé l’état du modèle."} />
       ) : null}
     </div>
-  );
-}
-
-function Tab({ id, current, onSelect, icon: Icon, title, hint }) {
-  const active = current === id;
-  return (
-    <button
-      id={`tab-${id}`}
-      type="button"
-      className={active ? "tab active" : "tab"}
-      role="tab"
-      aria-selected={active}
-      aria-controls={`panel-${id}`}
-      tabIndex={active ? 0 : -1}
-      onClick={() => onSelect(id)}
-      onKeyDown={(event) => onKeyDown(event, id)}
-    >
-      <span className="tab-icon" data-state="none">
-        <Icon size={17} aria-hidden />
-      </span>
-      <span className="tab-text">
-        <strong>{title}</strong>
-        <small>{hint}</small>
-      </span>
-    </button>
   );
 }
 
@@ -304,11 +271,6 @@ function PolicyForm({ policy, setPolicy, busy, onSubmit, savedPolicies = [] }) {
   );
 }
 
-function formatRate(value) {
-  if (value == null || Number.isNaN(Number(value))) return "N/D";
-  return `${(Number(value) * 100).toFixed(1)}%`;
-}
-
 function PatchDetails({ patch, busy, onAction }) {
   const defaultPct =
     patch.rollout_percentage > 0
@@ -317,6 +279,10 @@ function PatchDetails({ patch, busy, onAction }) {
   const [percentage, setPercentage] = useState(defaultPct);
   return (
     <>
+      <p className="panel-note">
+        Ce déploiement ne concerne que l’<strong>ancienne app</strong> (React Native, 1.x). L’app Android 2.x reçoit ses règles par le
+        paquet signé (<code>scripts/publish_intel_bundle.py</code>).
+      </p>
       <dl className="details-list">
         <div><dt>Version</dt><dd>{patch.version || "Aucune"}</dd></div>
         <div><dt>Statut</dt><dd><Status value={patch.status} /></dd></div>

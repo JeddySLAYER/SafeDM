@@ -8,11 +8,13 @@ import {
   LayoutDashboard,
   Link2,
   LogOut,
+  Megaphone,
   Settings2,
   ShieldAlert,
   ShieldCheck,
   Smartphone,
-  Users, Megaphone } from "lucide-react";
+  Users,
+} from "lucide-react";
 import SafeDMLogo from "./SafeDMLogo";
 import { useAuth } from "../context/useAuth";
 import { useState } from "react";
